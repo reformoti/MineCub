@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#172724">
 <title>Блоковий світ 3D · Дикі землі</title>
-<style>:root{color-scheme:dark;--ink:#f5f2dc;--muted:#b4bfb0;--faint:#82988d;--gold:#f3cb82;--mint:#bce1af;--panel:#1b2b27;--deep:#12201d;--line:#485a4d;--linesoft:#ffffff1a;--slot:clamp(38px,4.05vw,58px);font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:14px;color:var(--ink);background:#6d9c91}
+<style>
+:root{color-scheme:dark;--ink:#f5f2dc;--muted:#b4bfb0;--faint:#82988d;--gold:#f3cb82;--mint:#bce1af;--panel:#1b2b27;--deep:#12201d;--line:#485a4d;--linesoft:#ffffff1a;--slot:clamp(38px,4.05vw,58px);font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:14px;color:var(--ink);background:#6d9c91}
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{user-select:none}button,input{font:inherit}button{color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}i[data-icon]{display:inline-block;flex:none;width:1.25em;height:1.25em;background:currentColor;mask:var(--glyph) center/contain no-repeat;-webkit-mask:var(--glyph) center/contain no-repeat;vertical-align:middle}kbd{font:600 10px/1.25 Tahoma,sans-serif;letter-spacing:.035em;border:1px solid #a5b7a359;border-bottom-width:2px;border-radius:3px;padding:1px 4px;color:#d5dfd1}
 #world{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
 .menu-screen{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(21px,3.5vw,56px) clamp(22px,5.4vw,96px) clamp(20px,3.2vw,48px);background:linear-gradient(90deg,#101c19ee 0%,#15241fd6 19%,#1c2e258e 39%,#1c2e2507 70%),linear-gradient(0deg,#10201abf,transparent 24%,transparent 82%,#17262233);z-index:3}
@@ -51,7 +52,10 @@ body:not([data-view=game]) #damageFlash{display:none}
 .chest-open .inventory-layout{display:block}
 .chest-open .pack-pane{display:block!important;max-width:570px;margin:auto}
 .chest-open .guide-pane,.chest-open .mobile-tabs{display:none}
-.chest-open .slot-grid .slot{height:clamp(32px,6vh,49px);aspect-ratio:auto}</style>
+.chest-open .slot-grid .slot{height:clamp(32px,6vh,49px);aspect-ratio:auto}
+
+#sheet.lab-sheet{width:min(780px,100%)}.lab-body{padding:15px 19px 18px;max-height:min(75dvh,720px);overflow:auto;scrollbar-color:#82967c #26392f;font-size:13px}.lab-body h3{margin:13px 0 6px;font-size:14px;color:#f2eacb}.lab-body p{margin:6px 0;line-height:1.45}.lab-intro,.lab-body small{color:#c3cfb9}.lab-metrics,.lab-tools,.lab-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.lab-metrics{margin:12px 0}.lab-metrics span{flex:1;min-width:85px;padding:8px 11px;background:#253a33;border:1px solid #4b6255;border-radius:5px;color:#c9d1bb;font-size:11px}.lab-metrics b{display:block;font-size:15px;color:#b5ddc5}.lab-tools{margin-bottom:9px}.lab-tools input,.lab-actions select,.lab-actions input{min-width:0;max-width:100%;padding:7px;border:1px solid #64786a;border-radius:4px;color:#ede9d3;background:#14271f;font:inherit}.lab-tools input{flex:1}.lab-tools button,.lab-btn,.diff-tabs button,.mod-download{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #586e5e;background:#283d32;color:#e4e8ce;border-radius:5px;font-size:12px;font-weight:600;text-decoration:none}.lab-btn:hover,.mod-row:hover:not(:disabled),.diff-tabs button:hover,.mod-download:hover{background:#364f40;border-color:#b0bc88}.lab-actions{margin:8px 0}.lab-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:4px;max-height:201px;overflow:auto}.lab-items .lab-btn{text-align:left;min-height:33px}.lab-items b,.lab-btn em,.mod-row em{margin-left:auto;color:#e2bc75;font-size:11px;font-style:normal}.lab-body img{width:26px;height:26px;image-rendering:pixelated;object-fit:contain}.lab-section{border-top:1px solid #46584b;margin:10px 0;padding-top:1px}.lab-details{background:#202f29;padding:8px;border-radius:4px;margin:10px 0}.lab-details p{font-size:12px;color:#c8d4c3}.socket-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.socket-card{border:1px solid #4e6858;background:#1c2e25;border-radius:6px;padding:6px}.socket-card header{display:flex;align-items:center;justify-content:space-between;padding:3px 3px 7px;color:#efcc84;gap:4px}.socket-card header small{font-size:10px}.mod-row{display:flex;align-items:center;gap:5px;width:100%;padding:5px 2px;text-align:left;border-top:1px solid #3f5144}.mod-row span{flex:1}.mod-row span b,.mod-row span small{display:block}.mod-row span small{font-size:10px;line-height:1.3}.mod-row:disabled{opacity:.77}.mod-row em{font-size:9px}.diff-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 5px;flex-wrap:wrap}.diff-tabs{display:flex;gap:4px}.diff-tabs button[aria-pressed=true]{background:#dfc286;color:#253627;border-color:#eed89c}.settings-body{max-height:73dvh;overflow:auto}.mod-pack{border-top:1px solid #4a5e50;margin-top:12px;padding-top:9px}.mod-pack summary{cursor:pointer;font-weight:700;color:#c9dabb}.mod-pack p{max-width:52ch}.equipment{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}@media(max-width:640px){.socket-grid{grid-template-columns:1fr}.lab-body{padding:10px}.lab-items{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+</style>
 </head>
 <body data-view="menu">
 <canvas id="world" aria-label="Тривимірний блоковий світ"></canvas>
@@ -213,7 +217,7 @@ const EXTRA_PALETTE={
  tilled:['#785845','#987252','#624c3b'],sprout:['#88a94f','#b8cc67','#5d853e'],wheat:['#d4b466','#efce87','#ad8c4f']
 };
 function decorateTile(name,g,rand){
-  if(!EXTRA_PALETTE[name])return;
+  if(drawIndustryTile(name,g,rand)||!EXTRA_PALETTE[name])return;
   const [base,hi,lo]=EXTRA_PALETTE[name];
   const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   if(['tuft','sprout','wheat','berryBush','firetip','pebbles','twig','mushroom'].includes(name))g.clearRect(0,0,16,16);
@@ -343,19 +347,400 @@ function specialSprite(item){
   return c;
 }
 
+// MineCub equipment and manufacturing catalogue. All ids are stable in world saves.
+const IMPLANTS={
+ 58:['legs','Амортизатор','На 70% менша шкода від падіння.'],59:['core','Термальне ядро','Удвічі менша шкода від вогню.'],
+ 60:['core','Резонатор мани','Запас мани 42 та швидше відновлення.'],89:['legs','Сервопривід бігу','Швидкість руху на 30% вища.'],
+ 90:['legs','Стрибкові пружини','Початкова швидкість стрибка на 28% вища.'],91:['legs','Гідроласти','Швидше плавання та підйом у воді.'],
+ 92:['arms','Шахтарський привід','Час добування блока коротший на 30%.'],93:['arms','Кінетичний кулак','Додає 3 одиниці шкоди в ближньому бою.'],
+ 94:['arms','Стабілізатор імпульсу','На 24% коротша перерва між пострілами.'],95:['optic','Сутінкова оптика','Освітлює простір довкола в темряві.'],
+ 96:['optic','Далекомір','Досяжність добування і будівництва збільшена на 2 блоки.'],97:['optic','Локатор загроз','Показує відстань до найближчої ворожої істоти.'],
+ 98:['skin','Підшкірний панцир','Поглинає 35% шкоди від ворожих істот.'],99:['skin','Гель відновлення','Відновлює здоров’я кожні 6 секунд після бою.'],
+ 100:['skin','Тепловідвід','Після виходу з полум’я горіння згасає втричі швидше.'],101:['nerve','Метаболічний чип','Удвічі повільніше витрачає ситість.'],
+ 102:['nerve','Нейроприскорювач','Прискорює природне відновлення мани на 60%.'],103:['core','Резерв життєсил','Підвищує межу здоров’я з 20 до 26.'],
+ 104:['nerve','Синапс точності','Додає 2 одиниці шкоди кожному влучанню снаряда.'],105:['arms','Збиральний маніпулятор','Додаткове волокно при вдалому зборі й додаткова ягода з куща.']
+};
+const sockets={legs:'Ноги',core:'Ядро',arms:'Руки',optic:'Оптика',skin:'Оболонка',nerve:'Нейровузол'};
+Object.assign(SLOT_LABELS,sockets);
+for(const [key,[socket,name,help]] of Object.entries(IMPLANTS)){
+  const id=Number(key);EQUIP_SLOT[id]=socket;ITEM_HINTS[id]=help+' Встановлення та зняття — у станції імплантації.';
+  if(id>=89)EXTRA_ITEMS.push([id,name,'augment','implant']);
+}
+const AUGMENT_PARTS=[49,50,51,47,48,29];
+for(let i=0;i<17;i++)NEW_RECIPES.push({out:89+i,n:1,station:'bench',p:[[AUGMENT_PARTS[i%6],137,AUGMENT_PARTS[Math.floor(i/6)]],[34,69,0]]});
+const GUNS={
+ 54:{name:'Іскромет',color:'#f2b35f',delay:.50,speed:24,damage:7,spread:[0],cost:1},
+ 71:{name:'Призмовий карабін',color:'#d6a5ec',delay:.39,speed:26,damage:6,spread:[-.025,.025],cost:2},
+ 106:{name:'Імпульсний пістолет',color:'#6ed9cc',delay:.29,speed:26,damage:4,spread:[0],cost:1},
+ 107:{name:'Іскровий розсіювач',color:'#f2ad74',delay:.92,speed:20,damage:3,spread:[-.14,-.07,0,.07,.14],cost:2,life:.65},
+ 108:{name:'Бурштиновий автомат',color:'#ecc954',delay:.17,speed:24,damage:3,spread:[0],cost:1,auto:true},
+ 109:{name:'Фотонна гвинтівка',color:'#a0c5ff',delay:1.15,speed:39,damage:12,spread:[0],cost:3},
+ 110:{name:'Дугова рушниця',color:'#b9a5ff',delay:.81,speed:21,damage:6,spread:[0],cost:2,arc:true},
+ 111:{name:'Кріобластер',color:'#93e7f0',delay:.72,speed:18,damage:5,spread:[0],cost:2,ice:true}
+};
+const gunNotes=['Швидкий одиночний постріл.','П’ять коротких променів за постріл.','Утримуй ЛКМ для автоматичного вогню.','Один потужний далекобійний промінь.','Іскра перестрибує на другу близьку ціль.','Крижаний заряд сповільнює істот.'];
+for(let i=0;i<6;i++){
+  const id=106+i,g=GUNS[id];EXTRA_ITEMS.push([id,g.name,'firearm','gun',3,125+i*12]);
+  ITEM_HINTS[id]=gunNotes[i]+' Боєзапас: іскрозаряд ×'+g.cost+'.';
+  NEW_RECIPES.push({out:id,n:1,station:'bench',p:[[49,[47,48,50,51,29,74][i],137],[0,55,40]]});
+}
+const WOODS=[
+ {name:'Дуб',log:4,leaf:5,board:7},
+ {name:'Ялина',log:20,leaf:112,board:113,key:'spruce',bark:['#5c463b','#80624a','#44392d'],cut:['#bd9868','#d0ae7b','#8d6c46'],fol:['#395d50','#557566','#2d493c']},
+ {name:'Береза',log:114,leaf:115,board:116,key:'birch',bark:['#d9d6bc','#f3ecd1','#575b4f'],cut:['#e0c991','#f2deb0','#b6a175'],fol:['#789b52','#a4b76a','#5d8246']},
+ {name:'Акація',log:117,leaf:118,board:119,key:'acacia',bark:['#78695a','#998473','#514b45'],cut:['#bd714a','#d99563','#8d543c'],fol:['#87944c','#adb866','#697941']},
+ {name:'Клен',log:120,leaf:121,board:122,key:'maple',bark:['#80604a','#a48361','#5c483b'],cut:['#cb9b72','#e1b98c','#aa7458'],fol:['#b65f42','#de8d4c','#974b38']},
+ {name:'Гевея',log:123,leaf:124,board:125,key:'rubber',bark:['#796642','#9d885d','#5a513b'],cut:['#bc9e67','#daca91','#928052'],fol:['#476f50','#6c935d','#355d46']}
+];
+const LOG_IDS=new Set(WOODS.map(t=>t.log)),LEAF_IDS=new Set(WOODS.map(t=>t.leaf)),BOARD_IDS=new Set(WOODS.map(t=>t.board));
+const forestTexture={};
+for(const t of WOODS.slice(1)){
+  for(const [suffix,colors]of [['Bark',t.bark],['End',t.cut],['Leaf',t.fol],['Board',t.cut]]){
+    const k=t.key+suffix;EXTRA_PALETTE[k]=colors;forestTexture[k]={tree:t,suffix};
+  }
+  if(t.log!==20)NATURAL_BLOCKS.push([t.log,t.name+' · колода',t.bark[0],t.key+'End',t.key+'Bark',t.key+'End']);
+  NATURAL_BLOCKS.push([t.leaf,t.name+' · листя',t.fol[0],t.key+'Leaf'],[t.board,t.name+' · дошки',t.cut[0],t.key+'Board']);
+  NEW_RECIPES.push({out:t.board,n:4,p:[[t.log]]});
+}
+const FACTORY_PARTS={
+ 130:['Кристал істинного кварцу','crystal'],131:['Заряджений кварц','crystal'],132:['Кристал флюїксу','crystal'],133:['Кремній','chip'],
+ 134:['Мідна пластина','plate'],135:['Композитний сплав','plate'],136:['Гума','pellet'],137:['Електросхема','chip'],138:['Логічний процесор','chip'],
+ 139:['Обчислювальний процесор','chip'],140:['Інженерний процесор','chip'],141:['Чистий шаблон','card'],142:['Утильсировина','pellet'],
+ 143:['Залізний пил','powder'],144:['Мідний пил','powder'],145:['Олов’яний пил','powder'],146:['Свинець','plate'],147:['Капсула охолоджувача','cell'],
+ 148:['Конденсатор','cell'],149:['Матерія УУ','crystal'],150:['Будівельна піна','pellet'],151:['Латекс','pellet'],152:['Акумулятор','cell'],
+ 153:['Сталь','plate'],154:['Щільна залізна пластина','plate'],155:['Іридієвий композит','plate'],156:['Золотий пил','powder'],157:['Золотий злиток','plate'],
+ 158:['Кварцовий пісок','powder'],159:['Біопаливо','cell'],232:['Комірка МЕ 1К','card'],233:['Комірка МЕ 4К','card'],
+ 234:['Комірка МЕ 16К','card'],235:['Комірка МЕ 64К','card'],236:['Бездротовий термінал','remote'],237:['Заряджений акумулятор','cell'],
+ 238:['Модуль прискорення','chip'],239:['Капсула води','cell'],240:['Порожня капсула','cell'],241:['Обсмажена гумова смола','pellet'],
+ 242:['Пластина руди','plate'],243:['Квантова пара','crystal'],244:['Просторова комірка','card'],245:['Збагачений кристал','crystal'],
+ 246:['Очищений залізний пил','powder'],247:['Очищений мідний пил','powder'],248:['Цеглина печі','plate'],249:['Вуглеволокно','plate']
+};
+for(const [s,[n,art]] of Object.entries(FACTORY_PARTS))EXTRA_ITEMS.push([Number(s),n,'tech_'+art,s==='236'?'remote':'part']);
+const MACHINES={};
+function machine(id,name,type,hint,part,accent=137){MACHINES[id]={id,name,type,hint,part,accent}}
+machine(88,'Станція імплантації','implant','Встановлює і знімає імпланти у шести гніздах.',69,49);
+machine(160,'Паливний генератор','fuel','Спалює вугілля, колоди чи дошки й подає енергію в мережу.',11,29);
+machine(161,'Сонячна панель','solar','Генерує енергію вдень під відкритим небом.',9,133);
+machine(162,'Вітрогенератор','wind','Виробіток зростає з висотою.',40,134);
+machine(163,'Геогенератор','geo','Перетворює тепло сусідньої лави на енергію.',74,134);
+machine(164,'Водяна турбіна','hydro','Працює поряд із водою.',239,47);
+machine(165,'Біогенератор','bio','Споживає капсули біопалива.',159,137);
+machine(166,'Кристалічний реактор','reactor','Живиться збагаченими кристалами та капсулами охолоджувача.',245,135);
+machine(167,'Батбокс','battery','Зберігає 400 одиниць енергії.',152,7);
+machine(168,'Енергоблок БСЄ','battery','Зберігає 1 600 одиниць енергії.',167,49);
+machine(169,'Енергоблок МФЕ','battery','Зберігає 6 400 одиниць енергії.',168,132);
+machine(170,'Енергоблок МФСУ','battery','Зберігає 25 600 одиниць енергії.',169,155);
+machine(171,'Трансформатор','transform','Увімкнений трансформатор підсилює промислові машини мережі.',134,148);
+machine(172,'Мідний кабель','wire','З’єднує машини сусідніми гранями.',47,136);
+machine(173,'Скловолоконний кабель','wire','З’єднує промислові та цифрові вузли.',9,132);
+machine(174,'Електропіч','process','Плавить руду та пил, споживаючи енергію.',30,47);
+machine(175,'Дробарка','process','Подвоює вихід металу з руди у вигляді пилу.',3,29);
+machine(176,'Екстрактор','process','Добуває гуму з гевеї та латексу.',123,29);
+machine(177,'Компресор','process','Пресує суміші та пластини.',19,29);
+machine(178,'Металоформувач','process','Прокатує метал у пластини.',47,29);
+machine(179,'Рудопромивач','process','Очищає пил водою для подальшої обробки.',239,29);
+machine(180,'Термоцентрифуга','process','Відділяє чистий метал і супутні продукти.',179,135);
+machine(181,'Утилізатор','process','Перетворює поширені блоки на утильсировину.',2,134);
+machine(182,'Індукційна піч','process','Швидко виплавляє метал партіями.',174,134);
+machine(183,'Доменна піч','process','Переробляє залізо на сталь.',248,49);
+machine(184,'Наповнювач капсул','process','Готує капсули охолоджувача та біопалива.',240,47);
+machine(185,'Помпа','pump','Наповнює порожні капсули біля джерела води.',240,134);
+machine(186,'Автошахта','miner','Добуває по одному справжньому ресурсу з колони під собою.',24,148);
+machine(187,'Агростанція','farm','Збирає стигле колосся в радіусі трьох блоків та сіє знову.',84,148);
+machine(188,'Фабрикатор матерії','process','Синтезує матерію УУ з утильсировини та великої кількості енергії.',169,135);
+machine(189,'Сканер зразків','scanner','Записує зразок ресурсу для мережевого реплікатора.',140,9);
+machine(190,'Реплікатор','replicate','Матерія УУ відтворює матеріали, записані сканером.',189,135);
+machine(191,'Рідинний резервуар','tank','Зберігає капсули рідин. Доступний з рідинного МЕ-термінала.',240,9);
+machine(200,'МЕ-контролер','control','Об’єднує цифрові вузли. Запускається від генератора чи батареї.',132,140);
+machine(201,'Флюїксовий кабель','wire','Проводить енергію і дані МЕ між сусідніми блоками.',132,136);
+machine(202,'Розумний МЕ-кабель','wire','Показує навантаження й доступні вузли мережі.',201,138);
+machine(203,'Щільний МЕ-кабель','wire','З’єднує цифрові вузли й пришвидшує шини.',201,139);
+machine(204,'Приймач енергії МЕ','accept','Живить невелику МЕ-мережу замість контролера.',132,134);
+machine(205,'МЕ-накопичувач','drive','Приймає до десяти комірок. Комірку можна перенести до іншої мережі разом із речами.',138,29);
+machine(206,'МЕ-термінал','terminal','Поклади предмети в мережу або забери їх зі сховища.',138,9);
+machine(207,'МЕ-термінал крафту','craft','Замовляє предмети за шаблонами через процесор та складальник.',206,21);
+machine(208,'МЕ-термінал шаблонів','pattern','Записує рецепт у чистий шаблон.',206,141);
+machine(209,'Молекулярний складальник','assembler','Потрібен для мережевого автокрафту.',21,132);
+machine(210,'Процесор крафту','cpu','Виконує чергу шаблонів разом зі складальником.',139,138);
+machine(211,'Шина імпорту','import','Бере предмети із сусідньої скрині або виходу машини.',138,47);
+machine(212,'Шина експорту','export','Подає обраний предмет зі сховища у скриню або машину.',139,47);
+machine(213,'Шина сховища','storage','Відкриває сусідню скриню для МЕ-мережі.',138,68);
+machine(214,'МЕ-інтерфейс','terminal','Доступ до спільного сховища й передачі через шини.',206,138);
+machine(215,'Зарядник кварцу','process','Заряджає кварц і порожні акумулятори.',130,134);
+machine(216,'Написувач схем','process','Друкує процесори з кремнію, кварцу й металів.',133,29);
+machine(217,'Прискорювач кристалів','process','Нарощує кристали із кварцового піску та води.',130,9);
+machine(218,'Квантовий міст','bridge','Два мости з однаковою ненульовою частотою сполучають мережі.',243,140);
+machine(219,'Бездротова точка МЕ','wireless','Відкриває сховище з переносного термінала на відстані до 32 блоків.',132,138);
+machine(220,'Просторова камера','spatial','Записує й повертає ділянку 3×3×3 праворуч від камери.',244,140);
+machine(221,'Рідинний МЕ-термінал','fluid','Керує капсулами в підключених резервуарах.',206,240);
+machine(222,'Енергокомірка МЕ','battery','Зберігає до 3 200 одиниць енергії.',132,152);
+machine(223,'Випромінювач рівня','level','Показує сигнал, коли у сховищі є 16 обраних предметів.',138,148);
+machine(224,'Монітор сховища','monitor','Показує кількість обраного предмета в мережі.',206,9);
+machine(225,'Тунель точка-точка','bridge','Сполучає два налаштовані тунелі з однаковим номером.',201,140);
+machine(226,'Площина формування','form','Ставить обраний блок з МЕ над площиною.',132,9);
+machine(227,'Площина знищення','break','Збирає звичайний блок над собою у сховище.',132,24);
+machine(228,'Монітор замовлень','jobs','Показує поточні замовлення процесорів.',210,9);
+machine(229,'МЕ-скриня','drive','Має одне гніздо комірки та власний термінал.',68,132);
+machine(230,'Порт вводу-виводу','port','Обмінюється предметами між переносними запасами й накопичувачами.',205,139);
+const oreSpecs=[[126,'Руда істинного кварцу','certusOre',['#788788','#bce5ed','#6c99aa']],[127,'Свинцева руда','leadOre',['#727681','#a0a1ce','#696985']],[128,'Жила енергокристалів','fluxOre',['#697b73','#9ed99b','#578f76']]];
+for(const [id,n,k,cols]of oreSpecs){EXTRA_PALETTE[k]=cols;NATURAL_BLOCKS.push([id,n,cols[1],k])}
+const machineTint={implant:'#9cd3a8',fuel:'#df995c',solar:'#83b1dd',wind:'#9acbc5',hydro:'#7bc6d2',geo:'#e69a67',reactor:'#a6c379',bio:'#aab46d',battery:'#d3b766',wire:'#ba9567',process:'#8ac3ba',farm:'#bbc77a',miner:'#c5ac74',drive:'#a0bcea',terminal:'#83dbdf',bridge:'#c29bde',control:'#8eaee0',cpu:'#bc9cda',pattern:'#d3b287',craft:'#89c3ba'};
+EXTRA_PALETTE.factoryTop=['#607774','#8ca59c','#404f50'];
+for(const [key,m]of Object.entries(MACHINES)){
+ const id=Number(key),tex='station'+id,c=machineTint[m.type]||(id>=200?'#9eb8d6':'#a1b7a3');
+ EXTRA_PALETTE[tex]=['#506463',c,'#374849'];NATURAL_BLOCKS.push([id,m.name,c,'factoryTop',tex,'factoryTop']);ITEM_HINTS[id]=m.hint+' Відкрити: ПКМ.';
+ const cable=m.type==='wire',middle=id>=200&&id!==215?132:29;
+ NEW_RECIPES.push({out:id,n:cable?4:1,station:'bench',p:[[m.part,middle,m.accent],[0,id===88?137:cable?37:137,0]]});
+}
+const addRecipe=(out,p,n=1,station='bench')=>NEW_RECIPES.push({out,p,n,station});
+addRecipe(130,[[126]],3,'primitive');addRecipe(146,[[127],[11]],2,'kiln');addRecipe(245,[[128]],2,'primitive');
+addRecipe(133,[[6],[74]],2,'kiln');addRecipe(151,[[123,34]],2,'primitive');
+addRecipe(136,[[151],[11]],3,'kiln');addRecipe(134,[[47,34]],1,'primitive');
+addRecipe(137,[[134,133,134],[0,136,0]],2);addRecipe(148,[[48,51,48],[0,134,0]],2);
+addRecipe(152,[[48,148,48],[0,136,0]]);addRecipe(240,[[48,0,48],[0,48,0]],6);
+addRecipe(239,[[240],[79]],1,'primitive');addRecipe(132,[[131,51],[130,0]],3,'primitive');
+addRecipe(141,[[9,130],[134,133]],3);addRecipe(157,[[13],[11]],2,'kiln');
+addRecipe(248,[[17],[74]],4,'kiln');addRecipe(158,[[130,34]],2,'primitive');
+addRecipe(243,[[155,132,155],[0,140,0]],2);addRecipe(244,[[9,132,9],[0,139,0]]);
+addRecipe(236,[[132,138,132],[0,152,0]]);addRecipe(238,[[137,147,137],[0,134,0]]);
+addRecipe(232,[[9,130,9],[134,138,134]]);for(const [id,prior,chip]of [[233,232,138],[234,233,139],[235,234,140]])addRecipe(id,[[prior,chip,prior],[134,prior,134]]);
+const CELL_CAP={232:1024,233:4096,234:16384,235:65536},BAT_CAP={167:400,168:1600,169:6400,170:25600,222:3200};
+const FLUIDS=new Set([147,159,239]);
+const PROCESS={
+ 174:[[[143,1],[29,1]],[[144,1],[47,1]],[[145,1],[48,1]],[[156,1],[157,1]],[[12,1],[29,1]],[[43,1],[47,1]],[[44,1],[48,1]],[[151,1],[136,3]]],
+ 175:[[[12,1],[143,2]],[[43,1],[144,2]],[[44,1],[145,2]],[[13,1],[156,2]],[[130,1],[158,2]],[[11,1],[249,1]]],
+ 176:[[[123,1],[136,4]],[[151,1],[136,5]]],177:[[[134,3],[135,1]],[[29,3],[154,1]],[[149,2],[155,1]],[[142,5],[150,2]]],
+ 178:[[[47,1],[134,2]],[[29,2],[154,1]],[[135,1],[242,2]]],
+ 179:[[[143,1],[246,1],[239,1]],[[144,1],[247,1],[239,1]]],180:[[[246,1],[29,2]],[[247,1],[47,2]],[[128,1],[245,3]]],
+ 181:[[[2,3],[142,1]],[[3,3],[142,1]],[[19,2],[142,1]],[[7,2],[142,1]]],
+ 182:[[[143,3],[29,3]],[[144,3],[47,3]],[[145,3],[48,3]],[[156,3],[157,3]]],
+ 183:[[[29,2],[153,2],[11,1]]],184:[[[239,1],[147,1],[51,1]],[[240,1],[159,1],[85,2]]],
+ 188:[[[142,6],[149,1]]],215:[[[130,1],[131,1]],[[152,1],[237,1]]],216:[[[133,1],[138,1],[157,1]],[[133,1],[139,1],[130,1]],[[133,1],[140,1],[50,1]]],
+ 217:[[[158,2],[130,5],[239,1]]]
+};
+const REPLICABLE=[29,47,48,49,50,51,130,132,136,146,153,155,157];
+const HOSTILES=new Set(['zombie','skeleton','raider','wisp']);
+const MAT_RANGE=new Set([126,127,128]);
+
+const POWERED={250:['Електробур','pick',3,260],251:['Алмазний електробур','pick',4,380],252:['Електропилка','axe',3,240],253:['Електромотика','hoe',2,160],254:['Електричний реактивний ранець','pack',2,180],258:['Геосканер','probe',2,120]};
+for(const [k,[n,kind,tier,life]]of Object.entries(POWERED))EXTRA_ITEMS.push([Number(k),n,'powered',kind,tier,life]);
+EXTRA_ITEMS.push([255,'Нанокіраса','nano','armor'],[256,'Квантова кіраса','quantum','armor'],[257,'Екстрактор латексу','tap','tap',1,56]);
+Object.assign(EQUIP_SLOT,{254:'back',255:'armor',256:'armor'});SLOT_LABELS.back='Спина';
+Object.assign(ITEM_HINTS,{250:'Електричний бур. Заряд відновлюється в заряднику.',251:'Посилений бур для твердих порід.',252:'Швидко рубає всі породи деревини. Заряджається в заряднику.',
+ 253:'ПКМ по землі перетворює її на ріллю.',254:'Одягни ПКМ. Утримуй пробіл, щоб підійматися. Заряджай у заряднику.',255:'Зменшує шкоду від ворожих істот на 65%.',256:'Зменшує шкоду від ворожих істот на 80%.',
+ 257:'Зніми латекс із цілої колоди гевеї правою кнопкою.',258:'Показує руду під ногами на глибині до 12 блоків.'});
+NATURAL_BLOCKS.push([192,'Гевея · надрізана колода','#97805a','rubberEnd','tappedBark','rubberEnd'],[193,'Армований камінь','#8c9692','foamStone'],[194,'Армоване скло','#8dbec3','armoredGlass'],[195,'Промислова лампа','#e1c571','lampTop','lamp'],[196,'Небесний камінь','#525664','skyStone']);
+Object.assign(EXTRA_PALETTE,{tappedBark:['#8a775b','#ccab64','#554b3b'],foamStone:['#89948c','#a9ada0','#6e7a74'],armoredGlass:['#8ebcc1','#cee0d8','#536e76'],skyStone:['#575b69','#74798a','#484b56']});LOG_IDS.add(192);
+addRecipe(125,[[192]],4,'hand');addRecipe(193,[[150,150],[3,3]],4);addRecipe(194,[[9,135,9],[9,9,9]],4);addRecipe(195,[[9,18,9],[0,134,0]],2);
+addRecipe(241,[[151],[74]],2,'kiln');addRecipe(136,[[241,241]],4,'primitive');
+addRecipe(250,[[153,24,153],[0,137,0],[0,237,0]]);addRecipe(251,[[50,14,50],[0,250,0],[0,140,0]]);
+addRecipe(252,[[153,27,153],[0,137,0],[0,237,0]]);addRecipe(253,[[134,153,134],[0,137,0],[0,237,0]]);
+addRecipe(254,[[148,137,148],[153,237,153],[0,135,0]]);addRecipe(255,[[249,249,249],[135,70,135],[0,237,0]]);
+addRecipe(256,[[155,140,155],[135,255,135],[0,149,0]]);addRecipe(257,[[7,0],[7,22]],1,'primitive');addRecipe(258,[[9,139,9],[0,137,0],[0,237,0]]);
+const INDUSTRY_GOALS=[['circuit','Зібрати першу електросхему',137,'З гевеї добудь латекс і випали гуму. Для кремнію в печі поєднай пісок та базальт. Схема також потребує мідних пластин.'],
+ ['clinic','Зібрати станцію імплантації',88,'На верстаку збери станцію. Для встановлення модуля підійди до неї та натисни ПКМ.'],
+ ['power','Запустити генератор',160,'Збери паливний генератор, постав його біля дробарки й завантаж вугілля. Мідний кабель з’єднує віддалені пристрої.'],
+ ['network','Зібрати МЕ-накопичувач',205,'Заряди істинний кварц у заряднику. Змішай із лазуровим пилом та кварцом для флюїксу. Логічні процесори друкує написувач. Встав комірку в накопичувач і під’єднай термінал до живлення та МЕ-приймача.']];
+function electricUse(id,b){
+ if(id===257&&b?.id===123){
+   if(!state.creative&&!giveHarvest([[151,3]]))return true;
+   put(b.x,b.y,b.z,192);wearTool(selectedItem());drawBelt();notify('Зібрано латекс');return true;
+ }
+ if(![253,258].includes(id))return false;
+ if(!state.creative&&selectedItem().d<=1){notify('Потрібен зарядник');return true}
+ if(id===253){if(!b||![1,2,73].includes(b.id)){notify('Наведи мотику на землю');return true}put(b.x,b.y,b.z,81);notify('Рілля готова')}
+ else{
+   const x=Math.round(player.x),z=Math.round(player.z),y=Math.floor(player.feet),ores=new Set([11,12,13,14,43,44,45,46,126,127,128]);
+   let result='На цій глибині руди немає';for(let h=y;h>=y-12;h--){const ore=idAt(x,h,z);if(ores.has(ore)){result=ITEMS[ore].name+' · '+(y-h)+' блоків униз';break}}notify(result);
+ }
+ wearTool(selectedItem());soundFX('tap');drawBelt();return true;
+}
+function chargerAction(n,g,k){
+ const s=slots().find(s=>s&&variant(s)===k);if(!s||!POWERED[s.id]||n.id!==215)return;
+ const restored=Math.min(ITEMS[s.id].life-s.d,Math.floor(networkPower(g)/2));if(restored&&spendPower(g,restored*2)){s.d+=restored;drawBelt()}else notify('Бракує енергії або заряд уже повний');
+}
+function swapBattery(n,g,discharge){
+ if(!BAT_CAP[n.id])return;
+ const src=discharge?237:152,dst=discharge?152:237,bag=slots().map(s=>copyStack(s)),s=bag.find(s=>s?.id===src);
+ if(!s)return;if(--s.n===0)bag[bag.indexOf(s)]=null;if(insertStack(bag,newStack(dst)))return;
+ if(discharge){if(g.nodes.reduce((v,m)=>v+(m.enabled?chargeCapacity(m)-m.eu:0),0)<64){notify('У мережі немає вільної ємності');return}feedPower(g,64)}
+ else if(!spendPower(g,64)){notify('Потрібно 64 одиниці енергії');return}
+ if(state.creative)state.creativeBag=bag;else state.bag=bag;drawBelt();
+}
+
+function drawIndustryTile(name,g,rand){
+ const t=forestTexture[name],palette=EXTRA_PALETTE[name];if(!palette)return false;
+ const [base,hi,lo]=palette;
+ const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ if(t){
+   const k=t.tree.key;
+   if(t.suffix==='Bark'){
+     if(k==='birch'){for(let i=0;i<13;i++){const x=rand()*16|0,y=rand()*16|0;px(x,y,2+(rand()*4|0),1,lo);px((x+5)%16,y+1,2,1,hi)}}
+     else{for(let x=0;x<16;x+=3){const offset=rand()*4|0;for(let y=0;y<16;y++){const bend=k==='acacia'?Math.floor((y+offset)/5)%2:0;px(x+bend,y,1,1,lo)}px(x+1,offset,1,5+offset,hi)}
+       if(k==='rubber'){px(6,5,4,5,'#715638');px(7,5,2,4,'#dcab50');px(8,9,1,3,'#bb8540')}}
+   }else if(t.suffix==='End'){for(let j=1;j<8;j+=2){const x=j,y=j+(k==='maple'?1:0);g.strokeStyle=j%4===1?lo:hi;g.strokeRect(x+.5,y+.5,15-j*2,15-j*2)}}
+   else if(t.suffix==='Board'){for(let y=0;y<16;y+=4){px(0,y,16,1,lo);const x=(y*2+3)%16;px(x,y,1,4,lo);px((x+2)%16,y+1,4,1,hi)}}
+   else{for(let i=0;i<31;i++){const x=rand()*16|0,y=rand()*16|0;px(x,y,k==='spruce'?1:3,k==='spruce'?3:2,lo);px(x+1,y-1,2,1,hi)}}
+   return true;
+ }
+ if(name==='factoryTop'){px(1,1,14,14,lo);px(2,2,12,12,base);for(let x=4;x<14;x+=3)px(x,4,1,8,hi);return true}
+ if(name==='tappedBark'){for(let x=1;x<16;x+=3)px(x,0,1,16,lo);px(4,7,9,2,lo);px(10,8,2,4,hi);return true}
+ if(name==='armoredGlass'){g.clearRect(0,0,16,16);px(0,0,16,16,'rgba(137,188,191,.25)');for(const j of [0,7,15]){px(j,0,1,16,lo);px(0,j,16,1,hi)}return true}
+ if(!name.startsWith('station'))return false;
+ const id=Number(name.slice(7)),m=MACHINES[id];if(!m)return false;
+ px(0,0,16,2,'#9ca99b');px(0,14,16,2,'#354843');px(1,2,14,12,lo);px(2,3,12,10,base);
+ if(m.type==='wire'){px(0,6,16,5,lo);px(0,7,16,2,hi);px(6,0,4,16,lo);px(7,0,2,16,hi);px(5,5,6,6,base);px(7,7,2,2,hi)}
+ else if(m.type==='implant'){px(3,4,10,6,'#233e39');px(7,5,2,4,hi);px(6,6,4,2,hi);px(4,11,8,1,'#bebf95')}
+ else if(id>=200){px(3,4,10,6,'#23373d');for(let j=0;j<4;j++)px(4+j*2,5+(j+(id%3))%3,1,2,hi);px(4,11,8,1,lo);px(4,11,3,1,hi)}
+ else if(m.type==='solar'){for(let x=2;x<15;x+=4)for(let y=3;y<13;y+=3)px(x,y,3,2,hi)}
+ else if(m.type==='battery'){px(4,4,8,7,lo);for(let x=5;x<12;x+=2)px(x,5,1,5,hi)}
+ else{px(4,4,8,7,lo);px(5,5,6,5,'#334340');px(6,6,4,3,hi);px(7,7,2,1,lo)}
+ for(let i=0;i<4;i++)if((id>>i)&1)px(2+i*3,12,2,1,hi);
+ return true;
+}
+function techSprite(item){
+ const c=makeCanvas(24),g=c.getContext('2d'),id=item.id,accent=GUNS[id]?.color||['#9dd0bf','#cfa772','#b3a2d6','#86b8dc','#d7bd78'][id%5];
+ const p=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},metal='#536567',lit='#d8e4c6',shade='#344650';
+ if(POWERED[id]||[255,256,257].includes(id)){
+   if([254,255,256].includes(id)){p(4,6,16,12,metal);p(7,5,10,13,accent);p(5,4,4,5,lit);p(15,4,4,5,lit);p(8,10,8,5,shade);if(id===254){p(3,6,4,15,shade);p(17,6,4,15,shade);p(4,17,2,4,accent);p(18,17,2,4,accent)}}
+   else{p(4,14,7,6,shade);p(7,10,8,7,metal);p(9,9,6,5,accent);for(let i=0;i<6;i++)p(12+i,10-i,3,2,id===252&&i%2?shade:lit);if(id===253||id===257)p(12,4,8,3,metal)}
+ }else if(GUNS[id]){
+   const model=[54,71,106,107,108,109,110,111].indexOf(id),len=[15,18,12,17,16,21,15,17][model];p(1,9,len,6,shade);p(3,8,len-3,3,metal);
+   p(2,14,4,6,shade);p(3,15,2,4,accent);p(5,9,len-5,2,accent);p(len-1,9,3,4,lit);
+   if(model===1||model===3){p(8,13,len-8,2,accent)}if(model===4)p(8,13,4,5,metal);
+   if(model===5){p(7,6,7,2,shade);p(8,5,5,2,accent)}
+   if(model===6||model===7){for(let j=0;j<3;j++){p(7+j*3,7,1,7,lit);p(7+j*3,6,2,1,accent)}}
+ }else if(IMPLANTS[id]||['chip','card','remote'].some(s=>item.art==='tech_'+s)){
+   p(4,4,16,16,shade);p(6,6,12,12,metal);p(8,8,8,8,accent);p(10,10,4,4,shade);
+   for(let x=5;x<20;x+=4){p(x,2,2,3,lit);p(x,19,2,3,lit)}
+   for(let i=0;i<4;i++)if((id>>i)&1)p(7+i*2,12-i%2,2,1,lit);
+   if(CELL_CAP[id])p(7,16,Math.min(10,4+(id-232)*2),1,lit);
+ }else if(item.art==='tech_crystal'){p(9,3,6,3,accent);p(7,6,10,9,accent);p(9,15,6,4,metal);p(10,19,3,2,shade);p(9,6,2,8,lit)}
+ else if(item.art==='tech_plate'){p(3,10,16,7,metal);p(6,7,15,7,accent);p(7,8,10,1,lit);p(3,16,13,1,shade)}
+ else if(item.art==='tech_cell'){p(7,5,10,14,shade);p(9,3,6,2,lit);p(8,7,8,9,accent);p(10,8,2,5,lit)}
+ else{for(const [x,y,s]of [[3,14,6],[8,10,6],[14,13,6],[11,6,4],[6,8,3]]){p(x,y,s,s-1,accent);p(x,y,s-2,1,lit);p(x,y+s-2,s,1,metal)}}
+ return c;
+}
+function gunModel(id){
+ const g=new THREE.Group(),spec=GUNS[id],i=[54,71,106,107,108,109,110,111].indexOf(id);
+ const piece=(x,y,z,w,h,d,col)=>{const b=new THREE.Mesh(unitCube,fur(col));b.scale.set(w,h,d);b.position.set(x,y,z);g.add(b)};
+ const l=[.34,.45,.25,.38,.37,.57,.32,.41][i];
+ piece(0,.02,-l*.20,.11,.11,l,'#586763');piece(0,-.075,.042,.068,.12,.085,'#705d50');
+ piece(0,.075,-l*.28,.07,.035,l*.66,spec.color);piece(0,.015,-l*.72,.08,.08,.075,'#c9cbbb');
+ if([1,3].includes(i))piece(0,-.04,-l*.41,.082,.045,l*.51,spec.color);
+ if(i===5){piece(0,.115,-.075,.05,.055,.14,'#4c5b63');piece(0,.115,-.151,.041,.041,.008,spec.color)}
+ if(i===4)piece(0,-.09,-.085,.065,.12,.058,'#677575');
+ if(i>=6)for(let k=0;k<3;k++)piece(0,.02,-.05-k*.059,.134,.13,.015,spec.color);
+ return g;
+}
+function woodInBiome(b,x,z){
+ const n=noise(x,z,231);
+ if(b==='snow')return WOODS[1];if(b==='savanna')return WOODS[3];
+ if(b==='forest')return n<.23?WOODS[5]:n<.47?WOODS[4]:n<.72?WOODS[2]:WOODS[0];
+ return n<.23?WOODS[2]:n<.32?WOODS[4]:WOODS[0];
+}
+function coverSite(cx,cz){
+ const x=cx*16+7,z=cz*16+7;
+ if(Math.hypot(x,z)<24||(cx!==1||cz!==1)&&noise(cx,cz,543)<.81||heightAt(x,z)<0)return null;
+ return {x,z,y:heightAt(x,z)};
+}
+function buildRuin(c){
+ const r=coverSite(c.cx,c.cz);if(!r)return;
+ for(let dx=-1;dx<=1;dx++){const h=heightAt(r.x+dx,r.z);for(let y=h+1;y<=r.y+2;y++)setCell(c,r.x+dx,y,r.z,dx?19:32)}
+}
+function difficultyValue(){
+ try{return localStorage.getItem('minecub_difficulty')==='peaceful'?'peaceful':'normal'}catch{return 'normal'}
+}
+function changeDifficulty(value){
+ if(!['peaceful','normal'].includes(value))return;
+ state.difficulty=value;try{localStorage.setItem('minecub_difficulty',value)}catch{}
+ if(value==='peaceful')for(let i=shots.length-1;i>=0;i--)if(shots[i].enemy){scene.remove(shots[i].mesh);shots.splice(i,1)}
+ syncFauna(true);animalBatches();updateHud();if(entered||everSaved)trySave();
+}
+const healthMax=(s=state)=>s.gear?.core===103?26:20;
+function installedAugments(){return state.creative?state.creativeGear:state.gear}
+function hasImplant(id){return installedAugments()?.[IMPLANTS[id][0]]===id}
+function installAugment(id,remove=false){
+ if(view!=='dialog'||dialogType!=='implant'||!activeDevice||machines.get(activeDevice)?.id!==88||!IMPLANTS[id])return false;
+ const site=machines.get(activeDevice);if(Math.hypot(player.x-site.x,player.feet-site.y,player.z-site.z)>8)return false;
+ const gear=installedAugments(),socket=IMPLANTS[id][0],old=gear[socket];if(remove&&old!==id||!remove&&old===id)return false;
+ if(state.creative){gear[socket]=remove?null:id;soundFX('craft');return true}
+ const bag=state.bag.map(s=>copyStack(s));
+ if(!state.creative){
+   if(!remove){const src=bag.find(s=>s?.id===id);if(!src){notify('Спершу поклади імплант у рюкзак');return false}if(--src.n===0)bag[bag.indexOf(src)]=null}
+   if(old&&insertStack(bag,newStack(old))){notify('Звільни місце для знятого імпланта');return false}
+ }
+ state.bag=bag;state.gear[socket]=remove?null:id;state.hp=Math.min(healthMax(),state.hp);state.mana=Math.min(manaMax(),state.mana);
+ soundFX('craft');drawBelt();updateHud();return true;
+}
+function hostileRig(spec,P,joint,group,head,legs,arms){
+ const bone=spec==='skeleton',raider=spec==='raider',base=bone?'#d9d5b1':raider?'#bd8759':'#799555',coat=bone?'#9f9e89':raider?'#85695c':'#5e9190';
+ for(const side of [-1,1]){
+   const leg=joint(group,side*.15,.83,0);P(bone?.14:.22,.74,.20,0,-.36,0,bone?base:'#525c62','plain',leg);P(.21,.12,.29,0,-.73,.035,'#514e4d','plain',leg);legs.push(leg);
+   const arm=joint(group,side*.33,1.42,.018);P(bone?.13:.18,.60,.18,0,-.28,0,base,'plain',arm);arms.push(arm);
+ }
+ const trunk=P(.49,.65,.30,0,1.16,0,coat);
+ if(bone){for(let i=0;i<4;i++)P(.48,.07,.08,0,1.0+i*.12,.16,base);P(.12,.66,.23,0,1.1,0,base)}
+ head.position.set(0,1.69,0);P(.48,.46,.42,0,0,0,base,'plain',head);
+ for(const side of [-1,1])P(.085,.073,.025,side*.11,.035,.222,bone?'#4c514c':raider?'#6ad6d7':'#d7c186','plain',head);
+ if(raider){P(.51,.17,.45,0,.17,-.015,'#60565d','plain',head);P(.48,.09,.06,0,-.085,.214,'#807475','plain',head);P(.13,.14,.48,0,-.48,.15,'#85c8c0','plain',arms[1])}
+ if(bone){P(.07,.56,.12,0,-.43,.17,'#a3835c','plain',arms[1]);P(.04,.48,.025,0,-.43,.29,'#d3caac','plain',arms[1])}
+ return trunk;
+}
+function moveHostile(a,dt,ambient){
+ const def=SPECIES[a.species],dx=player.x-a.x,dz=player.z-a.z,dist=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz);
+ const active=!ambient&&!state.creative&&state.difficulty!=='peaceful'&&dist<19;
+ let tx=a.x,tz=a.z,walking=false;const slow=a.chill>0?.40:1;
+ if(active){
+   if(a.species==='zombie'||a.species==='skeleton'&&dist>10){
+     if(dist>.8){tx+=dx/dist*dt*def.speed*slow;tz+=dz/dist*dt*def.speed*slow;walking=true}
+   }else if(a.species==='raider'){
+     const phase=(a.phase%5.4),out=phase>1.45&&phase<4.1;
+     const gap=a.homeX+(out?2.4:0)-a.x;tx+=Math.sign(gap)*Math.min(Math.abs(gap),dt*2.65*slow);walking=Math.abs(gap)>.08;
+     a.peek=out;
+   }
+   const height=groundForAnimal(Math.round(tx),Math.round(tz));
+   if(height!==null&&Math.abs(height-a.y)<1.2){a.x=tx;a.z=tz;a.y=height}
+   if(a.species==='zombie'){
+     if(dist<1.45&&Math.abs(player.feet-a.y)<1.7&&a.strike<=0){damage(3,'zombie');a.strike=1.6}
+   }else if((a.species!=='raider'||a.peek)&&dist<17&&a.strike<=0){
+     const origin=new THREE.Vector3(a.x,a.y+1.30+(a.peekLift||0),a.z),delta=eyePoint().sub(origin),len=delta.length();delta.normalize();
+     if(clearLine(origin,delta,len)){enemyBolt(a,origin,delta);a.strike=a.species==='raider'?2.5:3.2}
+   }
+ }
+ if(a.species==='raider'){
+   const t=a.phase%5.4;
+   a.peekLift=active?(t>=1.45&&t<2.12?.40*Math.sin((t-1.45)/.67*Math.PI):a.peek?0:-.18):0;
+ }
+ const step=Math.sin(a.phase*6)*(walking?.51:.07);
+ a.legs.forEach((p,i)=>p.rotation.x=(i?1:-1)*step);
+ a.ears.forEach((p,i)=>p.rotation.x=a.species==='zombie'?-1.15+.14*Math.sin(a.phase*3+i):active?-.93:-.20);
+ a.head.rotation.x=.06*Math.sin(a.phase*2);return active?yaw:a.heading;
+}
+function clearLine(origin,direction,length){
+ for(let d=.2;d<length-.12;d+=.24){
+   if(solid(Math.round(origin.x+direction.x*d),Math.round(origin.y+direction.y*d),Math.round(origin.z+direction.z*d)))return false;
+ }return true;
+}
+function enemyBolt(a,origin,dir){
+ if(state.difficulty==='peaceful'||shots.length>=48)return;
+ const mesh=new THREE.Mesh(shotGeo,shotMaterial(a.species==='raider'?'#fca77a':'#d6bf86'));mesh.scale.set(.075,.075,.34);
+ mesh.position.copy(origin);scene.add(mesh);shots.push({mesh,enemy:a.species,id:0,damage:a.species==='raider'?3:2,v:dir.multiplyScalar(a.species==='raider'?9:8),ttl:2.3});
+}
+
 const $ = id => document.getElementById(id);
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const BLOCK_INFO = [
   [1,'Трава','#7a9c51','grass','grassSide','earth'], [2,'Земля','#906d4c','earth'],
-  [3,'Камінь','#888b82','stone'], [4,'Деревина','#956b46','end','bark'],
-  [5,'Листя','#4d7849','leaves'], [6,'Пісок','#d6bb7f','sand'],
-  [7,'Дошки','#c08e59','planks'], [8,'Цегла','#af6651','brick'],
+  [3,'Камінь','#888b82','stone'], [4,'Дуб · колода','#956b46','end','bark'],
+  [5,'Дуб · листя','#4d7849','leaves'], [6,'Пісок','#d6bb7f','sand'],
+  [7,'Дуб · дошки','#c08e59','planks'], [8,'Цегла','#af6651','brick'],
   [9,'Скло','#a7d3ce','glass'], [10,'Сніг','#e2ebe0','snow','snowSide','stone'],
   [11,'Вугілля','#545954','coal'], [12,'Залізна руда','#b2836c','ironOre'],
   [13,'Золота руда','#d3ad58','goldOre'], [14,'Смарагд','#55b390','gem'],
   [15,'Квітка','#e3a389','flower'], [16,'Вода','#639d9e','water'],
   [17,'Глина','#b4aa91','clay'], [18,'Світильник','#ebbf69','lampTop','lamp'],
-  [19,'Бруківка','#858a78','cobble'], [20,'Темна деревина','#695742','darkEnd','darkBark'],
+  [19,'Бруківка','#858a78','cobble'], [20,'Ялина · колода','#695742','spruceEnd','spruceBark','spruceEnd'],
   [21,'Верстак','#af8756','benchTop','bench'], [30,'Піч','#776e5f','kilnTop','kilnSide'],
   [31,'Черепиця','#b06b49','roof','roofEdge'], [32,'Моховий камінь','#80895c','moss'], ...NATURAL_BLOCKS
 ];
@@ -376,7 +761,7 @@ const STATIONS = {
 };
 const RECIPES = [
   ...NEW_RECIPES,
-  {out:7,n:4,p:[['log']]}, {out:22,n:4,p:[[7],[7]]}, {out:21,n:1,p:[[7,7],[7,7]],station:'primitive'},
+  {out:7,n:4,p:[[4]]}, {out:22,n:4,p:[[7],[7]]}, {out:21,n:1,p:[[7,7],[7,7]],station:'primitive'},
   {out:23,n:1,p:[[7,7,7],[0,22,0],[0,22,0]]}, {out:24,n:1,p:[[3,3,3],[0,22,0],[0,22,0]]},
   {out:26,n:1,p:[[7,7],[7,22],[0,22]]}, {out:27,n:1,p:[[3,3],[3,22],[0,22]]},
   {out:28,n:1,p:[[3],[22],[22]]}, {out:30,n:1,p:[[3,3,3],[3,0,3],[3,3,3]]},
@@ -387,11 +772,11 @@ const RECIPES = [
   {out:9,n:4,p:[[6],[11]],station:'kiln'}, {out:8,n:6,p:[[17],[11]],station:'kiln'}
 ];
 RECIPES.forEach((r,i)=>{
-  r.index=i;r.w=r.p[0].length;r.h=r.p.length;r.station ||= r.w>2||r.h>2?'bench':'hand';
+  r.p=r.p.map(row=>row.map(t=>t===7?'board':t));r.index=i;r.w=r.p[0].length;r.h=r.p.length;r.station ||= r.w>2||r.h>2?'bench':'hand';
   r.needs={}; for(const token of r.p.flat()) if(token) r.needs[token]=(r.needs[token]||0)+1;
 });
-const tokenId=t=>t==='log'?4:Number(t);
-const accepts=(token,id)=>token==='log'?(id===4||id===20):Number(token)===id;
+const tokenId=t=>t==='log'?4:t==='board'?7:Number(t);
+const accepts=(token,id)=>token==='log'?LOG_IDS.has(id):token==='board'?BOARD_IDS.has(id):Number(token)===id;
 const permitted=(r,station)=>r.station===station||(station==='bench'&&r.station!=='kiln')||(station==='primitive'&&r.station==='hand');
 const GOALS=[...NEW_GOALS,
   ['boards','Зробити дошки',7,'Виклади одну колоду у сітку ручного крафту.'],
@@ -399,7 +784,7 @@ const GOALS=[...NEW_GOALS,
   ['pick','Зробити першу кирку',23,'На верстаку виклади три дошки у верхній ряд і дві палиці під середньою дошкою.'],
   ['coal','Добути вугілля',11,'Знайди камінь із темними вкрапленнями. Утримуй ліву кнопку з киркою в руці.'],
   ['iron','Виплавити залізо',29,"Кам’яною киркою добудь залізну руду. Поклади її в піч і додай вугілля."],
-  ['ironpick','Зробити залізну кирку',25,'Поєднай три злитки та дві палиці на верстаку.']
+  ['ironpick','Зробити залізну кирку',25,'Поєднай три злитки та дві палиці на верстаку.'],...INDUSTRY_GOALS
 ];
 
 const glyphs = {
@@ -499,10 +884,11 @@ function makeTile(name,seed){
   decorateTile(name,g,r);
   return c;
 }
-const ATLAS_COLS=8,ATLAS_ROWS=2**Math.ceil(Math.log2(Math.ceil(Object.keys(textureColors).length/ATLAS_COLS)));
+const ATLAS_COLS=16,ATLAS_ROWS=2**Math.ceil(Math.log2(Math.ceil(Object.keys(textureColors).length/ATLAS_COLS)));
 Object.keys(textureColors).forEach((name,i)=>{tiles[name]=makeTile(name,1703+i*761);tileIndex[name]=i});
 let atlasCanvas=buildAtlas(quality);
 function toolSprite(item){
+  if(GUNS[item.id]||IMPLANTS[item.id]||FACTORY_PARTS[item.id]||POWERED[item.id]||[255,256,257].includes(item.id))return techSprite(item);
   if(item.id>=33)return specialSprite(item);
   const c=makeCanvas(24),g=c.getContext('2d');
   function poly(points,color){g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
@@ -539,15 +925,17 @@ const glyph=name=>'<i data-icon="'+name+'" aria-hidden="true"></i>';
 
 const blankSlots=n=>Array(n).fill(null);
 const newStack=(id,n=1,d=ITEMS[id].life)=>ITEMS[id].life?{id,n,d}:{id,n};
-const copyStack=(s,n=s?.n)=>s?newStack(s.id,n,s.d):null;
-const sameStack=(a,b)=>a&&b&&a.id===b.id&&a.d===b.d;
+const copyStack=(s,n=s?.n)=>{
+  if(!s)return null;const item=newStack(s.id,n,s.d);if(s.mem)item.mem=s.mem;return item;
+};
+const sameStack=(a,b)=>a&&b&&!a.mem&&!b.mem&&a.id===b.id&&a.d===b.d;
 const BELT=Array.from({length:9},(_,i)=>i),PACK=Array.from({length:27},(_,i)=>i+9),ALL=[...BELT,...PACK];
 const state={};
 function freshState(){
   const bag=blankSlots(36),creativeBag=blankSlots(36);
   [1,2,3,4,7,9,18,21,30].forEach((id,i)=>creativeBag[i]=newStack(id,ITEMS[id].limit));
   return {bag,creativeBag,reserve:[],creativeReserve:[],creative:false,flying:false,selected:0,
-    hp:20,hunger:18,mana:24,burn:0,grassMisses:0,checkpoint:null,gear:{legs:null,core:null,armor:null},
+    hp:20,hunger:18,mana:24,burn:0,grassMisses:0,checkpoint:null,creativeGear:{legs:null,core:null,arms:null,optic:null,skin:null,nerve:null},difficulty:difficultyValue(),packCharge:1,packClock:0,gear:{back:null,legs:null,core:null,optic:null,arms:null,skin:null,nerve:null,armor:null},
     goals:[],elapsed:124,waypoint:null,station:'hand',grid:blankSlots(4),hand:null};
 }
 const slots=()=>state.creative?state.creativeBag:state.bag;
@@ -612,14 +1000,14 @@ function matchRecipe(){
       let fits=true;
       for(let y=0;y<recipe.h&&fits;y++)for(let x=0;x<recipe.w;x++){
         const token=recipe.p[y][mirrored?recipe.w-1-x:x],s=grid[(top+y)*station.w+left+x];
-        if(token?!s||!accepts(token,s.id):!!s){fits=false;break}
+        if(token?!s||s.mem||!accepts(token,s.id):!!s){fits=false;break}
       }
       if(fits)return recipe;
     }
   }return null;
 }
 function totalFor(token){
-  let n=0;for(const s of [...state.grid,...slots()])if(s&&accepts(token,s.id))n+=s.n;return n;
+  let n=0;for(const s of [...state.grid,...slots()])if(s&&!s.mem&&accepts(token,s.id))n+=s.n;return n;
 }
 function ingredientsReady(r){return Object.entries(r.needs).every(([token,n])=>totalFor(token)>=n)}
 function fillRecipe(r,all=false){
@@ -637,7 +1025,7 @@ function fillRecipe(r,all=false){
       let choice=null;
       if(!dest||dest.n<ITEMS[dest.id].limit){
         for(const pool of pools){
-          const source=pool.find(s=>s&&s.n>0&&accepts(token,s.id)&&(!dest||sameStack(s,dest)));
+          const source=pool.find(s=>s&&!s.mem&&s.n>0&&accepts(token,s.id)&&(!dest||sameStack(s,dest)));
           if(source){choice=source;break}
         }
       }
@@ -670,7 +1058,7 @@ function takeOutput(bulk=false){
   for(let i=0;i<state.grid.length;i++)if(state.grid[i]){
     state.grid[i].n-=cycles;if(!state.grid[i].n)state.grid[i]=null;
   }
-  const goal={38:'knife',39:'roughbench',41:'roughaxe',42:'roughpick',7:'boards',21:'bench',23:'pick',24:'pick',25:'ironpick',29:'iron'}[r.out];
+  const goal={137:'circuit',88:'clinic',160:'power',205:'network',38:'knife',39:'roughbench',41:'roughaxe',42:'roughpick',7:'boards',21:'bench',23:'pick',24:'pick',25:'ironpick',29:'iron'}[r.out];
   if(!state.creative&&goal){markGoal(goal);if(r.out===25)markGoal('pick')}
   soundFX(r.station==='kiln'?'kiln':'craft');notify((r.station==='kiln'?'Виплавлено · ':'Створено · ')+ITEMS[r.out].name+' ×'+output.n);
   return true;
@@ -764,15 +1152,17 @@ animatedSurface(terrainMats[3],'wind');
 terrainMats.push(new THREE.MeshBasicMaterial({map:tex,vertexColors:true,side:THREE.DoubleSide,alphaTest:.2}),
                  new THREE.MeshLambertMaterial({map:tex,vertexColors:true,transparent:true,opacity:.80,depthWrite:false,side:THREE.DoubleSide}));
 animatedSurface(terrainMats[4],'fire');animatedSurface(terrainMats[5],'water');
+const opticLight=new THREE.PointLight(0xc1e9d8,0,15,1.15);scene.add(opticLight);
 const glowLight=new THREE.PointLight(0xffc779,0,10,1.1);scene.add(glowLight);
 let glowClock=0;
 function updateGlow(dt){
+  opticLight.intensity=hasImplant(95)?4:0;if(opticLight.intensity)opticLight.position.copy(camera.position);
   glowClock-=dt;
   if(glowClock<=0){
     let closest=null,best=64;
     const px=Math.round(player.x),py=Math.round(player.feet),pz=Math.round(player.z);
     for(let x=px-6;x<=px+6;x++)for(let z=pz-6;z<=pz+6;z++)for(let y=py-4;y<=py+4;y++){
-      const id=idAt(x,y,z);if(id!==65&&id!==66&&id!==78&&id!==18)continue;
+      const id=idAt(x,y,z);if(id!==65&&id!==66&&id!==78&&id!==18&&id!==195)continue;
       const d=(x-px)**2+(z-pz)**2+(y-py)**2;if(d<best){best=d;closest=[x,y+.55,z]}
     }
     if(closest){glowLight.position.set(...closest);glowLight.intensity=4.5}else glowLight.intensity=0;
@@ -799,7 +1189,7 @@ for(const [name,i] of Object.entries(tileIndex)){
   textureUV[name]=[u,v,U,v,U,V,u,V];
 }
 const emptyBuffer=()=>({p:[],n:[],uv:[],c:[],idx:[]});
-const seeThrough=id=>PASSABLE.has(id)||id===9||id===79||id===67;
+const seeThrough=id=>PASSABLE.has(id)||id===9||id===194||id===79||id===67;
 function meshGeo(b){
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));
@@ -858,7 +1248,7 @@ function rebuildChunk(c){
   for(let y=c.low;y<=c.high;y++)for(let z=0;z<16;z++)for(let x=0;x<16;x++){
     const i=(y-MIN_Y)*256+z*16+x,id=c.data[i];if(!id)continue;
     if(FLORA.has(id)||id===65||id===67){smallFeature(buffers,x,y,z,id);continue}
-    const item=ITEMS[id],mat=id===66?4:id===16?5:id===9||id===79?1:id===18?2:0;
+    const item=ITEMS[id],mat=id===66?4:id===16?5:id===9||id===194||id===79?1:id===18||id===195?2:0;
     const adj=[x<15?c.data[i+1]:neighbors[0]?.data[i-15],x?c.data[i-1]:neighbors[1]?.data[i+15],
       c.data[i+256],y===BOTTOM&&id===72?72:c.data[i-256],z<15?c.data[i+16]:neighbors[2]?.data[i-240],z?c.data[i-16]:neighbors[3]?.data[i+240]];
     let scale=0;
@@ -914,6 +1304,7 @@ function setCell(c,x,y,z,id){
 }
 function changeBlock(x,y,z,id){
   if(y<MIN_Y||y>MAX_Y)return;
+  machineChange(x,y,z,id);
   const cx=Math.floor(x/16),cz=Math.floor(z/16),ck=chunkId(cx,cz),i=localIndex(x,y,z);
   let changes=edits.get(ck);if(!changes){changes=new Map();edits.set(ck,changes)}changes.set(i,id);
   const c=chunks.get(ck);if(c){setCell(c,x,y,z,id);markChanged(x,z)}
@@ -950,6 +1341,7 @@ for(const [id,points] of [
 function oreAt(x,y,z,depth){
   const v=noise(x+y*7,z-y*3,29),vein=noise(Math.floor(x/3)+y,Math.floor(z/3),51);
   if(depth<3)return 3;
+  if(v>.47&&v<.516)return 126;if(depth>5&&v>.54&&v<.568)return 127;if(depth>9&&v>.61&&v<.628)return 128;
   if(depth>12&&v>.972)return 14;if(depth>9&&v>.951)return 45;
   if(depth>8&&v<.026)return 46;if(depth>8&&v>.927&&vein>.55)return 13;
   if(v>.87)return 12;if(v<.075)return 44;if(v>.794)return 43;
@@ -961,17 +1353,17 @@ function growTree(c,x,z,b){
     if(px<lx||px>=lx+16||pz<lz||pz>=lz+16)return;
     if(!leaf||!c.data[localIndex(px,py,pz)])setCell(c,px,py,pz,id);
   };
-  const dry=b==='savanna',pine=b==='snow',trunk=(dry?5:pine?6:4)+Math.floor(noise(x,z,23)*3);
-  for(let dy=1;dy<=trunk;dy++)place(x,h+dy,z,pine?20:4);
+  const profile=woodInBiome(b,x,z),dry=profile.key==='acacia',pine=profile.key==='spruce',trunk=(dry?5:pine?6:profile.key==='rubber'?6:4)+Math.floor(noise(x,z,23)*3);
+  for(let dy=1;dy<=trunk;dy++)place(x,h+dy,z,profile.log);
   if(dry){
     const sign=noise(x,z,24)>.5?1:-1;
-    place(x+sign,h+trunk-1,z,4);place(x+sign*2,h+trunk,z,4);
+    place(x+sign,h+trunk-1,z,profile.log);place(x+sign*2,h+trunk,z,profile.log);
     for(let dy=0;dy<2;dy++)for(let dx=-3;dx<=3;dx++)for(let dz=-2;dz<=2;dz++)
-      if(Math.abs(dx)+Math.abs(dz)<=4-dy)place(x+dx+sign,h+trunk+dy,z+dz,5,true);
+      if(Math.abs(dx)+Math.abs(dz)<=4-dy)place(x+dx+sign,h+trunk+dy,z+dz,profile.leaf,true);
   }else{
-    const levels=pine?[2,2,1,1,0]:[2,2,2,1];
+    const levels=pine?[2,1,2,1,0]:profile.key==='birch'?[1,2,1,1]:profile.key==='maple'?[2,3,2,1]:profile.key==='rubber'?[1,2,2,1,0]:[2,2,2,1];
     levels.forEach((r,i)=>{for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++)
-      if(Math.abs(dx)+Math.abs(dz)<=r+1)place(x+dx,h+trunk-2+i,z+dz,5,true)});
+      if(Math.abs(dx)+Math.abs(dz)<=r+1)place(x+dx,h+trunk-2+i,z+dz,profile.leaf,true)});
   }
 }
 function generateChunk(c){
@@ -1004,6 +1396,11 @@ function generateChunk(c){
     if((Math.hypot(x,z)<15)||b==='desert'||v<(b==='forest'?.947:b==='savanna'?.989:.975)||heightAt(x,z)<0)continue;
     growTree(c,x,z,b);
   }
+  buildRuin(c);
+  if(Math.hypot(x0,z0)>72&&noise(c.cx,c.cz,826)>.973){
+    const x=x0+8,z=z0+8,y=heightAt(x,z);if(y>=0)for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=0;dy<=2;dy++)
+      if(dx*dx+dz*dz+dy*dy<5)setCell(c,x+dx,y+dy,z+dz,dx===0&&dz===0&&dy===0?126:196);
+  }
   const landmarks=[[9,-14],[-13,-9],[18,1]];
   if(c.cx>=-2&&c.cx<=1&&c.cz>=-2&&c.cz<=1)for(const [x,z]of landmarks)growTree(c,x,z,'savanna');
 }
@@ -1011,7 +1408,7 @@ function removeMeshes(c){for(const m of c.meshes){scene.remove(m);m.geometry.dis
 function clearWorld(){
   for(const c of chunks.values())removeMeshes(c);
   chunks.clear();chunkRows.clear();edits.clear();legacyLand.clear();dirtyChunks.clear();
-  loadQueue=[];streamCX=streamCZ=NaN;clearEcology();clearFieldObjects();
+  loadQueue=[];streamCX=streamCZ=NaN;machines.clear();networkOf.clear();networkDirty=true;activeDevice=null;industrialClock=0;clearEcology();clearFieldObjects();
 }
 function loadChunk(cx,cz){
   const id=chunkId(cx,cz);if(chunks.has(id))return chunks.get(id);
@@ -1076,6 +1473,7 @@ function updateHorizon(cx,cz){
 }
 
 const SPECIES={
+ zombie:{name:'Зомбі',hp:18,h:1.96,r:.43,speed:1.42},skeleton:{name:'Скелет',hp:13,h:1.96,r:.38,speed:1.10},raider:{name:'Рейдер із руїн',hp:17,h:1.96,r:.42,speed:1.54},
  giraffe:{name:'Жирафа',hp:18,h:4,r:.74,speed:.57},elephant:{name:'Слон',hp:30,h:2.95,r:1.15,speed:.43},
  bird:{name:'Блакитна сиворакша',hp:4,h:.55,r:.35,speed:2.7},fox:{name:'Лисиця',hp:7,h:.86,r:.42,speed:.86},
  sheep:{name:'Вівця',hp:10,h:1.15,r:.58,speed:.52},hare:{name:'Заєць',hp:5,h:.65,r:.34,speed:.96},
@@ -1129,7 +1527,7 @@ function modelAnimal(spec){
   };
   const eyes=(p,x,y,z,s)=>{for(const a of [-1,1])P(s*.7,s,s,a*x,y,z,'#393b30','plain',p)};
   let bodyNode=null;
-  if(spec==='giraffe'){
+  if(['zombie','skeleton','raider'].includes(spec)){bodyNode=hostileRig(spec,P,joint,group,head,legs,ears)}else if(spec==='giraffe'){
     bodyNode=P(.90,.80,1.60,0,1.64,0,'#fff3cf','giraffe');legsFor(.32,1.34,.54,.19,'#f0ca81','#6a513b','giraffe');
     neck.position.set(0,1.86,.48);neck.rotation.x=.20;P(.38,1.52,.45,0,.68,.07,'#ffedb9','giraffe',neck);
     for(let i=0;i<5;i++)P(.18,.28,.15,0,.16+i*.26,-.18,'#825735','plain',neck);
@@ -1179,18 +1577,18 @@ function groundForAnimal(x,z){
   const y=heightAt(x,z);
   if(!chunkAt(x,z))return null;
   for(let h=y+2;h>=y-3;h--){
-    const id=idAt(x,h,z);if(id&&!PASSABLE.has(id)&&id!==5&&id!==4&&id!==20){
+    const id=idAt(x,h,z);if(id&&!PASSABLE.has(id)&&!LEAF_IDS.has(id)&&!LOG_IDS.has(id)){
       const above=idAt(x,h+1,z);if(above===16||above===66||solid(x,h+1,z))return null;return h+.5;
     }
   }return null;
 }
 function syncFauna(force=false){
-  const night=state.elapsed%360>264||state.elapsed%360<72,stamp=streamCX+','+streamCZ+','+night;
+  const night=state.elapsed%360>264||state.elapsed%360<72,stamp=streamCX+','+streamCZ+','+night+state.difficulty;
   if(!force&&stamp===faunaCell)return;faunaCell=stamp;
   for(const [key,until]of absentUntil)if(until<=state.elapsed)absentUntil.delete(key);
   const candidates=[];
   function offer(id,species,x,z,scale=1){
-    if(absentUntil.has(id)||Math.abs(x-player.x)>39||Math.abs(z-player.z)>39)return;
+    if(state.difficulty==='peaceful'&&HOSTILES.has(species)||absentUntil.has(id)||Math.abs(x-player.x)>39||Math.abs(z-player.z)>39)return;
     const distance=Math.hypot(x-player.x,z-player.z);
     candidates.push({id,species,x,z,scale,distance});
   }
@@ -1206,13 +1604,19 @@ function syncFauna(force=false){
       const types={savanna:['giraffe','elephant','bird','hare','stag'],plains:['sheep','hare','stag','bird'],forest:['fox','stag','bird','hare'],desert:['hare','bird','fox'],snow:['fox','hare','sheep']}[b];
       if(Math.hypot(x,z)>17)offer(chunkId(cx,cz)+'/'+i,types[Math.floor(noise(cx,cz,140+i)*types.length)],x,z,.82+noise(cx,cz,151+i)*.29);
     }
+    const site=coverSite(cx,cz);
+    if(site)offer(chunkId(cx,cz)+'/r','raider',site.x,site.z+1,1);
+    if(night&&noise(cx,cz,196)>.36){
+      const type=noise(cx,cz,197)>.50?'skeleton':'zombie';
+      offer(chunkId(cx,cz)+'/h',type,cx*16+5,cz*16+4,1);
+    }
     if(night&&noise(cx,cz,194)>.31){
       const x=cx*16+8,z=cz*16+9;offer(chunkId(cx,cz)+'/w','wisp',x,z,1);
     }
   }
   candidates.sort((a,b)=>a.distance-b.distance);const old=new Map(animals.map(a=>[a.id,a]));const next=[];
   for(const s of candidates){
-    if(next.length>=25)break;
+    if(next.length>=35)break;
     if(old.has(s.id)){next.push(old.get(s.id));continue}
     const land=groundForAnimal(s.x,s.z),flying=['bird','wisp'].includes(s.species);
     if(land===null&&!flying)continue;
@@ -1242,7 +1646,7 @@ function moveAnimals(dt,ambient=false){
     const sp=a.species,def=SPECIES[sp];a.clock+=dt;a.phase+=dt;a.flash=Math.max(0,a.flash-dt);a.chill=Math.max(0,a.chill-dt);a.panic=Math.max(0,a.panic-dt);a.strike=Math.max(0,a.strike-dt);
     const t=a.phase,dist=Math.hypot(player.x-a.x,player.z-a.z);
     let moving=(Math.sin(t*.64+a.homeX)>.01||a.panic>0),yaw=a.heading;
-    if(sp==='bird'){
+    if(['zombie','skeleton','raider'].includes(sp)){yaw=moveHostile(a,dt,ambient)}else if(sp==='bird'){
       const ang=t*.31;a.x=a.homeX+Math.sin(ang)*3.8;a.z=a.homeZ+Math.cos(ang)*3.2;
       a.y=heightAt(Math.round(a.x),Math.round(a.z))+5.6+Math.sin(t*.76)*.74;yaw=Math.atan2(Math.cos(ang)*3.8,-Math.sin(ang)*3.2);
       a.wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*(.10+Math.sin(t*9)*.55));a.group.rotation.z=Math.sin(t*.31)*.20;
@@ -1275,7 +1679,7 @@ function moveAnimals(dt,ambient=false){
       a.head.rotation.x=.055*Math.sin(t*1.5)+(1-a.moving)*.12;a.head.rotation.y=Math.sin(t*.69)*.19;a.tail.rotation.x=.10*Math.sin(t*2.3);a.tail.rotation.z=.25*Math.sin(t*1.9);
     }
     a.group.rotation.y=yaw;a.group.scale.setScalar(a.scale);
-    a.group.position.set(a.x,a.y+(sp==='wisp'?Math.sin(t*3)*.13:sp==='hare'?Math.abs(Math.sin(t*4))*.15*a.moving:.014*Math.sin(t*3)),a.z);
+    a.group.position.set(a.x,a.y+(a.peekLift||0)+(sp==='wisp'?Math.sin(t*3)*.13:sp==='hare'?Math.abs(Math.sin(t*4))*.15*a.moving:.014*Math.sin(t*3)),a.z);
   }animalBatches();
 }
 function hitAnimal(a,amount,frost=false,push=0){
@@ -1284,6 +1688,7 @@ function hitAnimal(a,amount,frost=false,push=0){
     if(!solid(Math.round(nx),Math.round(a.y+.6),Math.round(nz))){a.x=nx;a.z=nz}}
   if(a.hp<=0){
     absentUntil.set(a.id,state.elapsed+360);animals=animals.filter(other=>other!==a);
+    if(['zombie','skeleton','raider'].includes(a.species)&&!state.creative){const drop={zombie:37,skeleton:77,raider:55}[a.species];returnStack(newStack(drop,2));drawBelt();notify(ITEMS[drop].name+' ×2')}
     if(a.species==='wisp'&&!state.creative){returnStack(newStack(51,2));drawBelt();notify('Вогник розсіявся · лазуровий пил ×2')}
     animalBatches();
   }
@@ -1291,7 +1696,7 @@ function hitAnimal(a,amount,frost=false,push=0){
 
 const CHEST_ORDER=Array.from({length:18},(_,i)=>i),chests=new Map(),lostPacks=new Map(),crops=new Map();
 let activeChest=null,survivalTime=0,fireTick=0,hungerTick=0,lastHurt=0,actionDelay=0,deathNotice='',cropClock=0;
-const VITAL_CAUSES={fall:'падіння',fire:'вогонь',wisp:'сутінковий вогник',hunger:'голод',void:'безодня'};
+const VITAL_CAUSES={zombie:'удар зомбі',skeleton:'стріла скелета',raider:'іскра рейдера',fall:'падіння',fire:'вогонь',wisp:'сутінковий вогник',hunger:'голод',void:'безодня'};
 const manaMax=()=>state.gear.core===60?42:24;
 const openChestSlots=()=>chests.get(activeChest);
 function clearFieldObjects(){
@@ -1300,16 +1705,18 @@ function clearFieldObjects(){
   clearShots();
 }
 function gearUse(id){
+  if(IMPLANTS[id]){notify('Потрібна станція імплантації');return true}
   const where=EQUIP_SLOT[id];if(!where)return false;
   if(state.creative){notify('Спорядження встановлюється в режимі виживання');return true}
   const prior=state.gear[where];if(prior===id){notify('Уже встановлено');return true}
-  if(!consumeSelected())return true;
-  if(prior)returnStack(newStack(prior));state.gear[where]=id;state.mana=Math.min(state.mana,manaMax());soundFX('craft');drawBelt();updateHud();notify('Встановлено · '+ITEMS[id].name);return true;
+  const incomingCharge=selectedItem()?.d;if(!consumeSelected())return true;
+  if(prior===254)returnStack(newStack(254,1,state.packCharge));else if(prior)returnStack(newStack(prior));state.gear[where]=id;if(id===254){state.packCharge=incomingCharge||1;state.packClock=0}state.mana=Math.min(state.mana,manaMax());soundFX('craft');drawBelt();updateHud();notify('Встановлено · '+ITEMS[id].name);return true;
 }
 function removeGear(where){
+  if(IMPLANTS[state.gear[where]]){notify('Для зняття потрібна станція імплантації');return}
   const id=state.gear[where];if(!id)return;
   if(!roomIn(state.bag,newStack(id))){notify('Звільни комірку для спорядження');return}
-  insertStack(state.bag,newStack(id));state.gear[where]=null;state.mana=Math.min(state.mana,manaMax());drawInventory();
+  insertStack(state.bag,newStack(id,1,id===254?state.packCharge:undefined));state.gear[where]=null;state.mana=Math.min(state.mana,manaMax());drawInventory();
 }
 function consumeSelected(){
   const s=selectedItem();if(!s)return false;if(state.creative)return true;
@@ -1322,6 +1729,7 @@ function takeAmmo(id,n){
   return true;
 }
 function wearTool(tool){
+  if(tool&&POWERED[tool.id]&&!state.creative){tool.d=Math.max(1,tool.d-1);if(tool.d===1)notify('Інструмент розряджено');return}
   if(tool&&tool.d&&!state.creative&&--tool.d===0){slots()[state.selected]=null;notify('Інструмент зносився');soundFX('break')}
 }
 function giveHarvest(loot){
@@ -1339,6 +1747,7 @@ function harvestFeature(b){
     if(Math.random()<.17)loot.push([84,1]);
   }else if(b.id===35)loot.push([knife?40:22,1]);
   else if(b.id===83)loot.push([85,2],[84,2]);else loot.push([raw,b.id===61?3:1]);
+  if(hasImplant(105))for(const entry of loot)if(entry[0]===37||entry[0]===62)entry[1]++;
   if(!state.creative&&!giveHarvest(loot)){stopDig();return true}
   // giveHarvest replaces the bag, so apply wear to the committed copy.
   if(!state.creative){
@@ -1359,8 +1768,8 @@ function growCrops(){for(const [k,when]of crops)if(when<=state.elapsed){
 }}
 function eat(id){
   const food={62:[3,0],75:[2,0],64:[8,3],86:[6,1]}[id];if(!food)return false;
-  if(state.hunger>=20&&(!food[1]||state.hp>=20)){notify('Ти ситий');return true}
-  consumeSelected();state.hunger=Math.min(20,state.hunger+food[0]);state.hp=Math.min(20,state.hp+food[1]);swing=.7;soundFX('tap');drawBelt();updateHud();notify('Ситість +'+food[0]);return true;
+  if(state.hunger>=20&&(!food[1]||state.hp>=healthMax())){notify('Ти ситий');return true}
+  consumeSelected();state.hunger=Math.min(20,state.hunger+food[0]);state.hp=Math.min(healthMax(),state.hp+food[1]);swing=.7;soundFX('tap');drawBelt();updateHud();notify('Ситість +'+food[0]);return true;
 }
 function deathCache(){
   const goods=state.bag.filter(Boolean).map(s=>copyStack(s));if(!goods.length)return null;
@@ -1392,10 +1801,12 @@ function damage(amount,cause){
   if(state.creative||amount<=0)return;
   if(cause==='fall'&&state.gear.legs===58)amount=Math.max(1,Math.round(amount*.30));
   if(cause==='fire'&&state.gear.core===59)amount=Math.max(1,Math.round(amount*.5));
-  if(cause==='wisp'&&state.gear.armor===70)amount=Math.max(1,Math.round(amount*.55));
+  if(HOSTILES.has(cause)&&state.difficulty==='peaceful')return;
+  if(HOSTILES.has(cause)&&hasImplant(98))amount=Math.max(1,Math.round(amount*.65));
+  if(HOSTILES.has(cause)&&state.gear.armor)amount=Math.max(1,Math.round(amount*({70:.55,255:.35,256:.20}[state.gear.armor]||1)));
   state.hp=Math.max(0,state.hp-amount);lastHurt=6;const flash=$('damageFlash');flash.classList.remove('hit');void flash.offsetWidth;flash.classList.add('hit');
   if(state.hp<=0){
-    const pack=deathCache();state.hp=20;state.hunger=15;state.mana=Math.min(12,manaMax());state.burn=0;fireTick=hungerTick=0;
+    const pack=deathCache();state.hp=healthMax();state.hunger=15;state.mana=Math.min(12,manaMax());state.burn=0;fireTick=hungerTick=0;
     if(pack)state.waypoint=pack;spawn();resetPreviewOnRespawn();deathNotice='Відродження · '+VITAL_CAUSES[cause]+(pack?' · рюкзак на мітці X '+pack.x+' Z '+pack.z:'');
     notify(deathNotice);drawBelt();trySave();
   }else notify('−'+amount+' здоров’я · '+VITAL_CAUSES[cause]);
@@ -1417,19 +1828,20 @@ function liveSurvival(dt){
   const block=idAt(x,y,z),under=idAt(x,y-1,z),wet=block===16||idAt(x,y+1,z)===16;
   if(wet){state.burn=0;fireTick=0}
   else if(block===66||block===65||(player.feet-(y-.5)<.04&&(under===66||under===65)))state.burn=4.1;
-  if(state.burn>0){state.burn=Math.max(0,state.burn-dt);fireTick+=dt;if(fireTick>=1){fireTick-=1;damage(block===66?4:2,'fire')}}else fireTick=0;
+  if(state.burn>0){state.burn=Math.max(0,state.burn-dt*(hasImplant(100)?3:1));fireTick+=dt;if(fireTick>=1){fireTick-=1;damage(block===66?4:2,'fire')}}else fireTick=0;
   $('damageFlash').classList.toggle('burning',state.burn>0);
-  const fast=keys.has('ShiftLeft')||keys.has('ShiftRight');state.hunger=Math.max(0,state.hunger-dt*(fast?.015:.006));
-  state.mana=Math.min(manaMax(),state.mana+dt*(state.gear.core===60?1.7:.88));
+  const fast=keys.has('ShiftLeft')||keys.has('ShiftRight');state.hunger=Math.max(0,state.hunger-dt*(fast?.015:.006)*(hasImplant(101)?.5:1));
+  state.mana=Math.min(manaMax(),state.mana+dt*(state.gear.core===60?1.7:.88)*(hasImplant(102)?1.6:1));
+  if(hasImplant(99)&&lastHurt===0){survivalTime+=dt;if(survivalTime>=6){state.hp=Math.min(healthMax(),state.hp+1);survivalTime=0}}else survivalTime=0;
   hungerTick+=dt;
-  if(hungerTick>=10){hungerTick=0;if(state.hunger<=0)damage(1,'hunger');else if(state.hp<20&&state.hunger>=14&&lastHurt===0){state.hp=Math.min(20,state.hp+1);state.hunger-=.35}}
+  if(hungerTick>=10){hungerTick=0;if(state.hunger<=0)damage(1,'hunger');else if(state.hp<healthMax()&&state.hunger>=14&&lastHurt===0){state.hp=Math.min(healthMax(),state.hp+1);state.hunger-=.35}}
 }
 const shots=[],boltMat=new Map(),shotGeo=new THREE.BoxGeometry(1,1,1);
 function shotMaterial(col){if(!boltMat.has(col))boltMat.set(col,new THREE.MeshBasicMaterial({color:col}));return boltMat.get(col)}
 function clearShots(){for(const p of shots)scene.remove(p.mesh);shots.length=0}
 function eyeRay(){const cp=Math.cos(player.pitch);return new THREE.Vector3(-Math.sin(player.yaw)*cp,Math.sin(player.pitch),-Math.cos(player.yaw)*cp)}
 function animalDistance(a,start,dir,range){
-  const s=SPECIES[a.species],rad=s.r*a.scale,h=s.h*a.scale,base=a.y-(a.species==='bird'?.22:0);
+  const s=SPECIES[a.species],rad=s.r*a.scale,h=s.h*a.scale,base=a.y+(a.peekLift||0)-(a.species==='bird'?.22:0);
   let near=0,far=range;
   for(const [p,d,min,max]of [[start.x,dir.x,a.x-rad,a.x+rad],[start.y,dir.y,base,base+h],[start.z,dir.z,a.z-rad,a.z+rad]]){
     if(Math.abs(d)<1e-8){if(p<min||p>max)return Infinity;continue}
@@ -1444,64 +1856,332 @@ function aimedCreature(reach){
 }
 function launchBolt(id,angle=0){
   if(shots.length>=40){const first=shots.shift();scene.remove(first.mesh)}
-  const magic=id===56,bow=id===76,heavy=id===71;
-  const col=magic?'#90e3f1':bow?'#d6af70':heavy?'#e0adf6':'#ffbd66';
+  const magic=id===56,bow=id===76,gun=GUNS[id];
+  const col=magic?'#90e3f1':bow?'#d6af70':gun.color;
   const dir=eyeRay().applyAxisAngle(new THREE.Vector3(0,1,0),angle),mesh=new THREE.Group(),core=new THREE.Mesh(shotGeo,shotMaterial(col));
   core.scale.set(bow?.045:.092,bow?.045:.092,bow?.53:.36);mesh.add(core);
   const trail=new THREE.Mesh(shotGeo,shotMaterial(bow?'#98724e':magic?'#c9faff':'#ffdfad'));trail.position.z=-.22;trail.scale.set(.035,.035,.37);mesh.add(trail);
   mesh.position.copy(eyePoint());scene.add(mesh);
-  shots.push({mesh,v:dir.multiplyScalar(bow?18:magic?15:heavy?26:24),id,ttl:2.2,damage:magic?5:bow?4:heavy?6:7});
+  shots.push({mesh,v:dir.multiplyScalar(bow?18:magic?15:gun.speed),id,ttl:gun?.life||2.2,damage:(magic?5:bow?4:gun.damage)+(hasImplant(104)?2:0)});
 }
 const zapDir=new THREE.Vector3();
 function tickShots(dt){
   for(let i=shots.length-1;i>=0;i--){
-    const s=shots[i];s.ttl-=dt;if(s.id===76)s.v.y-=dt*6;
+    const s=shots[i];if(!s)continue;s.ttl-=dt;if(s.id===76)s.v.y-=dt*6;
     const length=s.v.length()*dt,steps=Math.max(1,Math.ceil(length/.16)),move=s.v.clone().multiplyScalar(dt/steps),pos=s.mesh.position;
     zapDir.copy(s.v).normalize();let end=s.ttl<=0;
     for(let j=0;j<steps&&!end;j++){
       let target=null,near=length/steps+.001;
-      for(const a of animals){const d=animalDistance(a,pos,zapDir,near);if(d<near){near=d;target=a}}
+      if(!s.enemy)for(const a of animals){const d=animalDistance(a,pos,zapDir,near);if(d<near){near=d;target=a}}
       pos.add(move);const x=Math.round(pos.x),y=Math.round(pos.y),z=Math.round(pos.z),id=idAt(x,y,z);
       if(solid(x,y,z)||id===16&&s.id===56){
         if(id===16&&s.id===56)put(x,y,z,79);
         burst({x:pos.x,y:pos.y,z:pos.z,id:s.id===56?79:43});end=true;
-      }else if(target){hitAnimal(target,s.damage,s.id===56);burst({x:pos.x,y:pos.y,z:pos.z,id:s.id===56?79:45});end=true}
+      }else if(s.enemy&&!state.creative&&Math.abs(pos.x-player.x)<.38&&Math.abs(pos.z-player.z)<.38&&pos.y>=player.feet&&pos.y<=player.feet+body){
+        damage(s.damage,s.enemy);end=true;
+      }else if(target){hitAnimal(target,s.damage,s.id===56||GUNS[s.id]?.ice);
+        if(GUNS[s.id]?.arc){const next=animals.find(a=>a!==target&&Math.hypot(a.x-target.x,a.y-target.y,a.z-target.z)<3.5);if(next){
+          const from=new THREE.Vector3(target.x,target.y+.6,target.z),d=new THREE.Vector3(next.x,next.y+.6,next.z).sub(from),len=d.length();if(clearLine(from,d.normalize(),len))hitAnimal(next,3)
+        }}burst({x:pos.x,y:pos.y,z:pos.z,id:s.id===56?79:45});end=true}
     }
     if(end){scene.remove(s.mesh);shots.splice(i,1)}else s.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),zapDir);
   }
 }
 function useRanged(id){
   if(actionDelay>0)return true;
-  const ammo=id===76?77:55,qty=id===71?2:1;
+  const ammo=id===76?77:55,gun=GUNS[id],qty=gun?.cost||1;
   if(id===56){
     if(!state.creative&&state.mana<5){notify('Потрібно 5 мани');actionDelay=.45;return true}
     if(!state.creative)state.mana-=5;
   }else if(!takeAmmo(ammo,qty)){notify('Потрібно · '+ITEMS[ammo].name+' ×'+qty);actionDelay=.55;return true}
-  launchBolt(id,id===71?-.025:0);if(id===71)launchBolt(id,.025);
-  wearTool(selectedItem());actionDelay=id===76?.75:id===56?.58:id===71?.39:.5;swing=1;soundFX(id===56?'spell':'shot');drawBelt();return true;
+  for(const a of gun?.spread||[0])launchBolt(id,a);
+  wearTool(selectedItem());actionDelay=(id===76?.75:id===56?.58:gun.delay)*(gun&&hasImplant(94)?.76:1);swing=1;soundFX(id===56?'spell':'shot');drawBelt();return true;
 }
 function castUtility(id){
   if(actionDelay>0)return true;const cost=id===80?15:8;
-  if(id===57&&state.hp>=20){notify('Здоров’я повне');return true}
+  if(id===57&&state.hp>=healthMax()){notify('Здоров’я повне');return true}
   if(!state.creative&&state.mana<cost){notify('Потрібно '+cost+' мани');return true}
   if(!state.creative)state.mana-=cost;
-  if(id===57){state.hp=Math.min(20,state.hp+6);state.burn=0;notify('Відновлення · +6 здоров’я')}
+  if(id===57){state.hp=Math.min(healthMax(),state.hp+6);state.burn=0;notify('Відновлення · +6 здоров’я')}
   else{spawn();resetPreviewOnRespawn();notify('Руна повернула тебе до місця відродження')}
   wearTool(selectedItem());actionDelay=1.1;swing=1;soundFX('spell');drawBelt();updateHud();return true;
 }
 function primaryAction(){
   if(view!=='game')return false;
   const held=ITEMS[selectedItem()?.id],id=held?.id;
-  if([54,71,76,56].includes(id)){useRanged(id);return true}
+  if(GUNS[id]||id===76||id===56){useRanged(id);return true}
   if(id===57||id===80){castUtility(id);return true}
   const a=aimedCreature(id===53?3.8:3.1);
   if(a){
     if(actionDelay<=0){
       const power=id===53?9:id===52?6:held?.kind==='axe'?3:held?.kind==='knife'?2:1;
-      hitAnimal(a,power,false,id===53?1.4:.12);wearTool(selectedItem());swing=1;actionDelay=id===53?.9:.44;soundFX('mine');drawBelt();
+      hitAnimal(a,power+(hasImplant(93)?3:0),false,id===53?1.4:.12);wearTool(selectedItem());swing=1;actionDelay=id===53?.9:.44;soundFX('mine');drawBelt();
     }return true;
   }
   return false;
+}
+
+const machines=new Map(),networkOf=new Map();
+const neighbors6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+let networkDirty=true,industrialClock=0,activeDevice=null,labFilter='',chosenPattern=null;
+const stock=()=>Object.create(null);
+const variant=s=>s.d===undefined?String(s.id):s.id+'~'+s.d;
+function stockItem(k,n=1){const [id,d]=k.split('~').map(Number);return newStack(id,n,d)}
+function counts(s){return Object.values(s).reduce((n,v)=>n+v,0)}
+function add(s,k,n){if(!n)return;const next=(s[k]||0)+n;if(next>0)s[k]=next;else delete s[k]}
+function freshMachine(id,x,y,z){
+ return {id,x,y,z,input:stock(),out:stock(),cells:[],eu:0,burn:0,t:0,task:-1,active:false,enabled:true,filter:0,freq:0,boost:0,patterns:[],sample:0,job:null,region:null,cursor:0};
+}
+function machineChange(x,y,z,id){
+ const k=key(x,y,z),n=machines.get(k);if(n&&n.id===id)return;
+ if(n){machines.delete(k);networkDirty=true}
+ if(MACHINES[id]){machines.set(k,freshMachine(id,x,y,z));networkDirty=true}
+}
+function neighboring(n){return neighbors6.map(([dx,dy,dz])=>[n.x+dx,n.y+dy,n.z+dz])}
+function networks(){
+ if(!networkDirty)return;networkDirty=false;networkOf.clear();const links=new Map();
+ for(const n of machines.values())if(n.id!==88&&MACHINES[n.id].type==='bridge'&&n.freq>0&&n.enabled){
+   const k=n.id+'/'+n.freq;if(!links.has(k))links.set(k,[]);links.get(k).push(n);
+ }
+ for(const start of machines.values()){
+   const first=key(start.x,start.y,start.z);if(networkOf.has(first)||start.id===88)continue;
+   const net={nodes:[],live:false},queue=[start];networkOf.set(first,net);
+   for(let i=0;i<queue.length;i++){
+     const n=queue[i];net.nodes.push(n);const next=neighboring(n).map(p=>machines.get(key(...p)));
+     if(MACHINES[n.id].type==='bridge'&&n.freq&&n.enabled)next.push(...(links.get(n.id+'/'+n.freq)||[]));
+     for(const t of next){if(!t||t.id===88)continue;const k=key(t.x,t.y,t.z);if(networkOf.has(k))continue;networkOf.set(k,net);queue.push(t)}
+   }
+   net.live=networkPower(net)>0;
+ }
+}
+function gridFor(n){networks();return networkOf.get(key(n.x,n.y,n.z))}
+const hasDevice=(g,id)=>g.nodes.some(n=>n.id===id&&n.enabled);
+const chargeCapacity=n=>BAT_CAP[n.id]||([160,161,162,163,164,165,166].includes(n.id)?80:0);
+function networkPower(g){return g.nodes.reduce((v,n)=>v+(n.enabled?n.eu:0),0)}
+function feedPower(g,amount){
+ for(const n of [...g.nodes.filter(n=>BAT_CAP[n.id]),...g.nodes.filter(n=>!BAT_CAP[n.id])]){
+   if(!n.enabled)continue;const move=Math.min(amount,Math.max(0,chargeCapacity(n)-n.eu));n.eu+=move;amount-=move;if(!amount)break;
+ }
+}
+function spendPower(g,cost){if(networkPower(g)<cost)return false;for(const n of g.nodes){if(!n.enabled)continue;const move=Math.min(n.eu,cost);n.eu-=move;cost-=move;if(!cost)break}return true}
+function digital(g){return !!g&&networkPower(g)>0&&(hasDevice(g,200)||hasDevice(g,204))}
+const activeChunk=n=>!!chunkAt(n.x,n.z);
+function chestAt(x,y,z){
+ const k=key(x,y,z);if(idAt(x,y,z)!==68&&!chests.has(k))return null;
+ if(!chests.has(k))chests.set(k,blankSlots(18));return chests.get(k);
+}
+function reservoirs(g,fluid=false){
+ const out=[],used=new Set();
+ for(const n of g.nodes){
+   if(!n.enabled)continue;
+   if(!fluid&&[205,229].includes(n.id))out.push(...n.cells.map(c=>({s:c.items,cap:CELL_CAP[c.id],cell:true})));
+   if(fluid&&n.id===191)out.push({s:n.input,cap:4096});
+   if(!fluid&&n.id===213)for(const p of neighboring(n)){const c=chestAt(...p);if(c&&!used.has(c)){used.add(c);out.push({box:c})}}
+ }return out;
+}
+function stored(g,fluid=false){
+ const out=stock();for(const r of reservoirs(g,fluid)){
+   if(r.box){for(const s of r.box)if(s&&!s.mem)add(out,variant(s),s.n)}
+   else for(const [k,v]of Object.entries(r.s))add(out,k,v);
+ }return out;
+}
+function storeNet(g,k,qty,fluid=false){
+ if(fluid&&!FLUIDS.has(stockItem(k).id))return 0;
+ let left=qty;for(const r of reservoirs(g,fluid)){
+   if(r.box)left=insertStack(r.box,stockItem(k,left),CHEST_ORDER);
+   else if(!r.cell||r.s[k]||Object.keys(r.s).length<63){const n=Math.min(left,r.cap-counts(r.s));if(n>0){add(r.s,k,n);left-=n}}
+   if(!left)break;
+ }return qty-left;
+}
+function pullNet(g,k,qty,fluid=false){
+ let left=qty;
+ for(const r of reservoirs(g,fluid)){
+   if(r.box){for(let i=0;i<r.box.length&&left;i++){const s=r.box[i];if(s&&!s.mem&&variant(s)===k){const d=Math.min(left,s.n);left-=d;s.n-=d;if(!s.n)r.box[i]=null}}}
+   else{const d=Math.min(left,r.s[k]||0);add(r.s,k,-d);left-=d}
+   if(!left)break;
+ }return qty-left;
+}
+function bagStock(){const out=stock();for(const s of slots())if(s&&!s.mem)add(out,variant(s),s.n);return out}
+function removeFromBag(k,qty){let left=qty;const bag=slots();for(let i=0;i<bag.length&&left;i++){const s=bag[i];if(s&&!s.mem&&variant(s)===k){const m=Math.min(s.n,left);s.n-=m;left-=m;if(!s.n)bag[i]=null}}return qty-left}
+function memoryItem(id,items){
+ const s=newStack(id);if(items&&counts(items))s.mem=items;return s;
+}
+function installCell(n,id,slotIndex){
+ const bag=slots(),i=slotIndex??bag.findIndex(s=>s&&s.id===id&&!s.mem),s=bag[i];
+ const max=n.id===205?10:n.id===229?1:0;if(!CELL_CAP[id]||!s||s.id!==id||n.cells.length>=max)return false;
+ n.cells.push({id,items:s.mem||stock()});if(--s.n===0)bag[i]=null;return true;
+}
+function popCell(n,i){
+ const c=n.cells[i];if(!c)return false;
+ const item=memoryItem(c.id,c.items);if(!roomIn(slots(),item)){notify('Звільни комірку в рюкзаку');return false}
+ insertStack(slots(),item);n.cells.splice(i,1);return true;
+}
+function transferCell(n,g,i,empty){
+ const bag=slots(),s=bag[i];if(n.id!==230||!digital(g)||!s||!CELL_CAP[s.id])return;
+ const mem=Object.assign(stock(),s.mem||{}),destination=s.n>1?bag.findIndex(s=>!s):i;
+ if(destination<0){notify('Звільни комірку для записаного носія');return}
+ let moved=0;
+ if(empty){for(const [k,qty]of Object.entries(mem)){const m=storeNet(g,k,qty);add(mem,k,-m);moved+=m}}
+ else{let space=CELL_CAP[s.id]-counts(mem);for(const [k,qty]of Object.entries(stored(g))){
+   if(!space)break;if(!mem[k]&&Object.keys(mem).length>=63)continue;
+   const m=pullNet(g,k,Math.min(qty,space));add(mem,k,m);space-=m;moved+=m;
+ }}
+ if(!moved){notify('Немає місця або предметів для передачі');return}
+ if(destination!==i)s.n--;bag[destination]=memoryItem(s.id,mem);notify('Перенесено предметів · '+moved);
+}
+function filledDevice(n){
+ return n&&(counts(n.input)||counts(n.out)||n.cells.length||n.boost||n.patterns.length||n.region||n.job);
+}
+function cycle(n,g,tag,time,energy,action){
+ if(tag!==n.task){n.task=tag;n.t=0}
+ const boost=(n.boost?1.55:1)*(hasDevice(g,171)?1.22:1);
+ if(!spendPower(g,energy+(n.boost?2:0)))return;
+ n.active=true;n.t+=boost;
+ if(n.t>=time){action();n.t=0}
+}
+function spendInputs(n,recipe){const [first,,extra]=recipe;for(const [id,q]of extra?[first,extra]:[first])add(n.input,String(id),-q)}
+function industrialProcess(n,g){
+ const recipes=PROCESS[n.id];if(!recipes)return;
+ const r=recipes.find(([a,o,b])=>(n.input[a[0]]||0)>=a[1]&&(!b||(n.input[b[0]]||0)>=b[1])&&counts(n.out)+o[1]<=256);
+ if(!r){n.t=0;n.task=-1;return}
+ const expensive=n.id===188;cycle(n,g,recipes.indexOf(r),expensive?12:n.id===182?2:3,expensive?26:5,()=>{spendInputs(n,r);add(n.out,String(r[1][0]),r[1][1])});
+}
+function generator(n,g){
+ const type=MACHINES[n.id].type;
+ if(!['solar','wind','hydro','geo','fuel','reactor','bio'].includes(type))return;
+ if(!g.nodes.some(m=>m.enabled&&chargeCapacity(m)>m.eu))return;
+ let rate=0;
+ if(type==='solar'){
+   const day=state.elapsed%360;if(day>75&&day<265){let sky=true;
+     for(let y=n.y+1;y<=(chunkAt(n.x,n.z)?.high??n.y);y++)if(solid(n.x,y,n.z)){sky=false;break}if(sky)rate=8}
+ }else if(type==='wind')rate=Math.round(clamp(4+n.y*.32,2,17));
+ else if(type==='hydro'||type==='geo'){if(neighboring(n).some(p=>idAt(...p)===(type==='hydro'?16:66)))rate=type==='hydro'?7:22}
+ else{
+   if(n.burn<=0){
+     const fuels=type==='fuel'?[11,...LOG_IDS,...BOARD_IDS]:type==='bio'?[159]:[245];
+     const id=fuels.find(id=>n.input[id]);if(!id||type==='reactor'&&!n.input[147])return;
+     add(n.input,String(id),-1);if(type==='reactor')add(n.input,'147',-1);
+     n.burn=type==='reactor'?48:type==='bio'?34:id===11?25:9;
+   }
+   n.burn--;rate=type==='reactor'?56:type==='bio'?19:12;
+ }
+ if(rate){feedPower(g,rate);n.active=true}
+}
+function automation(n,g){
+ if(n.id===185&&n.input[240]&&counts(n.out)<256&&neighboring(n).some(p=>idAt(...p)===16))cycle(n,g,0,2,3,()=>{add(n.input,'240',-1);add(n.out,'239',1)});
+ if(n.id===186&&counts(n.out)<250&&n.y-n.cursor-1>BOTTOM){
+   cycle(n,g,0,4,9,()=>{const y=n.y-(++n.cursor),id=idAt(n.x,y,n.z);if(id&&stoneIds.has(id)&&!MACHINES[id]){del(n.x,y,n.z);add(n.out,String(id),1)}});
+ }
+ if(n.id===187&&counts(n.out)<250){let crop=null;for(let dx=-3;dx<=3&&!crop;dx++)for(let dz=-3;dz<=3&&!crop;dz++)for(let dy=-1;dy<=1;dy++)if(idAt(n.x+dx,n.y+dy,n.z+dz)===83)crop=[n.x+dx,n.y+dy,n.z+dz];
+   if(crop)cycle(n,g,0,2,3,()=>{put(...crop,82);crops.set(key(...crop),state.elapsed+75);add(n.out,'85',2);add(n.out,'84',1)});
+ }
+ if(n.id===190&&n.filter&&n.input[149]&&counts(n.out)<256&&g.nodes.some(s=>s.id===189&&s.sample===n.filter))cycle(n,g,n.filter,8,13,()=>{add(n.input,'149',-1);add(n.out,String(n.filter),1)});
+ if(![211,212,226,227].includes(n.id)||!digital(g))return;
+ if(n.id===211||n.id===212){
+   for(const p of neighboring(n)){
+     const other=machines.get(key(...p)),box=chestAt(...p);
+     if(!box&&!(other&&(PROCESS[other.id]||[160,165,166,185,186,187,190].includes(other.id))))continue;
+     // A chest exposed as network storage is already on this side of the bus.
+     if(box&&reservoirs(g).some(r=>r.box===box))continue;
+     const max=hasDevice(g,203)?8:2;
+     if(n.id===211){
+       const src=box?box.find(s=>s&&!s.mem&&(!n.filter||s.id===n.filter)):null;
+       const k=box?src&&variant(src):Object.keys(other.out).find(k=>!n.filter||stockItem(k).id===n.filter);
+       if(!k)continue;const moved=storeNet(g,k,Math.min(max,box?src.n:other.out[k]));
+       if(moved){if(box){src.n-=moved;if(!src.n)box[box.indexOf(src)]=null}else add(other.out,k,-moved);spendPower(g,1);n.active=true;break}
+     }else if(n.filter){
+       const inventory=stored(g),k=Object.keys(inventory).find(k=>stockItem(k).id===n.filter);if(!k)break;
+       const amount=Math.min(max,inventory[k]),m=box?amount-insertStack(box,stockItem(k,amount),CHEST_ORDER):Math.min(amount,256-counts(other.input));
+       if(m>0){if(!box)add(other.input,k,m);pullNet(g,k,m);spendPower(g,1);n.active=true;break}
+     }
+   }
+ }
+ if(n.id===226&&n.filter&&ITEMS[n.filter]?.block&&!MACHINES[n.filter]&&n.filter!==87&&n.y<MAX_Y&&!idAt(n.x,n.y+1,n.z)&&!playerIn(n.x,n.y+1,n.z)){
+   const k=String(n.filter);if(stored(g)[k]&&spendPower(g,2)){pullNet(g,k,1);put(n.x,n.y+1,n.z,n.filter);n.active=true}
+ }
+ if(n.id===227){
+   const y=n.y+1,id=idAt(n.x,y,n.z);if(safeSpatial(id)&&id&&networkPower(g)>=2&&storeNet(g,String(id),1)){spendPower(g,2);del(n.x,y,n.z);n.active=true}
+ }
+}
+function playerIn(x,y,z){return Math.abs(x-player.x)<.8&&Math.abs(z-player.z)<.8&&y+.5>player.feet&&y-.5<player.feet+body}
+function safeSpatial(id){return !MACHINES[id]&&![39,21,30,16,65,66,67,68,72,81,82,83,87].includes(id)}
+function useSpatial(n,g){
+ if(!digital(g)||networkPower(g)<24)return 'Потрібні живлення та 24 одиниці енергії';
+ if(!n.input[244])return 'Поклади просторову комірку у вхід';
+ const cells=[];for(let dx=1;dx<=3;dx++)for(let dy=0;dy<3;dy++)for(let dz=-1;dz<=1;dz++)cells.push([n.x+dx,n.y+dy,n.z+dz]);
+ if(cells.some(([x,y,z])=>!chunkAt(x,z)||y>MAX_Y||playerIn(x,y,z)))return 'Звільни ділянку 3×3×3 поруч із камерою';
+ const ids=cells.map(p=>idAt(...p));if(n.region&&ids.some(Boolean))return 'Для повернення потрібна порожня ділянка';
+ if(!n.region&&(ids.some(id=>!safeSpatial(id))||!ids.some(Boolean)))return 'Потрібні звичайні блоки без механізмів та рідин';
+ spendPower(g,24);const saved=n.region;n.region=saved?null:ids;
+ cells.forEach((p,i)=>{if(saved?saved[i]:ids[i])put(...p,saved?saved[i]:0)});return saved?'Ділянку повернуто':'Ділянку записано';
+}
+function knownPatterns(g){return new Set(g.nodes.filter(n=>n.enabled).flatMap(n=>n.patterns))}
+const recipeKey=r=>r.out+'|'+r.station+'|'+JSON.stringify(r.p);
+const recipeLookup=new Map(RECIPES.map(r=>[recipeKey(r),r]));
+function planCraft(g,recipeKeyText,qty){
+ const known=knownPatterns(g),r=recipeLookup.get(recipeKeyText);
+ if(!r||!known.has(recipeKeyText)||!Number.isInteger(qty)||qty<1||qty>16)return null;
+ const base=stored(g),used=stock(),made=stock(),pending=new Set();let steps=0;
+ function consume(token,amount){
+   for(const pool of [made,base])for(const k of Object.keys(pool)){if(!accepts(token,stockItem(k).id))continue;const n=Math.min(amount,pool[k]);add(pool,k,-n);if(pool===base)add(used,k,n);amount-=n;if(!amount)return true}
+   const sub=[...known].map(k=>recipeLookup.get(k)).find(x=>x&&accepts(token,x.out)&&!pending.has(x.index));
+   if(!sub||!produce(sub,Math.ceil(amount/sub.n)))return false;
+   return consume(token,amount);
+ }
+ function produce(rc,batches){
+   if(steps+batches>192||pending.has(rc.index)||rc.station==='kiln'&&!hasDevice(g,174))return false;
+   pending.add(rc.index);steps+=batches;
+   for(const [token,n]of Object.entries(rc.needs))if(!consume(token,n*batches))return false;
+   pending.delete(rc.index);add(made,variant(newStack(rc.out)),rc.n*batches);return true;
+ }
+ return produce(r,qty)?{used,products:made,remaining:Math.max(1,steps)*2,total:Math.max(1,steps)*2,name:r.out}:null;
+}
+function requestCraft(n,g,r,qty=1){
+ if(!digital(g)||!hasDevice(g,209))return 'Потрібні живлення, контролер або приймач та молекулярний складальник';
+ const cpu=g.nodes.find(s=>s.id===210&&s.enabled&&!s.job);if(!cpu)return 'Потрібен вільний процесор крафту';
+ const job=planCraft(g,r,qty);if(!job)return 'Бракує складників або записаного шаблону';
+ for(const [k,v]of Object.entries(job.used))pullNet(g,k,v);
+ cpu.job=job;return 'Замовлення прийнято';
+}
+function networkTick(dt){
+ industrialClock+=dt;if(industrialClock<1)return false;industrialClock%=1;networks();
+ for(const g of new Set(networkOf.values())){
+   for(const n of g.nodes){n.active=false;if(n.enabled&&activeChunk(n))generator(n,g)}
+   for(const n of g.nodes){
+     if(!n.enabled||!activeChunk(n))continue;
+     if(PROCESS[n.id])industrialProcess(n,g);else automation(n,g);
+     if(n.id===210&&n.job&&digital(g)&&hasDevice(g,209)){
+       const j=n.job;if(j.remaining>0&&spendPower(g,4)){j.remaining--;n.active=true}
+       if(!j.remaining){for(const [k,v]of Object.entries(j.products)){const m=storeNet(g,k,v);add(j.products,k,-m)}
+         if(!counts(j.products))n.job=null}
+     }
+   }
+   g.live=networkPower(g)>0;
+ }return true;
+}
+function readStock(v){
+ if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Пошкоджене сховище машини');
+ const out=stock();for(const [k,n]of Object.entries(v)){
+   if(!/^[1-9]\d*(~[1-9]\d*)?$/.test(k)||!Number.isSafeInteger(n)||n<1||n>20000000)throw Error('Пошкоджений стек');
+   const [id,d]=k.split('~').map(Number),item=ITEMS[id];if(!item||(item.life?(!d||d>item.life):d!==undefined))throw Error('Невідомий предмет у сховищі');
+   out[k]=n;
+ }return out;
+}
+function restoreMachine(raw){
+ if(!raw||!MACHINES[raw.id])throw Error('Невідома машина');
+ const n=freshMachine(raw.id,0,0,0);
+ for(const s of ['input','out'])n[s]=readStock(raw[s]||{});
+ n.eu=finiteIn(raw.eu,0,0,chargeCapacity(n));n.burn=finiteIn(raw.burn,0,0,120);n.t=finiteIn(raw.t,0,0,64);n.task=Number.isInteger(raw.task)?raw.task:-1;
+ n.filter=ITEMS[raw.filter]?raw.filter:0;n.sample=REPLICABLE.includes(raw.sample)?raw.sample:0;n.freq=finiteIn(Math.floor(raw.freq),0,0,999);
+ n.boost=raw.boost===1?1:0;n.enabled=raw.enabled!==false;n.cursor=finiteIn(Math.floor(raw.cursor),0,0,512);
+ n.patterns=[...new Set((raw.patterns||[]).filter(k=>recipeLookup.has(k)))];if(n.patterns.length>RECIPES.length)throw Error('Пошкоджені шаблони');
+ n.cells=(raw.cells||[]).map(c=>{if(!CELL_CAP[c.id])throw Error('Невідома комірка');
+   const items=readStock(c.items);if(counts(items)>CELL_CAP[c.id])throw Error('Переповнена комірка');return{id:c.id,items}});
+ if(n.cells.length>(n.id===205?10:n.id===229?1:0))throw Error('Забагато комірок');
+ if(raw.region){if(n.id!==220||!Array.isArray(raw.region)||raw.region.length!==27||raw.region.some(id=>!Number.isInteger(id)||id!==0&&(!ITEMS[id]?.block||!safeSpatial(id))))throw Error('Пошкоджена просторова комірка');n.region=raw.region.slice()}
+ if(raw.job){const j=raw.job;if(n.id!==210||!ITEMS[j.name]||!Number.isInteger(j.total)||j.total<1||j.total>384||!Number.isInteger(j.remaining)||j.remaining<0||j.remaining>j.total)throw Error('Пошкоджене замовлення');
+   n.job={name:j.name,used:readStock(j.used),products:readStock(j.products),remaining:j.remaining,total:j.total}}
+ return n;
 }
 
 const STORAGE='block_world_frontier_v4',OLDER_KEYS=['block_world_plus_v3','block_world_plus_v2'];
@@ -1512,6 +2192,11 @@ function readStack(s,overflow=false){
   if(!s||!Number.isInteger(s.id)||!ITEMS[s.id]||!Number.isSafeInteger(s.n)||s.n<1||s.n>(overflow?20000000:ITEMS[s.id].limit))
     throw Error('Пошкоджена стопка предметів');
   const d=ITEMS[s.id].life?finiteIn(Math.round(s.d),ITEMS[s.id].life,1,ITEMS[s.id].life):undefined;
+  if(s.mem!==undefined){
+    if(!CELL_CAP[s.id]||s.n!==1)throw Error('Пошкоджена переносна комірка');
+    const mem=readStock(s.mem);if(counts(mem)>CELL_CAP[s.id]||Object.keys(mem).length>63)throw Error('Переповнена переносна комірка');
+    return memoryItem(s.id,mem);
+  }
   return newStack(s.id,s.n,d);
 }
 function readSlots(value,length){if(!Array.isArray(value)||value.length!==length)throw Error('Невірна кількість комірок');return value.map(s=>readStack(s))}
@@ -1571,7 +2256,7 @@ function unpackObjects(rows,decode){
   const m=new Map();for(const row of rows)m.set(positionKey(row),decode(row[3]));return m;
 }
 function parseRecord(record){
-  if(!record||![2,3,4].includes(record.version))throw Error('Непідтримувана версія світу');
+  if(!record||![2,3,4,5].includes(record.version))throw Error('Непідтримувана версія світу');
   const old=record.version<4,land=old?migrateLand(record.blocks):parseTerrain(record.land,true);
   const changes=old?new Map():parseTerrain(record.changes),d=freshState();
   if(record.version===2)migrateBag(record,d);
@@ -1585,32 +2270,38 @@ function parseRecord(record){
   }
   d.selected=finiteIn(Math.floor(record.selectedSlot),0,0,8);d.elapsed=finiteIn(record.elapsed,124,0,Number.MAX_SAFE_INTEGER);
   d.creative=!!record.creative;d.flying=d.creative&&!!record.flying;d.waypoint=readPoint(record.waypoint);d.checkpoint=readPoint(record.checkpoint);
-  const v=record.vitals||{};
+  const v=record.vitals||{};d.difficulty=record.difficulty==='peaceful'?'peaceful':record.difficulty==='normal'?'normal':difficultyValue();
   for(const where of Object.keys(d.gear)){const id=v.gear?.[where];if(EQUIP_SLOT[id]===where&&Number.isInteger(id))d.gear[where]=id}
-  d.hp=finiteIn(v.hp,20,1,20);d.hunger=finiteIn(v.hunger,18,0,20);d.mana=finiteIn(v.mana,24,0,d.gear.core===60?42:24);d.burn=finiteIn(v.burn,0,0,4.1);
+  d.hp=finiteIn(v.hp,20,1,healthMax(d));d.hunger=finiteIn(v.hunger,18,0,20);d.mana=finiteIn(v.mana,24,0,d.gear.core===60?42:24);d.burn=finiteIn(v.burn,0,0,4.1);
+  d.packCharge=d.gear.back===254?finiteIn(Math.floor(v.packCharge),1,1,POWERED[254][3]):1;
+  for(const slot of Object.keys(sockets)){
+    const id=record.creativeImplants?.[slot];if(Number.isInteger(id)&&IMPLANTS[id]?.[0]===slot)d.creativeGear[slot]=id;
+  }
   d.grassMisses=finiteIn(Math.floor(v.grassMisses),0,0,3);
   const p=record.player;let pose=null;
   if(p&&[p.x,p.z,p.feet,p.yaw,p.pitch].every(Number.isFinite)&&safeCoordinate(Math.trunc(p.x))&&safeCoordinate(Math.trunc(p.z))&&p.feet>=MIN_Y-8&&p.feet<MAX_Y+6)
     pose={x:p.x,z:p.z,feet:p.feet,yaw:p.yaw%(Math.PI*2),pitch:clamp(p.pitch,-1.52,1.52),vy:finiteIn(p.vy,0,-23,12),peak:finiteIn(p.peak,p.feet,p.feet,MAX_Y+6),onGround:false};
   const dormant=new Map();for(const row of record.absent||[]){if(!Array.isArray(row)||typeof row[0]!=='string'||!Number.isFinite(row[1]))throw Error('Некоректні дані істот');if(row[1]>d.elapsed)dormant.set(row[0],row[1])}
-  return {data:d,land,changes,seed:finiteIn(record.seed,23791,-1e10,1e10),pose,stamp:finiteIn(record.stamp,0,0,Number.MAX_SAFE_INTEGER),
+  const industry=unpackObjects(record.machines||[],restoreMachine);
+  for(const [k,n]of industry){[n.x,n.y,n.z]=k.split(',').map(Number);const change=changes.get(chunkId(Math.floor(n.x/16),Math.floor(n.z/16)))?.get(localIndex(n.x,n.y,n.z));if(change!==n.id)throw Error('Машина не збігається з блоком світу')}
+  return {data:d,land,changes,industry,seed:finiteIn(record.seed,23791,-1e10,1e10),pose,stamp:finiteIn(record.stamp,0,0,Number.MAX_SAFE_INTEGER),
     boxes:unpackObjects(record.boxes||[],s=>readSlots(s,18)),packs:unpackObjects(record.packs||[],readReserve),
     plants:unpackObjects(record.plants||[],v=>{if(!Number.isFinite(v))throw Error('Пошкоджені посіви');return v}),dormant};
 }
 function loadParsed(next){
   clearWorld();Object.assign(state,next.data);worldSeed=next.seed;lastRevision=Math.max(lastRevision,next.stamp);
-  for(const [dest,source]of [[legacyLand,next.land],[edits,next.changes],[chests,next.boxes],[lostPacks,next.packs],[crops,next.plants],[absentUntil,next.dormant]])for(const [k,v]of source)dest.set(k,v);
+  for(const [dest,source]of [[legacyLand,next.land],[edits,next.changes],[chests,next.boxes],[lostPacks,next.packs],[crops,next.plants],[absentUntil,next.dormant],[machines,next.industry]])for(const [k,v]of source)dest.set(k,v);
   settleGrid();if(next.pose){Object.assign(player,next.pose);syncStream(player.x,player.z,true)}else spawn();
   growCrops();createAnimals();rebuildAll();entered=true;everSaved=true;saveWarning=false;
 }
 function loadRecord(record){loadParsed(parseRecord(record))}
 const objectRows=m=>Array.from(m,([k,v])=>[...k.split(',').map(Number),v]);
 function recordWorld(){
-  return {version:4,seed:worldSeed,stamp:lastRevision,land:objectRows(legacyLand),
+  return {version:5,creativeImplants:state.creativeGear,difficulty:state.difficulty,machines:objectRows(machines),seed:worldSeed,stamp:lastRevision,land:objectRows(legacyLand),
     changes:Array.from(edits,([k,v])=>[...k.split(',').map(Number),Array.from(v).flat()]),
     bag:state.bag,creativeBag:state.creativeBag,reserve:state.reserve,creativeReserve:state.creativeReserve,selectedSlot:state.selected,
     creative:state.creative,flying:state.flying,elapsed:state.elapsed,goals:state.goals,waypoint:state.waypoint,checkpoint:state.checkpoint,
-    draft:{station:state.station,grid:state.grid,hand:state.hand},vitals:{hp:state.hp,hunger:state.hunger,mana:state.mana,burn:state.burn,grassMisses:state.grassMisses,gear:state.gear},
+    draft:{station:state.station,grid:state.grid,hand:state.hand},vitals:{packCharge:state.packCharge,hp:state.hp,hunger:state.hunger,mana:state.mana,burn:state.burn,grassMisses:state.grassMisses,gear:state.gear},
     boxes:objectRows(chests),packs:objectRows(lostPacks),plants:objectRows(crops),absent:Array.from(absentUntil),
     player:{x:player.x,z:player.z,feet:player.feet,yaw:player.yaw,pitch:player.pitch,vy:player.vy,peak:player.peak}};
 }
@@ -1673,7 +2364,7 @@ function makeHeld(id){
     const palm=new THREE.Mesh(unitCube,fur(0xb68e6c)),sleeve=new THREE.Mesh(unitCube,fur(0x697e60));
     palm.scale.set(.14,.17,.22);palm.position.set(0,.04,0);sleeve.scale.set(.16,.18,.28);sleeve.position.z=.15;group.add(palm,sleeve);return group;
   }
-  const item=ITEMS[id];
+  const item=ITEMS[id];if(GUNS[id])return gunModel(id);
   if(item.block&&!FLORA.has(id)){
     const buf=emptyBuffer(),b={x:0,y:0,z:0};for(const f of faces)drawFace(buf,b,f,f.n[1]===1?item.top:f.n[1]===-1?item.bottom:item.side,1);
     const m=new THREE.Mesh(meshGeo(buf),terrainMats[id===18?2:seeThrough(id)?1:0]);m.scale.setScalar(.29);m.rotation.set(.19,-.53,-.08);group.add(m);
@@ -1742,7 +2433,7 @@ function physics(dt){
   const tilt=(keys.has('ArrowUp')?1:0)-(keys.has('ArrowDown')?1:0);
   player.yaw-=turn*dt*1.8;player.pitch=clamp(player.pitch+tilt*dt*1.3,-1.52,1.52);
   const fwd=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0),side=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0);
-  const len=Math.hypot(fwd,side)||1,shift=keys.has('ShiftLeft')||keys.has('ShiftRight'),speed=shift&&!state.flying&&state.hunger>1?7.8:4.8;
+  const len=Math.hypot(fwd,side)||1,shift=keys.has('ShiftLeft')||keys.has('ShiftRight'),speed=(shift&&!state.flying&&state.hunger>1?7.8:4.8)*(hasImplant(89)?1.30:hasImplant(91)&&waterAtFeet(player.x,player.feet,player.z)?1.55:1);
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
   const dx=(fx*fwd+rx*side)*speed*dt/len,dz=(fz*fwd+rz*side)*speed*dt/len;
   if(state.flying){
@@ -1751,8 +2442,12 @@ function physics(dt){
     if(!collides(player.x+dx,player.feet,player.z))player.x+=dx;
     if(!collides(player.x,player.feet,player.z+dz))player.z+=dz;
     const wet=waterAtFeet(player.x,player.feet,player.z);
-    if(wet){player.peak=player.feet;player.vy=keys.has('Space')?3.2:Math.max(-2.3,player.vy-6*dt)}
-    else player.vy=Math.max(-23,player.vy-22*dt);const next=player.feet+player.vy*dt,hit=collides(player.x,next,player.z);
+    if(wet){player.peak=player.feet;player.vy=keys.has('Space')?(hasImplant(91)?5.3:3.2):Math.max(-2.3,player.vy-6*dt)}
+    else player.vy=Math.max(-23,player.vy-22*dt);
+    if(!state.creative&&state.gear.back===254&&keys.has('Space')&&state.packCharge>1){
+      player.vy=Math.min(6.5,player.vy+dt*38);state.packClock+=dt;if(state.packClock>=1){state.packClock-=1;state.packCharge=Math.max(1,state.packCharge-3)}
+    }
+    const next=player.feet+player.vy*dt,hit=collides(player.x,next,player.z);
     if(hit){
       const landed=player.vy<0;player.onGround=landed;player.feet=landed?hit.y+.5:hit.y-.5-body;player.vy=0;
       if(landed){const drop=player.peak-player.feet;player.peak=player.feet;if(drop>3.6&&!wet)damage(Math.min(30,Math.ceil((drop-3)*1.9)),'fall')}
@@ -1766,7 +2461,7 @@ function physics(dt){
   }
   updateCamera();
 }
-function castBlock(reach=6.5,onlySolid=false){
+function castBlock(reach=hasImplant(96)?8.5:6.5,onlySolid=false){
   const px=player.x,py=player.feet+eye,pz=player.z,cp=Math.cos(player.pitch);
   const dx=-Math.sin(player.yaw)*cp,dy=Math.sin(player.pitch),dz=-Math.cos(player.yaw)*cp;
   let x=Math.floor(px+.5),y=Math.floor(py+.5),z=Math.floor(pz+.5),dist=0,n=[0,0,0];
@@ -1780,9 +2475,9 @@ function castBlock(reach=6.5,onlySolid=false){
     else{z+=sz;dist=tz;tz+=iz;n=[0,0,-sz]}
   }return null;
 }
-const stoneIds=new Set([3,8,11,12,13,14,19,30,31,32,43,44,45,46,74]),woodIds=new Set([4,7,20,21,39,68]),softIds=new Set([1,2,6,10,17,73,81]);
+const stoneIds=new Set([3,8,11,12,13,14,19,30,31,32,43,44,45,46,74,193,194,195,196,...MAT_RANGE,...Object.keys(MACHINES).map(Number)]),woodIds=new Set([...LOG_IDS,...BOARD_IDS,21,39,68]),softIds=new Set([1,2,6,10,17,73,81]);
 function digInfo(id){
-  const held=ITEMS[selectedItem()?.id];
+  const held=ITEMS[selectedItem()?.id];if(!state.creative&&POWERED[held?.id]&&selectedItem().d<=1)return {seconds:Infinity,hint:'Потрібен зарядник'};
   if(id===87)return {seconds:Infinity,hint:'ПКМ · забрати речі'};
   if(id===72&&!state.creative)return {seconds:Infinity,hint:'Тверда основа світу'};
   if(state.creative)return {seconds:0,hint:''};
@@ -1790,20 +2485,20 @@ function digInfo(id){
   const preferred=stoneIds.has(id)?'pick':woodIds.has(id)?'axe':softIds.has(id)?'shovel':'';
   const required=({12:2,13:3,14:3,45:2,46:2})[id]||1;
   if(preferred==='pick'&&(held?.kind!=='pick'||held.tier<required))return {seconds:Infinity,hint:'Потрібна '+(required===1?'кирка':required===2?'кам’яна кирка':'залізна кирка')};
-  if((id===4||id===20)&&held?.kind!=='axe')return {seconds:Infinity,hint:'Потрібна сокира'};
+  if(LOG_IDS.has(id)&&held?.kind!=='axe')return {seconds:Infinity,hint:'Потрібна сокира'};
   const base=stoneIds.has(id)?1.62:woodIds.has(id)?1.08:softIds.has(id)?.48:id===33||id===35?.09:.22;
-  return {seconds:held?.kind===preferred?base/(2+held.tier*.95):base,hint:''};
+  return {seconds:(held?.kind===preferred?base/(2+held.tier*.95):base)*(hasImplant(92)?.70:1),hint:''};
 }
 function retarget(){
   aimed=castBlock();selection.visible=!!aimed;let label='';
   if(aimed){
     const b=aimed.b,small=FLORA.has(b.id),flat=b.id===35||b.id===33;
     selection.position.set(b.x,b.y+(flat?-.37:small?-.12:0),b.z);selection.scale.set(flat?.76:small?.78:1,flat?.27:small?.76:1,flat?.63:small?.78:1);
-    const hint=digInfo(b.id).hint,interact=STATION_BLOCKS[b.id]||[68,67,87].includes(b.id);
+    const hint=digInfo(b.id).hint,interact=MACHINES[b.id]||STATION_BLOCKS[b.id]||[68,67,87].includes(b.id);
     label=ITEMS[b.id].name+(interact?' · '+(coarse?'відкрити':'ПКМ'):hint?' · '+hint:COLLECTION[b.id]||b.id===36?' · зібрати':'');
   }
   const creature=aimedCreature(aimed?Math.min(aimed.dist,10):10);
-  if(creature){label=SPECIES[creature.species].name+(creature.species==='wisp'?' · '+Math.ceil(creature.hp)+' ❤':'');selection.visible=false}
+  if(creature){label=SPECIES[creature.species].name+(HOSTILES.has(creature.species)?' · '+Math.ceil(creature.hp)+' ❤':'');selection.visible=false}
   if($('lookInfo').textContent!==label)$('lookInfo').textContent=label;
 }
 function stopDig(){mining=false;mineKey=null;mineTime=0;$('miningProgress').style.display='none'}
@@ -1819,6 +2514,7 @@ function tickMine(dt){
     if(swing<.01)swing=.84;return;
   }
   if(harvestFeature(b)){cooldown=.13;mineKey=null;mineTime=0;retarget();return}
+  if(filledDevice(machines.get(k))){stopDig();notify('Спершу звільни машину: предмети, комірки, шаблони та модулі');return}
   if(b.id===68&&chests.get(k)?.some(Boolean)){stopDig();notify('Спершу звільни скриню');return}
   const found=newStack(b.id===1||b.id===73?2:b.id);
   if(!state.creative&&!roomIn(slots(),found)){stopDig();notify('Рюкзак заповнений');return}
@@ -1839,10 +2535,14 @@ function useWorld(){
   if(view!=='game')return;retarget();
   const s=selectedItem(),id=s?.id,b=aimed?.b,building=keys.has('ShiftLeft')||keys.has('ShiftRight');
   if(b&&!building){
+    if(MACHINES[b.id]){const n=machines.get(key(b.x,b.y,b.z));if(n)openDevice(n);return}
     if(STATION_BLOCKS[b.id]){openInventory(STATION_BLOCKS[b.id]);return}
     if(b.id===68){openChest(b);return}if(b.id===87){recoverPack(b);return}if(b.id===67){sleepAt(b);return}
   }
-  if([54,71,56,76].includes(id)){useRanged(id);return}
+  if(electricUse(id,b))return;
+  if(id===236){portableAccess();return}
+  if(id===240&&b?.id===16){if(!state.creative){consumeSelected();returnStack(newStack(239))}swing=.8;drawBelt();notify('Капсулу наповнено водою');return}
+  if(GUNS[id]||id===56||id===76){useRanged(id);return}
   if(id===57||id===80){castUtility(id);return}
   if(EQUIP_SLOT[id]){gearUse(id);return}if(ITEMS[id]?.kind==='food'){eat(id);return}
   if(!b)return;
@@ -1883,6 +2583,7 @@ function updateHud(){
     const delta=((Math.atan2(dx,-dz)*180/Math.PI-yaw+540)%360)-180;
     $('bearing').textContent=(Math.abs(delta)<12?'◆':delta>0?'→':'←')+' '+Math.round(Math.hypot(dx,dz))+' м';
   }else $('bearing').textContent=Math.round(yaw)+'°';
+  if(hasImplant(97)){const dist=animals.filter(a=>HOSTILES.has(a.species)).reduce((v,a)=>Math.min(v,Math.hypot(a.x-player.x,a.z-player.z)),Infinity);if(dist<40)$('bearing').textContent+=' · Загроза '+Math.ceil(dist)+' м'}
   $('time').textContent='День '+t.day+' · '+String(t.hour).padStart(2,'0')+':'+String(t.minute).padStart(2,'0');
   $('hudStatus').querySelector('i').dataset.icon=t.hour>=6&&t.hour<18?'sun':'moon';
   $('mode').textContent=state.flying?'Політ':state.creative?'Творчість':'Дике виживання';
@@ -1915,6 +2616,7 @@ function pause(){
 }
 function openSheet(type,title,kicker,icon,bodyHTML){
   returnView=view==='menu'?'menu':'game';setView('dialog');dialogType=type;unlock();
+  $('sheet').classList.toggle('lab-sheet',type==='device'||type==='implant');
   $('sheet').classList.toggle('compact',type!=='inventory');$('sheet').classList.toggle('chest-open',type==='inventory'&&!!activeChest);$('sheetTitle').textContent=title;$('sheetKicker').textContent=kicker;
   $('sheetIcon').dataset.icon=icon;$('sheetBody').innerHTML=bodyHTML;$('sheetBody').scrollTop=0;$('close').focus({preventScroll:true});
 }
@@ -1992,7 +2694,7 @@ function drawBook(){
     return '<button class="recipe-row'+(r.index===invUI.recipe?' selected':'')+'" data-recipe="'+r.index+'">'+iconHTML(r.out)+'<span><b>'+ITEMS[r.out].name+'</b><small class="'+(ready&&here?'ok':'')+'">'+label+'</small></span><em>×'+r.n+'</em></button>';
   }).join(''):'<p class="no-results">Рецептів не знайдено</p>';
   const r=RECIPES[invUI.recipe],pattern=r.p.flat().map(t=>'<span>'+(t?iconHTML(tokenId(t)):'')+'</span>').join('');
-  const needs=Object.entries(r.needs).map(([tok,n])=>ITEMS[tokenId(tok)].name+' ×'+n+' (є '+totalFor(tok)+')').join(' · ');
+  const needs=Object.entries(r.needs).map(([tok,n])=>(tok==='board'?'Дошки будь-якої породи':ITEMS[tokenId(tok)].name)+' ×'+n+' (є '+totalFor(tok)+')').join(' · ');
   let hint=permitted(r,state.station)?'Клік по рецепту викладе складники. Shift + клік — максимум.':'Потрібне робоче місце «'+STATIONS[r.station].name+'».';
   detail.innerHTML='<div class="recipe-detail-title"><b>'+ITEMS[r.out].name+'</b><span>×'+r.n+'</span></div><div class="detail-body"><div class="pattern" style="--cols:'+r.w+'">'+pattern+'</div><div class="ingredient-list">'+needs+'</div></div><div class="book-note">'+hint+'</div>'+(ITEM_HINTS[r.out]?'<div class="item-note">'+ITEM_HINTS[r.out]+'</div>':'');
 }
@@ -2009,6 +2711,7 @@ function showTipAt(x,y){
   const item=ITEMS[Number(node.dataset.tip)],area=node.dataset.area;
   const s=area==='grid'?state.grid[Number(node.dataset.index)]:area==='bag'?slots()[Number(node.dataset.index)]:area==='chest'?openChestSlots()[Number(node.dataset.index)]:null;
   tooltip.innerHTML='<b>'+item.name+'</b>'+(item.life&&s?'<br><small>Міцність '+s.d+' / '+item.life+'</small>':'');
+  if(s?.mem)tooltip.innerHTML+='<br><small>Предметів у комірці · '+counts(s.mem)+' / '+CELL_CAP[s.id]+'</small>';
   if(ITEM_HINTS[item.id])tooltip.innerHTML+='<br><small>'+ITEM_HINTS[item.id]+'</small>';tooltip.hidden=false;tooltip.style.left=clamp(x+15,4,innerWidth-tooltip.offsetWidth-5)+'px';tooltip.style.top=clamp(y+16,4,innerHeight-tooltip.offsetHeight-5)+'px';
 }
 function onSlot(node,right,shift){
@@ -2041,13 +2744,14 @@ $('sheetBody').addEventListener('click',e=>{
 function openMap(){frontierMap()}
 function openJournal(){
   const content=GOALS.map(([key,title,id,tip])=>'<div class="journal-step '+(state.goals.includes(key)?'done':'')+'">'+iconHTML(id)+'<div><b>'+(state.goals.includes(key)?'✓ ':'')+title+'</b><small>'+tip+'</small></div></div>').join('');
-  openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+content+'</div>');
+  const factoryHelp='<details class="lab-details"><summary>Як запустити завод і МЕ-мережу</summary><p>1. Знайди гевею в лісі. З колоди та камінця зроби латекс, у печі з вугіллям отримай гуму.</p><p>2. Скрафти паливний генератор і дробарку. Постав їх поруч або з’єднай мідним кабелем. Подай вугілля в генератор, а руду — у дробарку. Забери пил та виплав його в електропечі.</p><p>3. Заряди істинний кварц і зроби флюїкс. Надрукуй процесори в написувачі. З’єднай МЕ-приймач, накопичувач, комірку пам’яті й термінал із живленням.</p><p>4. Запиши рецепт у терміналі шаблонів. Під’єднай процесор та молекулярний складальник, поклади складники в МЕ і замов результат у терміналі крафту.</p></details>';
+  openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+factoryHelp+content+'</div>');
 }
 function openHelp(){
-  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Якість текстур'],['ЛКМ','Атака або постріл'],['ПКМ','Їжа, спорядження, магія']];
+  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ПКМ','Їжа, спорядження, магія']];
   openSheet('help','Керування','Блоковий світ 3D','keys','<div class="info-body"><div class="key-grid">'+bindings.map(([k,t])=>'<div class="key-row"><kbd>'+k+'</kbd><span>'+t+'</span></div>').join('')+'</div><p style="margin-top:12px">У рюкзаку ЛКМ переносить стопку, ПКМ бере половину або кладе один предмет. Shift + клік переносить між рюкзаком і панеллю. Натисни рецепт, а потім забери результат. Верстак і піч відкриваються правою кнопкою.</p><div class="settings-row"><button class="sound"></button></div></div>');
   if(dialogType==='help'){
-    const p=document.createElement('p');p.className='expedition-note';p.textContent='Вода гасить полум’я. Падіння з висоти понад три блоки завдає шкоди. Після відродження шукай мітку свого рюкзака. Увімкнути політ можна у творчому режимі.';$('sheetBody').querySelector('.info-body').appendChild(p);
+    const p=document.createElement('p');p.className='expedition-note';p.textContent='Імпланти встановлюють і знімають на станції імплантації. Промислові машини з’єднуються гранями й кабелями. Вода гасить полум’я. Падіння з висоти понад три блоки завдає шкоди. Після відродження шукай мітку свого рюкзака. Увімкнути політ можна у творчому режимі.';$('sheetBody').querySelector('.info-body').appendChild(p);
   }
   updateMenu();
 }
@@ -2060,18 +2764,23 @@ function openSettings(){
       ${TEXTURE_SIZES.map(n=>'<button type="button" data-quality="'+n+'" aria-pressed="false">'+n+'×'+n+'</button>').join('')}
     </div>
     <p>Кількість пікселів на одній грані блока. Зміна одразу діє у світі й зберігається для наступного запуску.</p>
-    <div class="settings-sound"><span>Звуки гри</span><button class="ghost sound"></button></div></div>`);
+    <div class="diff-line"><b>Складність світу</b><div class="diff-tabs" role="group" aria-label="Складність"><button data-diff="peaceful">Мирна</button><button data-diff="normal">Нормальна</button></div></div><p id="diffHint"></p>
+    <div class="settings-sound"><span>Звуки гри</span><button class="ghost sound"></button></div>
+    <details class="mod-pack"><summary>Повні моди для Minecraft Java</summary><p>Профіль CurseForge для Minecraft Java 1.12.2 містить Applied Energistics 2 та IndustrialCraft 2. Імпортуй ZIP як профіль у CurseForge. Браузерний світ і світ Java зберігаються окремо.</p><a class="mod-download" download="MineCub-Forge.zip" href="data:application/zip;base64,UEsDBBQAAAAIAAAAfF22a1TxIQEAABQCAAANAAAAbWFuaWZlc3QuanNvboVQQUrEMBTdzylC1jW0SW2rW90Izk7cyCxik45R29RMKwxDQQXxAuIBPIIg6GLukF7Bk/gnnakdBN38kPf+e7z3FyOEcK4KmRqeVXgfLQAA6FaamdIFADggASUUex2Ra3GsuQAauDOHobXI8UqsNJk2U7kThIQysktoEvlrvdspjcq5mcNiZWq5xhv3TmA2ngvFC5XJWXUyL+XKsg851qLk6RXe2jrt8wYOL3juVGNQHdTn6OvuGdlX+94+2mX70j7Zpf2wn6i9t2/wfejMtkr7pMuMeV1daDMw6+BMXcufG2wuAN30pUyro0OgKGXxXrgp7hQdHoexH7GeMPKmVkaK4UEa7w/fkEYs+e3LEpbEwT++MCeugIa6RglXYvAZNd9QSwMEFAAAAAgAAAB8XUwPmqUNAAAACwAAABUAAABvdmVycmlkZXMvb3B0aW9ucy50eHTLScxLtyrNji9N5AIAUEsBAhQDFAAAAAgAAAB8XbZrVPEhAQAAFAIAAA0AAAAAAAAAAAAAAIABAAAAAG1hbmlmZXN0Lmpzb25QSwECFAMUAAAACAAAAHxdTA+apQ0AAAALAAAAFQAAAAAAAAAAAAAAgAFMAQAAb3ZlcnJpZGVzL29wdGlvbnMudHh0UEsFBgAAAAACAAIAfgAAAIwBAAAAAA==">Завантажити профіль для Java</a></details></div>`);
   function refresh(){
+    document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',String(state.difficulty===b.dataset.diff)));
+    $('diffHint').textContent=state.difficulty==='peaceful'?'Ворожі істоти зникають. Тварини залишаються.':'Уночі з’являються скелети, зомбі та вогники. Біля руїн ховаються рейдери.';
     $('texReadout').textContent=quality+' × '+quality;
     document.querySelectorAll('[data-quality]').forEach(b=>{const on=Number(b.dataset.quality)===quality;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
     const samples=[['savanna','Дерен'],['bark','Кора'],['copperOre','Мідна руда']];
     $('qualityExamples').innerHTML=samples.map(([t,label])=>'<figure><img src="'+sampleTexture(tiles[t],quality,t,tileIndex[t]).toDataURL()+'" alt=""><figcaption>'+label+'</figcaption></figure>').join('');
   }
   document.querySelectorAll('[data-quality]').forEach(b=>b.onclick=()=>{setTextureQuality(Number(b.dataset.quality));refresh()});
+  document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{changeDifficulty(b.dataset.diff);refresh()});
   refresh();updateMenu();
 }
 function drawVitals(){
-  const bars=[['hp',state.hp,20],['food',state.hunger,20],['mana',state.mana,manaMax()]];
+  const bars=[['hp',state.hp,healthMax()],['food',state.hunger,20],['mana',state.mana,manaMax()]];
   $('vitals').hidden=state.creative;
   for(const [id,v,max]of bars){
     const bar=$(id+'Meter'),n=Math.ceil(v);bar.style.setProperty('--fill',clamp(v/max*100,0,100)+'%');
@@ -2081,7 +2790,7 @@ function drawVitals(){
 function drawEquipment(){
   const root=$('equipment');if(!root)return;root.hidden=state.creative;
   root.innerHTML=Object.entries(SLOT_LABELS).map(([where,label])=>{
-    const id=state.gear[where];return '<button data-unequip="'+where+'" '+(id?'title="Зняти '+ITEMS[id].name+'"':'disabled')+'>'+ (id?iconHTML(id):glyph(where==='armor'?'bag':'grid'))+'<span><small>'+label+'</small><b>'+(id?ITEMS[id].name:'Вільно')+'</b></span></button>';
+    const id=state.gear[where];return '<button data-unequip="'+where+'" '+(id?'title="'+(IMPLANTS[id]?'Станція імплантації · ':'Зняти ')+ITEMS[id].name+'"':'disabled')+'>'+ (id?iconHTML(id):glyph(where==='armor'?'bag':'grid'))+'<span><small>'+label+'</small><b>'+(id?ITEMS[id].name+(id===254?' · '+state.packCharge:''):'Вільно')+'</b></span></button>';
   }).join('');
 }
 function openChest(b){
@@ -2100,7 +2809,7 @@ function frontierMap(){
       g.fillStyle=ITEMS[id].color;g.fillRect(x*d,z*d,d,d);
       if((t?.y??h)<heightAt(ax-1,az)){g.fillStyle='#304a3c35';g.fillRect(x*d,z*d,d,d)}
     }
-    for(const a of animals){g.fillStyle=a.species==='wisp'?'#c2a4d3':'#f2ebce';g.fillRect(pixel(a.x,ox)-2,pixel(a.z,oz)-2,4,4)}
+    for(const a of animals){g.fillStyle=HOSTILES.has(a.species)?'#c2a4d3':'#f2ebce';g.fillRect(pixel(a.x,ox)-2,pixel(a.z,oz)-2,4,4)}
     for(const k of lostPacks.keys()){const [x,,z]=k.split(',').map(Number);g.fillStyle='#443d2e';g.fillRect(pixel(x,ox)-5,pixel(z,oz)-5,10,10);g.fillStyle='#efa365';g.fillRect(pixel(x,ox)-3,pixel(z,oz)-3,6,6)}
     const p=state.waypoint;if(p){g.save();g.translate(pixel(p.x,ox),pixel(p.z,oz));g.rotate(Math.PI/4);g.fillStyle='#493b26';g.fillRect(-6,-6,12,12);g.fillStyle='#ffce72';g.fillRect(-4,-4,8,8);g.restore()}
     g.save();g.translate(pixel(player.x,ox),pixel(player.z,oz));g.rotate(-player.yaw);g.beginPath();g.moveTo(0,-9);g.lineTo(6,6);g.lineTo(0,3);g.lineTo(-6,6);g.closePath();g.fillStyle='#ffefd0';g.strokeStyle='#3b452f';g.lineWidth=2;g.fill();g.stroke();g.restore();
@@ -2108,6 +2817,157 @@ function frontierMap(){
   }
   c.onclick=e=>{const r=c.getBoundingClientRect();state.waypoint={x:ox+clamp(Math.floor((e.clientX-r.left)/r.width*size),0,63),z:oz+clamp(Math.floor((e.clientY-r.top)/r.height*size),0,63)};draw()};
   $('clearPin').onclick=()=>{state.waypoint=null;draw()};draw();
+}
+
+function openImplantStation(n){
+ activeDevice=key(n.x,n.y,n.z);
+ openSheet('implant','Станція імплантації','Біомеханіка','grid','<div class="lab-body" id="clinic"></div>');
+ const render=()=>{
+   const html=Object.entries(sockets).map(([socket,label])=>{
+     const current=installedAugments()[socket],choices=Object.entries(IMPLANTS).filter(([,s])=>s[0]===socket);
+     return '<section class="socket-card"><header><b>'+label+'</b><small>'+(current?ITEMS[current].name:'Вільне гніздо')+'</small></header>'+
+       choices.map(([key,def])=>{const id=Number(key),installed=current===id,owned=state.creative||state.bag.some(s=>s?.id===id);
+         return '<button class="mod-row" data-implant="'+id+'" '+(!installed&&!owned?'disabled':'')+'>'+iconHTML(id)+'<span><b>'+def[1]+'</b><small>'+def[2]+'</small></span><em>'+(installed?'Зняти':owned?current?'Замінити':'Вживити':'Потрібен предмет')+'</em></button>';
+       }).join('')+'</section>';
+   }).join('');
+   $('clinic').innerHTML='<p class="lab-intro">'+(state.creative?'У творчості доступні всі імпланти. Цей комплект зберігається окремо від спорядження для виживання.':'Вибери імплант із рюкзака. Попередній модуль повернеться в рюкзак.')+'</p><div class="socket-grid">'+html+'</div>';
+ };
+ $('clinic').onclick=e=>{const b=e.target.closest('[data-implant]');if(!b)return;const id=Number(b.dataset.implant);if(installAugment(id,hasImplant(id)))render()};render();
+}
+function labButton(action,data,label,disabled=false){return '<button class="lab-btn" data-lab="'+action+'" data-key="'+data+'" '+(disabled?'disabled':'')+'>'+label+'</button>'}
+function itemSection(label,entries,action,empty,filter=()=>true,search=''){
+ const rows=Object.entries(entries).filter(([k])=>{const it=ITEMS[stockItem(k).id];return filter(it.id)&&it.name.toLocaleLowerCase('uk').includes(search)});
+ return '<section class="lab-section"><h3>'+label+'</h3><div class="lab-items">'+(rows.length?rows.map(([k,n])=>{
+   const s=stockItem(k);return labButton(action,k,iconHTML(s.id)+'<span>'+ITEMS[s.id].name+(s.d!==undefined?' · '+s.d:'')+'</span><b>×'+n+'</b>');
+ }).join(''):'<small>'+empty+'</small>')+'</div></section>';
+}
+const stockDevices=new Set([206,207,214,219,229,230,221]);
+function machineSupply(n,id){
+ const t=MACHINES[n.id].type;
+ if(n.id===160)return id===11||LOG_IDS.has(id)||BOARD_IDS.has(id);
+ if(n.id===165)return id===159;if(n.id===166)return [245,147].includes(id);
+ if(n.id===185)return id===240;if(n.id===190)return id===149;if(n.id===191)return FLUIDS.has(id);
+ if(n.id===220)return id===244;
+ if(PROCESS[n.id])return PROCESS[n.id].some(([a,,b])=>a[0]===id||b?.[0]===id);
+ return false;
+}
+function transferAt(n,g,action,k,bulk){
+ if(!ITEMS[stockItem(k).id])return;const s=stockItem(k),max=bulk?ITEMS[s.id].limit:1;
+ const fluid=n.id===221,bag=slots();let moved=0;
+ if(action==='feed'||action==='deposit'){
+   const qty=Math.min(max,bagStock()[k]||0);
+   if(action==='feed'){if(!machineSupply(n,s.id))return;moved=Math.min(qty,(n.id===191?4096:256)-counts(n.input));if(moved>0)add(n.input,k,moved)}
+   else if(digital(g))moved=storeNet(g,k,qty,fluid);
+   if(moved>0)removeFromBag(k,moved);
+ }else{
+   const free=Math.min(max,roomIn(bag,s));
+   if(action==='withdraw'&&digital(g))moved=pullNet(g,k,free,fluid);
+   else if(action==='take'||action==='unfeed'){const pool=action==='take'?n.out:n.input;
+     if(n.id===220&&k==='244'&&n.region){notify('Спершу поверни записану ділянку');return}
+     moved=Math.min(free,pool[k]||0);add(pool,k,-moved)}
+   if(moved>0)insertStack(bag,stockItem(k,moved));
+ }
+ if(moved===0)notify('Немає місця, предмета або живлення');drawBelt();
+}
+function deviceStatus(n,g){
+ const power=networkPower(g),cap=g.nodes.reduce((s,m)=>s+chargeCapacity(m),0);
+ $('labEnergy').textContent=Math.floor(power)+' / '+cap+' од.';
+ $('labWork').textContent=!n.enabled?'Вимкнено':n.job?'Замовлення · '+(n.job.total-n.job.remaining)+'/'+n.job.total:n.active?'Працює':n.t?'Цикл · '+Math.floor(n.t):'Очікування';
+ $('labNodes').textContent=g.nodes.length+' вузл.';
+ const old=$('labSignal');if(old&&n.filter){const list=stored(g),qty=Object.entries(list).reduce((s,[k,v])=>s+(stockItem(k).id===n.filter?v:0),0);old.textContent=ITEMS[n.filter].name+' ×'+qty+(n.id===223?' · сигнал '+(qty>=16?'увімкнено':'вимкнено'):'')}
+}
+function activeTerminal(){
+ const n=machines.get(activeDevice);return n&&view==='dialog'&&dialogType==='device'?n:null;
+}
+function deviceBody(n){
+ const g=gridFor(n),type=MACHINES[n.id].type,root=$('labControls'),bag=bagStock(),search=labFilter.toLocaleLowerCase('uk');
+ const supported=stockDevices.has(n.id),fluid=n.id===221,can=digital(g);
+ let h='';
+ if([205,229].includes(n.id)){
+   const full=n.cells.length>=(n.id===205?10:1);
+   h+='<h3>Комірки пам’яті</h3><div class="lab-actions">'+(n.cells.map((c,i)=>labButton('eject',i,ITEMS[c.id].name+' · '+counts(c.items)+'/'+CELL_CAP[c.id]+' · Зняти')).join('')||'<small>Установи комірку з рюкзака.</small>')+'</div><div class="lab-actions">'+
+   Object.keys(CELL_CAP).filter(id=>bag[id]).map(id=>labButton('installcell',id,'Встановити · '+ITEMS[id].name,full)).join('')+slots().map((s,i)=>s?.mem?labButton('mount',i,'Встановити · '+ITEMS[s.id].name+' · '+counts(s.mem)+' предметів',full):'').join('')+'</div>';
+ }
+ if(n.id===230){
+   h+='<h3>Обмін із переносною коміркою</h3>'+slots().map((s,i)=>!s||!CELL_CAP[s.id]?'':'<div class="lab-actions"><span>'+ITEMS[s.id].name+' · '+counts(s.mem||{})+'/'+CELL_CAP[s.id]+'</span>'+labButton('fillcell',i,'Записати з мережі',!can)+labButton('emptycell',i,'Вивантажити в мережу',!can||!s.mem)+'</div>').join('');
+ }
+ if(supported){
+   h+='<h3>Цифрове сховище</h3>';
+   if(!can)h+='<p>Під’єднай джерело енергії та МЕ-контролер або МЕ-приймач.</p>';
+   else{
+     const stores=reservoirs(g,fluid);
+     if(!stores.length)h+='<p>'+(fluid?'Під’єднай рідинний резервуар.':'Під’єднай накопичувач із коміркою або шину сховища зі скринею.')+'</p>';
+     h+=itemSection('Забрати з мережі',stored(g,fluid),'withdraw','Сховище порожнє',()=>true,search)+itemSection('Покласти з рюкзака',bag,'deposit','Немає відповідних предметів',id=>!fluid||FLUIDS.has(id),search);
+   }
+ }
+ if(n.id===208||n.id===207){
+   const known=knownPatterns(g);h+='<section class="lab-section"><h3>'+(n.id===208?'Запис шаблонів':'Автоматичне виготовлення')+'</h3><p>'+(n.id===208?'На кожен новий рецепт потрібен чистий шаблон.':'Потрібні процесор крафту, складальник і записані шаблони. Вкладені рецепти виконуються автоматично.')+'</p><div class="lab-items">';
+   const recipes=RECIPES.filter(r=>ITEMS[r.out].name.toLocaleLowerCase('uk').includes(search)&&(n.id===208||known.has(recipeKey(r))));
+   h+=recipes.map(r=>{const recorded=n.patterns.includes(recipeKey(r));return labButton(n.id===207?'order':recorded?'erase':'encode',r.index,iconHTML(r.out)+'<span>'+ITEMS[r.out].name+'</span><em>'+(n.id===207?'Замовити':recorded?'Стерти':'Записати')+'</em>',!can&&!recorded)}).join('')||'<small>Шаблонів не знайдено.</small>';h+='</div></section>';
+ }
+ if([210,228].includes(n.id)){
+   h+='<h3>Черга процесорів</h3>'+g.nodes.filter(m=>m.job).map(m=>'<p>'+ITEMS[m.job.name].name+' · '+(m.job.total-m.job.remaining)+'/'+m.job.total+(m.job.remaining===0?' · звільни місце у сховищі':'')+'</p>').join('');
+   if(n.job)h+=labButton('cancel','',n.job.remaining?'Скасувати й повернути складники':'Забрати готове у вихід');
+ }
+ if(type==='bridge')h+='<h3>Частота сполучення</h3><div class="lab-actions"><input id="bridgeFreq" aria-label="Частота" type="number" min="0" max="999" value="'+n.freq+'">'+labButton('freq','','Застосувати')+'</div><small>Однакові номери з’єднують пристрої одного типу. 0 вимикає зв’язок.</small>';
+ if([189,190,211,212,223,224,226].includes(n.id)){
+   const candidates=n.id===189||n.id===190?REPLICABLE:Object.values(ITEMS).filter(it=>it.id!==87&&(n.id!==226||it.block)).map(it=>it.id);
+   h+='<h3>'+(n.id===189?'Зразок для сканування':'Вибір ресурсу')+'</h3><div class="lab-actions"><select id="labSelect" aria-label="Ресурс"><option value="0">Будь-який / не вибрано</option>'+
+   candidates.map(id=>'<option value="'+id+'" '+((n.id===189?n.sample:n.filter)===id?'selected':'')+'>'+ITEMS[id].name+'</option>').join('')+'</select>'+labButton('filter','','Застосувати')+'</div><p id="labSignal"></p>';
+ }
+ if(type==='spatial')h+=labButton('spatial','',n.region?'Повернути ділянку':'Записати ділянку');
+ if(PROCESS[n.id]){
+   h+='<details class="lab-details" open><summary>Рецепти машини</summary>'+PROCESS[n.id].map(([a,o,b])=>'<p>'+ITEMS[a[0]].name+' ×'+a[1]+(b?' + '+ITEMS[b[0]].name+' ×'+b[1]:'')+' → '+ITEMS[o[0]].name+' ×'+o[1]+'</p>').join('')+'</details>';
+ }
+ if(Object.values(ITEMS).some(it=>machineSupply(n,it.id))){
+   h+=itemSection('Подати з рюкзака',bag,'feed','У рюкзаку немає сировини для цієї машини.',id=>machineSupply(n,id),search);
+   h+=itemSection('Вхід · забрати',n.input,'unfeed','Вхід порожній');
+ }
+ if(PROCESS[n.id]||[185,186,187,190,210].includes(n.id)||counts(n.out))h+=itemSection('Вихід · забрати',n.out,'take','Готова продукція з’явиться тут');
+ if(n.id===215)h+=itemSection('Зарядити інструмент у рюкзаку',bag,'charge','Розряджених інструментів немає.',id=>!!POWERED[id],search);
+ if(BAT_CAP[n.id])h+='<h3>Переносний акумулятор</h3><div class="lab-actions">'+labButton('batteryout','','Зарядити · 64 од.',!bag[152])+labButton('batteryin','','Віддати мережі · 64 од.',!bag[237])+'</div>';
+ if(PROCESS[n.id])h+=labButton('boost','',n.boost?'Зняти модуль прискорення':'Встановити модуль прискорення',!n.boost&&!bag[238]);
+ h+='<div class="lab-actions">'+labButton('toggle','',n.enabled?'Вимкнути пристрій':'Увімкнути пристрій')+'</div>';
+ root.innerHTML=h;deviceStatus(n,g);
+}
+function openDevice(n){
+ if(n.id===88){openImplantStation(n);return}
+ activeDevice=key(n.x,n.y,n.z);labFilter='';const def=MACHINES[n.id];
+ openSheet('device',def.name,n.id>=200?'Мережа МЕ':'Промисловість','grid','<div class="lab-body"><p class="lab-intro">'+def.hint+'</p><div class="lab-metrics"><span>Енергія <b id="labEnergy"></b></span><span>Мережа <b id="labNodes"></b></span><span>Стан <b id="labWork"></b></span></div><div class="lab-tools"><input id="labSearch" placeholder="Знайти предмет або рецепт" aria-label="Пошук"><button id="labBatch" aria-pressed="false">По одному</button></div><div id="labControls"></div></div>');
+ let bulk=false;$('labBatch').onclick=e=>{bulk=!bulk;e.currentTarget.textContent=bulk?'По стосу':'По одному';e.currentTarget.setAttribute('aria-pressed',String(bulk))};
+ $('labSearch').oninput=e=>{labFilter=e.target.value;deviceBody(n)};
+ $('labControls').onclick=e=>{
+   const b=e.target.closest('[data-lab]');if(!b||b.disabled)return;
+   const action=b.dataset.lab,k=b.dataset.key,g=gridFor(n),many=bulk||e.shiftKey;
+   if(['feed','deposit','withdraw','take','unfeed'].includes(action))transferAt(n,g,action,k,many);
+   else if(action==='installcell')installCell(n,Number(k));else if(action==='eject')popCell(n,Number(k));
+   else if(action==='mount'){const i=Number(k),s=slots()[i];if(s)installCell(n,s.id,i)}
+   else if(action==='fillcell'||action==='emptycell')transferCell(n,g,Number(k),action==='emptycell');
+   else if(action==='charge')chargerAction(n,g,k);
+   else if(action==='batteryin'||action==='batteryout')swapBattery(n,g,action==='batteryin');
+   else if(action==='toggle'){n.enabled=!n.enabled;networkDirty=true}
+   else if(action==='freq'){n.freq=clamp(parseInt($('bridgeFreq').value)||0,0,999);networkDirty=true}
+   else if(action==='filter'){
+     const id=Number($('labSelect').value);
+     if(n.id===189){if(!id)n.sample=0;else if(!bagStock()[id]||!spendPower(g,4))notify('Потрібен зразок у рюкзаку та 4 одиниці енергії');else n.sample=id}
+     else n.filter=id;
+   }else if(action==='boost'){
+     if(n.boost&&roomIn(slots(),newStack(238))){n.boost=0;insertStack(slots(),newStack(238))}
+     else if(!n.boost&&removeFromBag('238',1))n.boost=1;
+   }else if(action==='spatial')notify(useSpatial(n,g));
+   else if(action==='encode'||action==='erase'||action==='order'){
+     const r=RECIPES[Number(k)],keyR=recipeKey(r);if(action!=='erase'&&!digital(g))return;
+     if(action==='order')notify(requestCraft(n,g,keyR,many?4:1));
+     else if(action==='erase'&&n.patterns.includes(keyR)&&roomIn(slots(),newStack(141))){n.patterns=n.patterns.filter(p=>p!==keyR);insertStack(slots(),newStack(141))}
+     else if(action==='encode'&&!n.patterns.includes(keyR)){if(removeFromBag('141',1))n.patterns.push(keyR);else notify('Потрібен чистий шаблон')}
+   }else if(action==='cancel'&&n.job){const j=n.job;for(const [k,v]of Object.entries(j.remaining?j.used:j.products))add(n.out,k,v);n.job=null}
+   deviceBody(n);drawBelt();
+ };deviceBody(n);
+}
+function portableAccess(){
+ let best=null,dist=32;
+ for(const n of machines.values())if(n.id===219&&n.enabled&&digital(gridFor(n))){const d=Math.hypot(n.x-player.x,n.z-player.z,n.y-player.feet);if(d<dist){best=n;dist=d}}
+ if(best)openDevice(best);else notify('У радіусі 32 блоків немає увімкненої точки МЕ');
 }
 
 $('menuSettings').onclick=$('hudSettings').onclick=openSettings;
@@ -2141,7 +3001,7 @@ document.addEventListener('pointerlockchange',()=>{
 });
 document.addEventListener('pointerlockerror',()=>{fallbackLook=true});
 document.addEventListener('mousemove',e=>{if(view==='game'&&document.pointerLockElement===canvas)look(e.movementX,e.movementY)});
-function jump(){if(state.flying)return;if(player.onGround){player.vy=8.15;player.onGround=false}}
+function jump(){if(state.flying)return;if(player.onGround){player.vy=hasImplant(90)?10.43:8.15;player.onGround=false}}
 document.addEventListener('keydown',e=>{
   const code=e.code;
   if(view==='dialog'){
@@ -2193,8 +3053,9 @@ canvas.addEventListener('pointermove',e=>{
   if(pendingLook.drag)look((e.clientX-pendingLook.x)*1.5,(e.clientY-pendingLook.y)*1.5);
   pendingLook.x=e.clientX;pendingLook.y=e.clientY;
 });
-function beginPrimary(){if(primaryAction()){mining=false;return}mining=true;retarget();tickMine(0)}
-function endPointer(e){
+let repeatingFire=false;
+function beginPrimary(){repeatingFire=!!GUNS[selectedItem()?.id]?.auto;if(primaryAction()){mining=false;return}mining=true;retarget();tickMine(0)}
+function endPointer(e){if(e.button===0||e.pointerType==='touch')repeatingFire=false;
   if(pendingLook?.id===e.pointerId){
     clearTimeout(fallbackTimer);
     if(view==='game'&&e.type==='pointerup'&&!pendingLook.drag&&!mining){beginPrimary()}
@@ -2225,12 +3086,16 @@ let last=performance.now(),hudClock=0,saveClock=0,shadowClock=0;
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.066,Math.max(0,(now-last)/1000));last=now;
+  if(view!=='game')repeatingFire=false;
+  if(view==='dialog'&&dialogType==='device')state.elapsed+=dt;
+  if(view==='dialog'&&dialogType==='device'&&networkTick(dt)){const n=activeTerminal();if(n){const focused=document.activeElement;const editing=focused&&['SELECT','INPUT'].includes(focused.tagName);
+    if(editing||$('labControls').contains(focused))deviceStatus(n,gridFor(n));else deviceBody(n)}}
   if(view==='dialog'&&dialogRendered)return;
   dialogRendered=view==='dialog';
   if(view!=='dialog'){windClock.value+=dt;syncStream(player.x,player.z)}
   if(view==='game'){
     const steps=Math.max(1,Math.ceil(dt/.02));for(let i=0;i<steps;i++)physics(dt/steps);
-    state.elapsed+=dt;liveSurvival(dt);moveAnimals(dt);retarget();tickMine(dt);tickShots(dt);tickChips(dt);updateGlow(dt);
+    state.elapsed+=dt;networkTick(dt);liveSurvival(dt);if(repeatingFire&&GUNS[selectedItem()?.id]?.auto)useRanged(selectedItem().id);moveAnimals(dt);retarget();tickMine(dt);tickShots(dt);tickChips(dt);updateGlow(dt);
     hudClock+=dt;saveClock+=dt;shadowClock+=dt;if(hudClock>.23){hudClock=0;updateHud()}
     if(saveClock>35){saveClock=0;trySave()}
     if(shadowClock>2){shadowClock=0;renderer.shadowMap.needsUpdate=true}
