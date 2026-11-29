@@ -55,6 +55,7 @@ body:not([data-view=game]) #damageFlash{display:none}
 .chest-open .slot-grid .slot{height:clamp(32px,6vh,49px);aspect-ratio:auto}
 
 #sheet.lab-sheet{width:min(780px,100%)}.lab-body{padding:15px 19px 18px;max-height:min(75dvh,720px);overflow:auto;scrollbar-color:#82967c #26392f;font-size:13px}.lab-body h3{margin:13px 0 6px;font-size:14px;color:#f2eacb}.lab-body p{margin:6px 0;line-height:1.45}.lab-intro,.lab-body small{color:#c3cfb9}.lab-metrics,.lab-tools,.lab-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.lab-metrics{margin:12px 0}.lab-metrics span{flex:1;min-width:85px;padding:8px 11px;background:#253a33;border:1px solid #4b6255;border-radius:5px;color:#c9d1bb;font-size:11px}.lab-metrics b{display:block;font-size:15px;color:#b5ddc5}.lab-tools{margin-bottom:9px}.lab-tools input,.lab-actions select,.lab-actions input{min-width:0;max-width:100%;padding:7px;border:1px solid #64786a;border-radius:4px;color:#ede9d3;background:#14271f;font:inherit}.lab-tools input{flex:1}.lab-tools button,.lab-btn,.diff-tabs button,.mod-download{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #586e5e;background:#283d32;color:#e4e8ce;border-radius:5px;font-size:12px;font-weight:600;text-decoration:none}.lab-btn:hover,.mod-row:hover:not(:disabled),.diff-tabs button:hover,.mod-download:hover{background:#364f40;border-color:#b0bc88}.lab-actions{margin:8px 0}.lab-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:4px;max-height:201px;overflow:auto}.lab-items .lab-btn{text-align:left;min-height:33px}.lab-items b,.lab-btn em,.mod-row em{margin-left:auto;color:#e2bc75;font-size:11px;font-style:normal}.lab-body img{width:26px;height:26px;image-rendering:pixelated;object-fit:contain}.lab-section{border-top:1px solid #46584b;margin:10px 0;padding-top:1px}.lab-details{background:#202f29;padding:8px;border-radius:4px;margin:10px 0}.lab-details p{font-size:12px;color:#c8d4c3}.socket-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.socket-card{border:1px solid #4e6858;background:#1c2e25;border-radius:6px;padding:6px}.socket-card header{display:flex;align-items:center;justify-content:space-between;padding:3px 3px 7px;color:#efcc84;gap:4px}.socket-card header small{font-size:10px}.mod-row{display:flex;align-items:center;gap:5px;width:100%;padding:5px 2px;text-align:left;border-top:1px solid #3f5144}.mod-row span{flex:1}.mod-row span b,.mod-row span small{display:block}.mod-row span small{font-size:10px;line-height:1.3}.mod-row:disabled{opacity:.77}.mod-row em{font-size:9px}.diff-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 5px;flex-wrap:wrap}.diff-tabs{display:flex;gap:4px}.diff-tabs button[aria-pressed=true]{background:#dfc286;color:#253627;border-color:#eed89c}.settings-body{max-height:73dvh;overflow:auto}.mod-pack{border-top:1px solid #4a5e50;margin-top:12px;padding-top:9px}.mod-pack summary{cursor:pointer;font-weight:700;color:#c9dabb}.mod-pack p{max-width:52ch}.equipment{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}@media(max-width:640px){.socket-grid{grid-template-columns:1fr}.lab-body{padding:10px}.lab-items{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+.red-panel{padding:0 4px 8px;line-height:1.45}.red-panel h3{margin:10px 0 6px;color:var(--gold)}.red-panel p{margin:6px 0 12px}.red-panel>button{margin:4px 0 13px}.red-tools,.red-example{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.red-tools b{color:var(--gold);margin-right:auto}.red-slots{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;max-width:430px}.red-slots.nine{grid-template-columns:repeat(3,36px)}.red-slot{position:relative;aspect-ratio:1;background:#24352f;border:1px solid #666f5d;border-radius:3px;padding:2px}.red-slot img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.red-slot b{position:absolute;right:1px;bottom:0;color:#fff;font-size:10px;text-shadow:1px 1px #000}.red-slot.locked{background:#34312d;color:#c39886}.red-slot.chosen{outline:2px solid #edc377}.red-example{gap:2px;margin:8px 0 14px}.red-example span{display:grid;justify-items:center;flex:1;background:#263b31;border-bottom:2px solid #b25c4e;padding:7px 2px}.red-example img{width:32px;height:32px;image-rendering:pixelated}.red-example b{font-size:11px}.red-guide-link{margin:5px 0 10px}
 </style>
 </head>
 <body data-view="menu">
@@ -68,7 +69,7 @@ body:not([data-view=game]) #damageFlash{display:none}
     <button id="start" class="primary play"><i data-icon="play"></i><span>Почати гру</span><i data-icon="arrow"></i></button>
     <div class="menu-actions"><button id="newWorld"><i data-icon="new"></i>Новий світ</button><button id="import"><i data-icon="import"></i>Імпорт</button><button id="export"><i data-icon="export"></i>Експорт</button></div>
   </main>
-  <footer class="menu-foot"><button id="menuHelp"><i data-icon="keys"></i>Керування</button><span class="seed-label" id="menuSeed"></span></footer>
+  <footer class="menu-foot"><button id="menuHelp"><i data-icon="keys"></i>Керування</button><button id="menuRed"><i data-icon="grid"></i>Редстоун</button><span class="seed-label" id="menuSeed"></span></footer>
 </div>
 <div id="damageFlash"></div>
 <div id="hud">
@@ -78,7 +79,7 @@ body:not([data-view=game]) #damageFlash{display:none}
   <div id="reticle"></div><div id="lookInfo"></div><div id="miningProgress"><b></b></div>
   <div id="belt"><div id="selectedName"></div><div id="vitals"><div id="hpMeter" class="meter" role="meter" aria-label="Здоров’я" aria-valuemin="0"><span>Здоров’я</span><b></b></div><div id="foodMeter" class="meter" role="meter" aria-label="Ситість" aria-valuemin="0"><span>Ситість</span><b></b></div><div id="manaMeter" class="meter" role="meter" aria-label="Мана" aria-valuemin="0"><span>Мана</span><b></b></div></div><div id="hotbar" class="slot-grid"></div></div>
   <div id="hudStatus" class="hudplate"><i data-icon="sun"></i><span id="time"></span><b>·</b><span id="mode"></span></div>
-  <div id="hudButtons"><button id="hudSettings" class="gear-button" title="Налаштування (O)" aria-label="Налаштування"><i data-icon="gear"></i></button><button id="openBag" title="Рюкзак (E)"><i data-icon="bag"></i><kbd>E</kbd></button><button id="openMap" title="Карта (M)"><i data-icon="map"></i><kbd>M</kbd></button><button id="pauseButton" title="Меню (Esc)"><i data-icon="pause"></i></button></div>
+  <div id="hudButtons"><button id="touchRotate" title="Повернути механізм" aria-label="Повернути механізм" hidden>↻</button><button id="hudSettings" class="gear-button" title="Налаштування (O)" aria-label="Налаштування"><i data-icon="gear"></i></button><button id="openBag" title="Рюкзак (E)"><i data-icon="bag"></i><kbd>E</kbd></button><button id="openMap" title="Карта (M)"><i data-icon="map"></i><kbd>M</kbd></button><button id="pauseButton" title="Меню (Esc)"><i data-icon="pause"></i></button></div>
   <div id="touchMove"><button data-move="KeyW">▲</button><button data-move="KeyA">◀</button><button data-move="KeyS">▼</button><button data-move="KeyD">▶</button></div>
   <div id="touchActions"><button data-move="Space" aria-label="Стрибнути">↑</button><button id="touchMine" aria-label="Добувати"><i data-icon="pick"></i></button><button id="touchUse" aria-label="Використати"><i data-icon="use"></i></button></div>
 </div>
@@ -596,7 +597,297 @@ const CREATURE_LOOT={
   zombie:[[37,1,3]],skeleton:[[264,1,2],[77,1,3]],raider:[[55,2,4]],wisp:[[51,1,3]]
 };
 
+// IDs are stable because chunks and exported worlds both store them.
+const RS={
+ ore:265,dust:266,block:267,lever:268,button:269,woodButton:270,plate:271,woodPlate:272,lightPlate:273,heavyPlate:274,
+ torch:275,repeater:276,comparator:277,observer:278,daylight:279,target:280,lamp:281,door:282,trap:283,gate:284,
+ piston:285,sticky:286,head:287,dispenser:288,dropper:289,hopper:290,note:291,rail:292,powerRail:293,detectRail:294,
+ actRail:295,cart:296,hook:297,string:298,trapped:299,sensor:300,crafter:301,bulb:302,bell:303,relay:304,
+ charge:305,slime:306,honey:307,lectern:308,compost:309,woodDoor:310,calSensor:311,hay:312,upper:318
+};
+const redBlocks={},redTileIndex={},redParts=new Set(),redEggs={313:'zombie',314:'zombieWoman',315:'mujahid',316:'skeleton',317:'raider'};
+const redContainers=new Map([[RS.dispenser,9],[RS.dropper,9],[RS.hopper,5],[RS.trapped,18],[RS.crafter,9]]);
+const redRails=new Set([RS.rail,RS.powerRail,RS.detectRail,RS.actRail]);
+const redFloor=new Set([RS.dust,RS.plate,RS.woodPlate,RS.lightPlate,RS.heavyPlate,RS.repeater,RS.comparator,RS.daylight,...redRails,RS.string]);
+const redMount=new Set([RS.lever,RS.button,RS.woodButton,RS.torch,RS.hook]);
+const redDoors=new Set([RS.door,RS.woodDoor,RS.gate,RS.trap]);
+const redDirected=new Set([RS.repeater,RS.comparator,RS.observer,RS.piston,RS.sticky,RS.dispenser,RS.dropper,RS.hopper,RS.crafter,RS.hook,RS.calSensor,RS.relay,RS.door,RS.woodDoor,RS.gate,RS.trap,...redRails]);
+const redVertical=new Set([RS.observer,RS.piston,RS.sticky,RS.dispenser,RS.dropper,RS.hopper,RS.crafter,RS.relay]);
+const redGlass=new Set([RS.slime,RS.honey]);
+const redStatic=new Set([RS.ore,RS.slime,RS.honey,RS.hay]);
+const redNoCreative=new Set([RS.head,RS.upper]);
+const redDefs=[
+ ['ore','Редстоунова руда','ore','#786f68','Залягає під землею. Кам’яна кирка або краща дає 4–5 одиниць пилу.'],
+ ['dust','Редстоуновий пил','wire','#99433e','Проклади доріжку по блоках. Сила слабшає на одиницю за кожну наступну ланку.'],
+ ['block','Блок редстоуну','power','#b03e42','Постійне джерело сили 15 у всіх напрямках.'],
+ ['lever','Важіль','lever','#96785b','ПКМ перемикає постійний сигнал.'],
+ ['button','Кам’яна кнопка','button','#96968c','Короткий імпульс після натискання.'],
+ ['woodButton','Дерев’яна кнопка','button','#b48a55','Довший імпульс. Також реагує на стрілу.'],
+ ['plate','Кам’яна натискна плита','plate','#94938a','Спрацьовує під гравцем або істотою.'],
+ ['woodPlate','Дерев’яна натискна плита','plate','#b78b56','Реагує також на предмети, що лежать на плиті.'],
+ ['lightPlate','Легка вагова плита','plate','#dbac56','Сила зростає з кількістю предметів та істот.'],
+ ['heavyPlate','Важка вагова плита','plate','#9aa5a6','Одна одиниця сили на кожні десять предметів та істот.'],
+ ['torch','Редстоуновий смолоскип','torch','#c44943','Джерело 15. Гасне, коли блок, на якому він закріплений, отримує сигнал.'],
+ ['repeater','Редстоуновий повторювач','repeat','#ab5a54','Підсилює сигнал до 15 лише вперед. ПКМ обирає затримку 1–4 такти. Бічний повторювач може його заблокувати.'],
+ ['comparator','Редстоуновий компаратор','compare','#ae5e51','Порівнює задній і бічний входи або віднімає бічний сигнал. Зчитує заповнення сховищ.'],
+ ['observer','Спостерігач','observer','#8c9391','Стежить за блоком із боку очей. Коли той змінюється, з протилежного боку надходить імпульс.'],
+ ['daylight','Датчик денного світла','sun','#b59e72','Вимірює світло неба. ПКМ вмикає нічний режим.'],
+ ['target','Мішень','target','#b66654','Влуч ближче до центра, щоб отримати сильніший імпульс.'],
+ ['lamp','Редстоунова лампа','lamp','#ad7855','Світиться, доки отримує сигнал.'],
+ ['door','Залізні двері','door','#9ba7a6','Редстоун відчиняє прохід заввишки два блоки.'],
+ ['trap','Залізний люк','trap','#98a9a5','Повертається вертикально, відкриваючи отвір.'],
+ ['gate','Хвіртка','gate','#a18458','Відчиняється вручну або від сигналу.'],
+ ['piston','Поршень','piston','#ad9567','Штовхає до 12 блоків у напрямку стрілки.'],
+ ['sticky','Липкий поршень','sticky','#859b59','Під час втягування тягне один блок або з’єднану липку групу.'],
+ ['head','Головка поршня','head','#a49975','Рухома частина поршня.'],
+ ['dispenser','Роздавач','dispenser','#849191','За імпульсом застосовує один предмет перед собою.'],
+ ['dropper','Викидач','dropper','#87908a','Передає предмет у сусіднє сховище або викидає на землю.'],
+ ['hopper','Завантажувальна лійка','hopper','#657674','Збирає предмети згори й передає в напрямку носика. Сигнал блокує лійку.'],
+ ['note','Нотний блок','note','#997452','Грає ноту на початку імпульсу. ПКМ налаштовує висоту. Тембр залежить від блока під ним.'],
+ ['rail','Рейки','rail','#a5977d','Утворюють колію. ПКМ по рейках із вагонеткою ставить її на шлях.'],
+ ['powerRail','Електрорейки','rail','#d5a757','Увімкнені рейки розганяють вагонетку, вимкнені гальмують.'],
+ ['detectRail','Натискні рейки','rail','#ad8a72','Видають сигнал, коли над ними вагонетка.'],
+ ['actRail','Активувальні рейки','rail','#bb7460','При живленні висаджують пасажира.'],
+ ['hook','Гак розтяжки','hook','#a38763','Постав два гаки один навпроти одного та проклади між ними нитку.'],
+ ['string','Нитка розтяжки','string','#c4c3a4','Перетни натягнуту нитку, щоб обидва гаки видали сигнал.'],
+ ['trapped','Скриня-пастка','chest','#ae8554','Подає сигнал, поки її відкрито.'],
+ ['sensor','Скалковий сенсор','sensor','#507d78','Реагує на кроки, рух механізмів і видобуток поблизу.'],
+ ['crafter','Автоверстак','crafter','#a68963','За імпульсом виготовляє предмет зі своєї сітки 3 × 3. Порожні клітинки можна заблокувати.'],
+ ['bulb','Мідна лампочка','bulb','#b38760','Кожен новий імпульс перемикає світло. Компаратор зчитує її пам’ять.'],
+ ['bell','Дзвін','bell','#cdab5d','Дзвенить під час натискання або надходження нового сигналу.'],
+ ['relay','Редстоунове промислове реле','relay','#75938a','Вмикає сусідню промислову машину, на яку вказує стрілка.'],
+ ['charge','ТНТ · резонансний заряд','charge','#b95c54','Від сигналу починає блимати й розбиває навколишні звичайні блоки.'],
+ ['slime','Блок слизу','gel','#89aa6a','Прилипає до сусідніх рухомих блоків, окрім меду.'],
+ ['honey','Медовий блок','gel','#d5a44e','Зсуває прилеглі блоки разом із поршнем, окрім слизу.'],
+ ['lectern','Кафедра','book','#a88a60','ПКМ перегортає сторінки. Компаратор зчитує їхній номер.'],
+ ['compost','Компостер','compost','#9b805b','Додавай рослини, щоб підвищити рівень. Компаратор вимірює наповнення.'],
+ ['woodDoor','Дерев’яні двері','door','#ad865b','ПКМ або сигнал відчиняє двоблокові двері.'],
+ ['calSensor','Калібрований скалковий сенсор','sensor','#9276a4','Бічний сигнал задає частоту вібрацій. Без фільтра реагує на всі події.'],
+ ['upper','Верх дверей','door','#9ba7a6','Верхня половина дверей.'],
+ ['hay','Сніп сіна','hay','#c2a455','Спресоване зерно. Складник мішені.']
+];
+const tintHex=(color,ratio)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(color.slice(i,i+2),16)*ratio)).toString(16).padStart(2,'0')).join('');
+for(const [k,name,art,color,hint]of redDefs){
+ const id=RS[k],tile='rs_'+k;redBlocks[id]={id,k,name,art,color,tile,hint};redParts.add(id);
+ redTileIndex[tile]=[k,art,false];EXTRA_PALETTE[tile]=[color,tintHex(color,1.24),tintHex(color,.65)];
+ NATURAL_BLOCKS.push([id,name,color,tile]);ITEM_HINTS[id]=hint;
+}
+for(const [key,colors]of Object.entries({rsDim:['#713735','#974447','#4c3031'],rsLit:['#fa5344','#ffe195','#da3c30'],rsLight:['#ffca66','#fff0ae','#d38f48'],rsCopper:['#b18461','#daad78','#765941']})){
+ EXTRA_PALETTE[key]=colors;redTileIndex[key]=['mark','plain',key==='rsLit'||key==='rsLight'];
+}
+for(const id of [...redFloor,...redMount,RS.sensor,RS.calSensor,RS.bell])PASSABLE.add(id);
+EXTRA_ITEMS.push([RS.cart,'Вагонетка','rsCart','cart']);
+for(const [id,name]of [[313,'Зомбі'],[314,'Зомбі-мандрівниця'],[315,'Моджахед із руїн'],[316,'Скелет'],[317,'Рейдер із руїн']]){
+ EXTRA_ITEMS.push([id,'Яйце виклику · '+name,'rsEgg','spawn']);ITEM_HINTS[id]='У творчому режимі використай на землі за нормальної складності.';
+}
+const redRecipe=(id,rows,n=1,station='bench')=>addRecipe(id,rows,n,station);
+const D=RS.dust,T=RS.torch,B=7,S=3,I=29;
+redRecipe(RS.block,[[D,D,D],[D,D,D],[D,D,D]]);redRecipe(D,[[RS.block]],9,'hand');
+redRecipe(RS.lever,[[22],[19]],1,'hand');redRecipe(RS.button,[[19]],1,'hand');redRecipe(RS.woodButton,[[7,22]],1,'hand');
+redRecipe(RS.plate,[[19,19]],1,'hand');redRecipe(RS.woodPlate,[[7,7]],1,'hand');
+redRecipe(RS.lightPlate,[[13,13]],1,'primitive');redRecipe(RS.heavyPlate,[[I,I]],1,'primitive');
+redRecipe(T,[[D],[22]],1,'hand');redRecipe(RS.repeater,[[T,D,T],[S,S,S]]);
+redRecipe(RS.comparator,[[0,T,0],[T,130,T],[S,S,S]]);redRecipe(RS.observer,[[19,19,19],[D,D,130],[19,19,19]]);
+redRecipe(RS.daylight,[[9,9,9],[130,130,130],[B,B,B]]);redRecipe(RS.hay,[[85,85,85],[85,85,85],[85,85,85]]);
+redRecipe(RS.target,[[0,D,0],[D,RS.hay,D],[0,D,0]]);redRecipe(RS.lamp,[[0,D,0],[D,18,D],[0,D,0]]);
+redRecipe(RS.door,[[I,I],[I,I],[I,I]],3);redRecipe(RS.trap,[[I,I],[I,I]],2);redRecipe(RS.gate,[[22,B,22],[22,B,22]]);
+redRecipe(RS.woodDoor,[[B,B],[B,B],[B,B]],3);redRecipe(RS.piston,[[B,B,B],[19,I,19],[19,D,19]]);
+redRecipe(RS.slime,[[151,151],[37,151]],2,'primitive');redRecipe(RS.honey,[[62,62],[151,62]],2,'primitive');
+redRecipe(RS.sticky,[[RS.slime],[RS.piston]],1,'primitive');
+redRecipe(RS.dispenser,[[19,19,19],[19,76,19],[19,D,19]]);redRecipe(RS.dropper,[[19,19,19],[19,0,19],[19,D,19]]);
+redRecipe(RS.hopper,[[I,0,I],[I,68,I],[0,I,0]]);redRecipe(RS.note,[[B,B,B],[B,D,B],[B,B,B]]);
+redRecipe(RS.rail,[[I,0,I],[I,22,I],[I,0,I]],16);redRecipe(RS.powerRail,[[13,0,13],[13,22,13],[13,D,13]],6);
+redRecipe(RS.detectRail,[[I,0,I],[I,RS.plate,I],[I,D,I]],6);redRecipe(RS.actRail,[[I,22,I],[I,T,I],[I,22,I]],6);
+redRecipe(RS.cart,[[I,0,I],[I,I,I]]);redRecipe(RS.hook,[[I],[22],[B]],2);
+redRecipe(RS.string,[[37],[37]],4,'hand');redRecipe(RS.trapped,[[68,RS.hook]],1,'hand');
+redRecipe(RS.sensor,[[51,50,51],[74,D,74]]);redRecipe(RS.calSensor,[[50,50,50],[0,RS.sensor,0]]);
+redRecipe(RS.crafter,[[I,I,I],[I,21,I],[D,RS.dropper,D]]);redRecipe(RS.bulb,[[0,47,0],[47,18,47],[0,D,0]],2);
+redRecipe(RS.bell,[[22,13,22],[0,49,0]]);redRecipe(RS.relay,[[47,RS.repeater,47],[19,137,19]]);
+redRecipe(RS.charge,[[50,17,50],[17,D,17],[50,17,50]]);redRecipe(RS.lectern,[[B,69,B],[0,B,0],[B,B,B]]);
+redRecipe(RS.compost,[[B,0,B],[B,0,B],[B,B,B]]);
+ITEM_HINTS[RS.cart]='Постав на рейки. ПКМ по вагонетці — сісти або зійти. W штовхає її вперед.';
+HOSTILES.add('zombieWoman');HOSTILES.add('mujahid');
+CREATURE_LOOT.zombieWoman=[[37,1,2],[69,1,1]];CREATURE_LOOT.mujahid=[[55,2,4],[69,1,1]];
+
+function redTile(name,g){
+ const def=redTileIndex[name];if(!def)return false;
+ const [k,art]=def,[base,hi,lo]=EXTRA_PALETTE[name],bright='#e8d7a1',ink='#443f40',dust='#9b3b39';
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ const frame=(x,y,w,h,c)=>{g.strokeStyle=c;g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,h-1)};
+ if(art==='plain'){rect(0,0,16,16,base);for(let i=0;i<9;i++)rect(i*7%16,i*11%16,2,1,i%2?hi:lo);return true}
+ if(art==='ore'){rect(0,0,16,16,'#777874');for(let i=0;i<28;i++)rect(i*7%16,i*11%15,3,2,i%4?'#626866':'#98978b');for(const [x,y]of [[2,3],[8,1],[6,9],[12,5],[11,12],[1,13]]){rect(x,y,3,2,'#823a42');rect(x+1,y-1,2,2,'#cd4e4b');rect(x+1,y,1,1,'#f3866a')}return true}
+ frame(0,0,16,16,lo);frame(1,1,14,14,hi);
+ if(art==='power'){for(let j=3;j<13;j+=3){frame(j,j,16-j*2,16-j*2,j%2?lo:hi)}rect(6,5,3,5,'#e56c55')}
+ else if(art==='wire'||art==='string'||art==='hook'){for(const [x,y,w,h]of [[1,7,9,2],[7,5,2,9],[9,6,5,2],[3,4,2,4]])rect(x,y,w,h,art==='wire'?dust:bright);rect(6,6,4,4,art==='wire'?'#ef6854':hi)}
+ else if(art==='lever'||art==='button'||art==='torch'){rect(3,10,10,3,lo);for(let j=0;j<7;j++)rect(6+(j>>2),3+j,3,2,k==='torch'?dust:hi);rect(7,2,4,3,k==='torch'?'#ff8764':ink)}
+ else if(art==='plate'){frame(3,4,10,8,lo);rect(4,4,8,1,bright)}
+ else if(['compare','repeat','relay'].includes(art)){rect(2,2,12,12,'#beb39e');rect(7,3,2,11,dust);for(const x of art==='compare'?[3,10]:[7]){rect(x,8,3,4,'#773836');rect(x,8,2,2,'#e27968')}rect(6,3,4,3,'#a44441')}
+ else if(art==='observer'||art==='dispenser'||art==='dropper'){rect(3,3,10,10,'#68716c');rect(4,5,3,2,ink);rect(9,5,3,2,ink);rect(art==='dropper'?5:6,9,art==='dropper'?7:4,3,ink);rect(4,3,8,1,hi)}
+ else if(art==='lamp'||art==='bulb'){for(const [x,y]of [[2,2],[9,2],[2,9],[9,9]]){rect(x,y,5,5,lo);rect(x+1,y,3,3,hi)}}
+ else if(art==='target'){for(let j=0;j<8;j+=2)rect(j,j,16-2*j,16-2*j,(j/2)%2?'#b8584c':'#e5cea3')}
+ else if(art==='sun'){for(let x=2;x<14;x+=4)for(let y=2;y<14;y+=4){rect(x,y,3,3,'#a5b4ac');rect(x,y,2,1,'#e5e2c4')}}
+ else if(['door','trap','gate','book','chest','compost','hay','piston','head','sticky','note'].includes(art)){
+   for(let y=3;y<15;y+=4){rect(1,y,14,1,lo);rect((y*2)%11+2,y-2,4,1,hi)}
+   if(art==='door'||art==='trap'||art==='gate')for(let x=4;x<12;x+=4)rect(x,2,2,10,ink);
+   if(art==='chest'){rect(1,7,14,2,ink);rect(7,6,3,4,bright)}
+   if(art==='sticky'||art==='head'||art==='piston'){for(const x of [1,12])rect(x,1,3,14,'#77857d');if(art==='sticky')rect(4,4,8,8,'#8caa6f')}
+   if(art==='note'){rect(6,8,3,5,ink);rect(8,3,2,8,ink);rect(9,3,3,2,ink)}
+   if(art==='book'){rect(3,4,10,8,'#e9d9ad');rect(7,4,1,8,lo)}
+   if(art==='hay'){rect(2,0,2,16,'#a06041');rect(12,0,2,16,'#a06041')}
+ }else if(art==='rail'){for(let y=1;y<16;y+=5)rect(1,y,14,2,'#8e6e4f');for(const x of [3,11]){rect(x,0,2,16,ink);rect(x,0,1,16,bright)}if(k!=='rail')rect(7,2,2,12,k==='powerRail'?'#e8ad59':dust)}
+ else if(art==='hopper'){rect(2,2,12,12,ink);frame(3,3,10,10,'#818f87');frame(5,5,6,6,'#53625e')}
+ else if(art==='sensor'){for(let i=0;i<5;i++){const x=2+i*2;rect(x,4+i%3,1,7,hi);rect(x,3+i%3,2,2,'#91d9c1')}} 
+ else if(art==='crafter'){for(let x=2;x<13;x+=4)for(let y=2;y<13;y+=4){rect(x,y,4,4,lo);rect(x+1,y+1,2,2,hi)}}
+ else if(art==='bell'){rect(5,4,6,7,hi);rect(3,10,10,2,'#e0bd73');rect(7,12,2,2,lo)}
+ else if(art==='charge'){rect(0,5,16,6,'#dcd0ad');rect(3,7,2,2,dust);rect(7,6,2,4,dust);rect(11,7,2,2,dust)}
+ else if(art==='gel'){frame(3,3,10,10,hi);rect(5,5,4,2,hi);rect(10,9,2,3,lo)}
+ return true;
+}
+function redItemIcon(item){
+ const c=makeCanvas(24),g=c.getContext('2d'),r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ if(item.id===RS.cart){r(2,7,20,3,'#c7c8b6');r(4,10,16,5,'#788783');r(6,15,12,3,'#4e5d59');r(5,18,4,3,'#494b48');r(15,18,4,3,'#494b48')}
+ else{const color={zombie:'#739459',zombieWoman:'#ad7491',mujahid:'#b6986d',skeleton:'#c3c0a4',raider:'#688f91'}[redEggs[item.id]];
+  for(const [x,y,w,h]of [[9,2,6,3],[6,5,12,4],[4,9,16,8],[6,17,12,3],[9,20,6,2]])r(x,y,w,h,color);
+  for(const [x,y]of [[8,6],[13,10],[7,15],[12,18]])r(x,y,3,2,'#555952')}
+ return c;
+}
+// Shape boxes are in world-axis orientation around the voxel center.
+function redShapes(n){
+ const id=n.id,d=n.dir,on=n.power>0||n.lit,art=redBlocks[id].tile,out=[],hot=on?'rsLit':'rsDim';
+ const axis=redDirs[d],box=(x,y,z,w,h,l,top,side=top)=>{out.push([x-w/2,y-h/2,z-l/2,x+w/2,y+h/2,z+l/2,top,side])};
+ const local=(x,y,z,w,h,l,top,side=top)=>{
+  let xx=x,yy=y,zz=z,ww=w,hh=h,ll=l;
+  if(d===0){zz=-z;xx=-x}else if(d===1){xx=z;zz=-x;ww=l;ll=w}else if(d===3){xx=-z;zz=x;ww=l;ll=w}
+  else if(d===4||d===5){yy=d===4?z:-z;zz=d===4?-y:y;hh=l;ll=h}
+  box(xx,yy,zz,ww,hh,ll,top,side);
+ };
+ if(id===RS.dust){
+  box(0,-.476,0,.24,.045,.24,hot);
+  for(let f=0;f<4;f++){const adj=redDirs[f],route=redWireRoute(n,f);
+   if(route||redConnects(n,f)){box(adj[0]*.29,-.476,adj[2]*.29,adj[0]?.47:.14,.045,adj[2]?.47:.14,hot);
+     if(route?.y>n.y)box(adj[0]*.475,0,adj[2]*.475,adj[0]?.045:.14,.99,adj[2]?.045:.14,hot)}
+  }
+ }else if(redRails.has(id)){
+   const ends=redRailEnds(n);
+   box(0,-.46,0,.76,.07,.76,'planks');
+   for(const f of ends){
+     const [sx,,sz]=redDirs[f],next=redRailNeighbor(n,f),slope=next?Math.max(0,next.y-n.y):0;
+     for(let i=0;i<3;i++){const dist=(i+.5)/6,up=slope*dist;
+       box(sx*dist,-.46+up,sz*dist,sx?.11:.85,.07,sz?.11:.85,'planks');
+       for(const shift of [-.29,.29])box(sx*dist+sz*shift,-.403+up,sz*dist+sx*shift,sx?.19:.08,.065,sz?.19:.08,id===RS.powerRail?(on?'rsLight':'rsCopper'):'ironOre');
+       if(id!==RS.rail)box(sx*dist,-.402+up,sz*dist,sx?.19:.12,.052,sz?.19:.12,hot);
+     }
+   }
+ }else if([RS.plate,RS.woodPlate,RS.lightPlate,RS.heavyPlate].includes(id))box(0,on?-.477:-.45,0,.86,on?.046:.1,.86,art);
+ else if(id===RS.string){box(0,-.35,0,.99,.038,.035,'clothSide');box(0,-.35,0,.035,.038,.99,'clothSide')}
+ else if([RS.repeater,RS.comparator,RS.daylight].includes(id)){
+   box(0,-.40,0,.94,.20,.92,art,'stone');
+   if(id!==RS.daylight){local(0,-.19,.26,.13,.26,.13,hot);local(id===RS.comparator?-.24:0,-.18,-.33+(id===RS.repeater?(n.mode-1)*.10:0),.13,.26,.13,'rsDim');if(id===RS.comparator)local(.24,-.17,-.32,.13,.26,.13,n.mode?'rsLit':'rsDim')}
+ }else if(redMount.has(id)){
+   const a=redDirs[n.attach],tile=id===RS.torch?hot:art,axisX=!!a[0],axisY=!!a[1];
+   const plate=id!==RS.torch;box(a[0]*.42,a[1]*.42,a[2]*.42,axisX?.15:.40,axisY?.15:.34,!axisX&&!axisY?.15:.32,plate?art:'bark');
+   if(id===RS.torch||id===RS.lever||id===RS.hook){const length=.55;
+     box(a[0]*.19,a[1]*.19,a[2]*.19,axisX?length:.13,axisY?length:.13,!axisX&&!axisY?length:.13,id===RS.hook?'ironOre':'bark');
+     box(-a[0]*.07+(id===RS.lever?(on?.1:-.1):0),-a[1]*.07,-a[2]*.07,.20,.18,.20,id===RS.torch?tile:id===RS.lever?'cobble':'ironOre')}
+ }else if(redDoors.has(id)||id===RS.upper){
+   const owner=id===RS.upper?redAt(n.x,n.y-1,n.z):n;const opened=!!owner?.open,part=owner?redBlocks[owner.id].tile:art;
+   if(id===RS.trap&&!opened)box(0,-.42,0,1,.16,1,part);
+   else if(id===RS.gate&&!opened){for(const y of [-.24,.02,.28])local(0,y,0,.97,.105,.13,part);for(const x of [-.42,.42])local(x,0,0,.15,.98,.20,part)}
+   else if(opened)local(-.41,0,0,.17,id===RS.gate?.83:1,.98,part);
+   else local(0,0,.39,1,1,.19,part);
+ }else if(id===RS.hopper){box(0,.22,0,1,.46,1,art);box(0,-.09,0,.67,.25,.67,art);box(axis[0]*.23,-.29,axis[2]*.23,axis[0]?.55:.25,.31,axis[2]?.55:.25,art)}
+ else if(id===RS.head){local(0,0,.36,.98,.98,.26,art);local(0,0,-.14,.27,.27,.72,'planks')}
+ else if(id===RS.bell){box(0,.13,0,.52,.42,.52,art);box(0,-.12,0,.68,.17,.62,art);box(0,.42,0,.85,.13,.19,'planks')}
+ else if(id===RS.sensor||id===RS.calSensor){box(0,-.34,0,.94,.32,.94,art);for(const x of [-.31,.31])for(const z of [-.31,.31])box(x,-.02,z,.10,.39,.10,on?'rsLight':art)}
+ else if(id===RS.lectern){box(0,-.43,0,.91,.14,.91,'planks');box(0,-.02,0,.31,.73,.31,'planks');box(0,.32,0,.83,.19,.75,art)}
+ else{
+   const bright=(id===RS.lamp&&n.power>0||id===RS.bulb&&n.lit||id===RS.charge&&n.timer%4>=2);
+   box(0,0,0,1,1,1,bright?'rsLight':art);
+   if([RS.piston,RS.sticky,RS.observer,RS.dispenser,RS.dropper,RS.crafter,RS.relay].includes(id)){
+     local(0,0,.492,.72,.68,.015,id===RS.observer?hot:id===RS.sticky?'rs_slime':art);
+     local(0,.0,.499,.26,.13,.002,id===RS.sticky||id===RS.piston?'planks':hot);
+     if(id===RS.observer){local(-.22,.1,-.499,.13,.11,.002,'rsDim');local(.22,.1,-.499,.13,.11,.002,'rsDim')}
+   }
+ }return out;
+}
+function redIntersection(n,ox,oy,oz,dx,dy,dz,min,max){
+ const boxes=n.boxes||(n.boxes=redShapes(n));let best=null;
+ for(const b of boxes){
+   const px=ox-n.x,py=oy-n.y,pz=oz-n.z;
+   if((!dx&&(px<b[0]||px>b[3]))||(!dy&&(py<b[1]||py>b[4]))||(!dz&&(pz<b[2]||pz>b[5])))continue;
+   const x0=dx?(b[0]-px)/dx:-Infinity,x1=dx?(b[3]-px)/dx:Infinity,y0=dy?(b[1]-py)/dy:-Infinity,y1=dy?(b[4]-py)/dy:Infinity,z0=dz?(b[2]-pz)/dz:-Infinity,z1=dz?(b[5]-pz)/dz:Infinity;
+   const ex=Math.min(x0,x1),ey=Math.min(y0,y1),ez=Math.min(z0,z1),t=Math.max(ex,ey,ez),leave=Math.min(Math.max(x0,x1),Math.max(y0,y1),Math.max(z0,z1));
+   if(t>leave||leave<.0001||t<min-.001||t>max+.001||best&&best.t<=t)continue;
+   const f=ex>=ey&&ex>=ez?0:ey>=ez?(dy<0?1:3):2;
+   const scaled=(p,lo,hi)=>Math.min(.99999,Math.max(0,(p-b[lo])/(b[hi]-b[lo])));
+   const u=f===0?scaled(pz+dz*t,2,5):scaled(px+dx*t,0,3),v=f===1||f===3?scaled(pz+dz*t,2,5):1-scaled(py+dy*t,1,4);
+   best={t,f,u,v,tex:f===1?b[6]:b[7],n:f===0?[dx>0?-1:1,0,0]:f===2?[0,0,dz>0?-1:1]:[0,dy>0?-1:1,0]};
+ }return best;
+}
+
+const isZombie=sp=>sp==='zombie'||sp==='zombieWoman';
+const isRuinsShooter=sp=>sp==='raider'||sp==='mujahid';
+const isHumanoid=sp=>isZombie(sp)||isRuinsShooter(sp)||sp==='skeleton';
+function detailedHuman(spec,P,joint,group,head,legs,arms){
+ const walker=isZombie(spec),woman=spec==='zombieWoman',scarf=spec==='mujahid';
+ if(!walker&&!scarf)return null;
+ const skin=walker?(woman?'#82985f':'#729555'):'#b18c68',shadow=walker?'#546c42':'#896b50';
+ const cloth=walker?(woman?'#9a647c':'#498c88'):'#746e51',dark=walker?(woman?'#674b66':'#3b6966'):'#494c42',trouser=walker?(woman?'#57556c':'#4d5e82'):'#68604e';
+ const base=P(woman?.47:.55,.64,.32,0,1.14,0,cloth);
+ P(.47,.09,.335,0,.87,0,dark);P(.13,.08,.024,-.13,1.35,.171,dark);
+ for(const sign of [-1,1]){
+   const leg=joint(group,sign*(woman?.125:.14),.85,0);legs.push(leg);
+   P(woman?.20:.235,.67,.22,0,-.34,0,trouser,'plain',leg);P(.23,.16,.28,0,-.71,.035,'#494743','plain',leg);
+   P(.14,.115,.022,.01,-.42,.117,sign<0&&walker?'#82875e':dark,'plain',leg);
+   const arm=joint(group,sign*(woman?.312:.35),1.43,.015);arms.push(arm);
+   P(.20,.24,.21,0,-.105,0,cloth,'plain',arm);P(.164,.34,.17,0,-.39,.012,skin,'plain',arm);P(.17,.14,.19,0,-.59,.025,scarf?'#665948':skin,'plain',arm);
+   if(walker)P(.09,.07,.018,.028,-.39,.105,shadow,'plain',arm);
+ }
+ head.position.set(0,woman?1.68:1.71,0);P(.48,.47,.445,0,0,0,skin,'plain',head);
+ const face=(w,h,x,y,c,z=.227)=>P(w,h,.017,x,y,z,c,'plain',head);
+ if(walker){
+   P(.49,.055,.45,0,.21,0,woman?'#554333':'#526c40','plain',head);
+   for(const s of [-1,1]){face(.135,.044,s*.113,.075,shadow);face(.089,.046,s*.112,.026,'#c2c298');face(.038,.05,s*.109,.018,'#4a5441')}
+   face(.11,.041,0,-.126,'#46543d');face(.065,.05,.15,-.092,'#637b4c');face(.07,.045,-.152,.147,'#92a874');
+   P(.105,.10,.051,0,-.045,.236,shadow,'plain',head);
+   if(woman){
+     const hair='#554436',light='#715443';
+     P(.49,.14,.47,0,.18,-.015,hair,'plain',head);P(.49,.38,.09,0,.005,-.212,hair,'plain',head);
+     P(.09,.30,.21,-.213,.02,.115,hair,'plain',head);P(.085,.37,.16,.212,-.028,.089,light,'plain',head);
+     P(.14,.32,.14,.19,-.20,-.18,hair,'plain',head);P(.10,.16,.12,.17,-.41,-.15,light,'plain',head);
+     P(.13,.055,.13,.19,-.29,-.18,'#bd9369','plain',head);P(.18,.09,.34,.15,.86,0,'#85576e');
+   }else{
+     P(.23,.07,.325,.11,.82,.005,cloth);P(.08,.075,.02,-.18,1.20,.17,'#85965b');P(.12,.055,.025,.15,1.03,.17,dark);
+   }
+ }else{
+   const wrap='#bea983',fold='#8c795c',light='#d7c4a0';
+   P(.51,.16,.47,0,.17,-.004,wrap,'plain',head);P(.53,.065,.48,0,.12,-.005,light,'plain',head);
+   P(.50,.18,.46,0,-.124,.008,wrap,'plain',head);face(.48,.033,0,-.10,fold,.25);face(.36,.024,-.045,-.15,light,.251);
+   for(const side of [-1,1]){face(.115,.033,side*.11,.03,'#38392e');P(.07,.20,.41,side*.235,-.014,-.01,fold,'plain',head)}
+   P(.18,.31,.10,-.18,-.19,-.20,wrap,'plain',head);
+   P(.44,.38,.065,0,1.13,.18,dark);for(const x of [-.145,0,.145])P(.105,.15,.065,x,1.03,.237,'#878168');
+   const prop=joint(group,.17,1.13,.34);prop.rotation.y=-.12;
+   // A decorative low-poly prop held across the chest.
+   P(.115,.12,.44,0,0,.03,'#41443d','plain',prop);P(.13,.14,.28,0,-.012,-.30,'#976c48','plain',prop);
+   P(.12,.11,.20,0,-.006,.28,'#a3784d','plain',prop);P(.064,.065,.29,0,.017,.51,'#52564d','plain',prop);
+   P(.083,.19,.11,0,-.135,.07,'#43463e','plain',prop);P(.084,.10,.12,0,-.245,.12,'#545a51','plain',prop);
+   P(.065,.07,.04,0,.074,.56,'#4c5147','plain',prop);base.userData.prop=prop;
+ }
+ return base;
+}
+function redSummon(spec,b){
+ if(!state.creative){notify('Яйця виклику працюють у творчому режимі');return}
+ if(state.difficulty==='peaceful'){notify('Для ворожих істот обери нормальну складність');return}
+ if(!b)return;
+ const normal=aimed?.n||[0,1,0],x=b.x+normal[0],z=b.z+normal[2],y=normal[1]>0?b.y+1:b.y;
+ if(!chunkAt(x,z)||!solid(x,y-1,z)||solid(x,y,z)||solid(x,y+1,z)){notify('Потрібні земля і два вільні блоки над нею');return}
+ const k='egg:'+String(++redSummonSeq);
+ const spawn={key:k,spec,x,z,y:y-.5};redSummons.set(k,spawn);absentUntil.delete(k);syncFauna(true);moveAnimals(0);
+ notify('Викликано · '+SPECIES[spec].name);
+}
+
 function drawIndustryTile(name,g,rand){
+ if(redTile(name,g))return true;
  const t=forestTexture[name],palette=EXTRA_PALETTE[name];if(!palette)return false;
  const [base,hi,lo]=palette;
  const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
@@ -702,6 +993,7 @@ function installAugment(id,remove=false){
  soundFX('craft');drawBelt();updateHud();return true;
 }
 function hostileRig(spec,P,joint,group,head,legs,arms){
+ const rebuilt=detailedHuman(spec,P,joint,group,head,legs,arms);if(rebuilt)return rebuilt;
  const bone=spec==='skeleton',raider=spec==='raider',base=bone?'#d9d5b1':raider?'#bd8759':'#799555',coat=bone?'#9f9e89':raider?'#85695c':'#5e9190';
  for(const side of [-1,1]){
    const leg=joint(group,side*.15,.83,0);P(bone?.14:.22,.74,.20,0,-.36,0,bone?base:'#525c62','plain',leg);P(.21,.12,.29,0,-.73,.035,'#514e4d','plain',leg);legs.push(leg);
@@ -720,29 +1012,35 @@ function moveHostile(a,dt,ambient){
  const active=!ambient&&!state.creative&&state.difficulty!=='peaceful'&&dist<19;
  let tx=a.x,tz=a.z,walking=false;const slow=a.chill>0?.40:1;
  if(active){
-   if(a.species==='zombie'||a.species==='skeleton'&&dist>10){
+   if(isZombie(a.species)||a.species==='skeleton'&&dist>10){
      if(dist>.8){tx+=dx/dist*dt*def.speed*slow;tz+=dz/dist*dt*def.speed*slow;walking=true}
-   }else if(a.species==='raider'){
+   }else if(isRuinsShooter(a.species)){
      const phase=(a.phase%5.4),out=phase>1.45&&phase<4.1;
      const gap=a.homeX+(out?2.4:0)-a.x;tx+=Math.sign(gap)*Math.min(Math.abs(gap),dt*2.65*slow);walking=Math.abs(gap)>.08;
      a.peek=out;
    }
    const height=groundForAnimal(Math.round(tx),Math.round(tz));
    if(height!==null&&Math.abs(height-a.y)<1.2){a.x=tx;a.z=tz;a.y=height}
-   if(a.species==='zombie'){
-     if(dist<1.45&&Math.abs(player.feet-a.y)<1.7&&a.strike<=0){damage(3,'zombie');a.strike=1.6}
-   }else if((a.species!=='raider'||a.peek)&&dist<17&&a.strike<=0){
+   if(isZombie(a.species)){
+     if(dist<1.45&&Math.abs(player.feet-a.y)<1.7&&a.strike<=0){damage(a.species==='zombieWoman'?2:3,a.species);a.strike=1.6}
+   }else if((!isRuinsShooter(a.species)||a.peek)&&dist<17&&a.strike<=0){
      const origin=new THREE.Vector3(a.x,a.y+1.30+(a.peekLift||0),a.z),delta=eyePoint().sub(origin),len=delta.length();delta.normalize();
-     if(clearLine(origin,delta,len)){enemyBolt(a,origin,delta);a.strike=a.species==='raider'?2.5:3.2}
+     if(clearLine(origin,delta,len)){enemyBolt(a,origin,delta);a.strike=isRuinsShooter(a.species)?2.5:3.2}
    }
  }
- if(a.species==='raider'){
+ if(isRuinsShooter(a.species)){
    const t=a.phase%5.4;
    a.peekLift=active?(t>=1.45&&t<2.12?.40*Math.sin((t-1.45)/.67*Math.PI):a.peek?0:-.18):0;
  }
  const step=Math.sin(a.phase*6)*(walking?.51:.07);
  a.legs.forEach((p,i)=>p.rotation.x=(i?1:-1)*step);
- a.ears.forEach((p,i)=>p.rotation.x=a.species==='zombie'?-1.15+.14*Math.sin(a.phase*3+i):active?-.93:-.20);
+ a.ears.forEach((p,i)=>p.rotation.x=isZombie(a.species)?-1.15+.14*Math.sin(a.phase*3+i):active?-.93:-.20);
+ if(a.species==='zombieWoman'){
+   a.head.rotation.z=.10*Math.sin(a.phase*1.65);a.ears[0].rotation.x+=.22*Math.sin(a.phase*2.2);a.ears[1].rotation.x-=.12;
+ }else if(a.species==='mujahid'){
+   a.ears[0].rotation.set(-.91,0,-.34);a.ears[1].rotation.set(-.97,0,.29);
+   const prop=a.bodyNode?.userData.prop;if(prop)prop.rotation.x=.045*Math.sin(a.phase*3)+(a.strike>2.39?-.16:0);
+ }
  a.head.rotation.x=.06*Math.sin(a.phase*2);return active?yaw:a.heading;
 }
 function clearLine(origin,direction,length){
@@ -752,8 +1050,8 @@ function clearLine(origin,direction,length){
 }
 function enemyBolt(a,origin,dir){
  if(state.difficulty==='peaceful'||shots.length>=48)return;
- const mesh=new THREE.Mesh(shotGeo,shotMaterial(a.species==='raider'?'#fca77a':'#d6bf86'));mesh.scale.set(.075,.075,.34);
- mesh.position.copy(origin);scene.add(mesh);shots.push({mesh,enemy:a.species,id:0,damage:a.species==='raider'?3:2,v:dir.multiplyScalar(a.species==='raider'?9:8),ttl:2.3});
+ const mesh=new THREE.Mesh(shotGeo,shotMaterial(isRuinsShooter(a.species)?'#fca77a':'#d6bf86'));mesh.scale.set(.075,.075,.34);
+ mesh.position.copy(origin);scene.add(mesh);shots.push({mesh,enemy:a.species,id:0,damage:isRuinsShooter(a.species)?3:2,v:dir.multiplyScalar(isRuinsShooter(a.species)?9:8),ttl:2.3});
 }
 
 const $ = id => document.getElementById(id);
@@ -916,6 +1214,7 @@ const ATLAS_COLS=16,ATLAS_ROWS=2**Math.ceil(Math.log2(Math.ceil(Object.keys(text
 Object.keys(textureColors).forEach((name,i)=>{tiles[name]=makeTile(name,1703+i*761);tileIndex[name]=i});
 let atlasCanvas=buildAtlas(quality);
 function toolSprite(item){
+  if(item.id===RS.cart||redEggs[item.id])return redItemIcon(item);
   if(FIELD_GOODS[item.id])return fieldGoodsSprite(item.id);
   if(GUNS[item.id]||IMPLANTS[item.id]||FACTORY_PARTS[item.id]||POWERED[item.id]||[255,256,257].includes(item.id))return techSprite(item);
   if(item.id>=33)return specialSprite(item);
@@ -1017,14 +1316,14 @@ function useSlot(area,i,right=false,shift=false){
     hand.n-=n;if(!hand.n)state.hand=null;
   }else if(!right){cells[i]=hand;state.hand=s}
 }
-function matchRecipe(){
-  const station=STATIONS[state.station],grid=state.grid;let left=station.w,top=station.h,right=-1,bottom=-1;
+function matchRecipe(grid=state.grid,workplace=state.station){
+  const station=STATIONS[workplace];let left=station.w,top=station.h,right=-1,bottom=-1;
   for(let i=0;i<grid.length;i++)if(grid[i]){
     const x=i%station.w,y=Math.floor(i/station.w);left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
   }
   if(right<0)return null;
   for(const recipe of RECIPES){
-    if(!permitted(recipe,state.station)||right-left+1!==recipe.w||bottom-top+1!==recipe.h)continue;
+    if(!permitted(recipe,workplace)||right-left+1!==recipe.w||bottom-top+1!==recipe.h)continue;
     for(const mirrored of [false,true]){
       let fits=true;
       for(let y=0;y<recipe.h&&fits;y++)for(let x=0;x<recipe.w;x++){
@@ -1191,8 +1490,11 @@ class CanvasWorldView{
       const id=y>=chunk.low&&y<=chunk.high?chunk.data[(y-MIN_Y)*256+(z&15)*16+(x&15)]:0;
       if(id){
         const mat=this.material(id),flat=id===33||id===35,bed=id===67,limit=Math.min(tx,ty,tz)+.00001;
-        let hit=t,u=0,v=0,plane=face,visible=true;
-        if(flat||bed){
+        let hit=t,u=0,v=0,plane=face,visible=true,redTex=null;
+        if(redParts.has(id)&&!redStatic.has(id)){
+          const n=redAt(x,y,z),part=n&&redIntersection(n,ox,oy,oz,dx,dy,dz,t,limit);visible=!!part;
+          if(part){hit=part.t;u=part.u;v=part.v;plane=part.f;redTex=part.tex}
+        }else if(flat||bed){
           hit=dy?(y-.5+(bed?.26:.14)-oy)/dy:Infinity;
           u=ox+dx*hit-x+.5;v=oz+dz*hit-z+.5;plane=1;
           visible=hit>=t-.00001&&hit<limit&&u>=0&&u<1&&v>=0&&v<1;
@@ -1217,10 +1519,10 @@ class CanvasWorldView{
         if(visible&&(id===16||id===9||id===194||id===79)&&!tint){
           tint=id;
         }else if(visible&&t>.002&&id!==tint){
-          const txr=mat.faces[plane],size=txr.width;
+          const txr=redTex?this.texture(redTex):mat.faces[plane],size=txr.width;
           const off=(Math.max(0,Math.min(size-1,Math.floor(v*size)))*size+Math.max(0,Math.min(size-1,Math.floor(u*size))))*4,src=txr.data;
           if(src[off+3]>33||mat.spr){
-            const glow=id===66||id===18||id===195||id===65||id===78;
+            const glow=redTex==='rsLight'||redTex==='rsLit'||id===66||id===18||id===195||id===65||id===78;
             let shade=(plane===1?1.05:plane===0?.81:plane===2?.92:.68)*(glow?1.12:Math.min(1.12,this.ambient+(this.lamp?Math.max(0,1-hit/12)*.35:0)));
             const a=aimed?.b;
             if(view==='game'&&selection.visible&&a&&a.x===x&&a.y===y&&a.z===z&&Math.min(u,v,1-u,1-v)<.034)shade*=1.42;
@@ -1260,6 +1562,7 @@ class CanvasWorldView{
     }
     clouds.updateMatrixWorld(true);
     for(const g of clouds.children)for(const cloud of g.children)this.box(cloud.matrixWorld,0xeee4c9);
+    for(const c of redCarts)if(c.body?.visible)for(const p of c.body.children)this.box(p.matrixWorld,p.material.color.getHex());
     for(const s of shots){
       s.mesh.updateMatrixWorld(true);
       s.mesh.traverse(node=>{if(node.isMesh)this.box(node.matrixWorld,node.material.color.getHex())});
@@ -1437,7 +1740,7 @@ function updateGlow(dt){
     let closest=null,best=64;
     const px=Math.round(player.x),py=Math.round(player.feet),pz=Math.round(player.z);
     for(let x=px-6;x<=px+6;x++)for(let z=pz-6;z<=pz+6;z++)for(let y=py-4;y<=py+4;y++){
-      const id=idAt(x,y,z);if(id!==65&&id!==66&&id!==78&&id!==18&&id!==195)continue;
+      const id=idAt(x,y,z);if(id!==65&&id!==66&&id!==78&&id!==18&&id!==195&&!(id===RS.lamp&&redAt(x,y,z)?.power||id===RS.bulb&&redAt(x,y,z)?.lit||id===RS.torch&&redAt(x,y,z)?.power))continue;
       const d=(x-px)**2+(z-pz)**2+(y-py)**2;if(d<best){best=d;closest=[x,y+.55,z]}
     }
     if(closest){glowLight.position.set(...closest);glowLight.intensity=4.5}else glowLight.intensity=0;
@@ -1464,7 +1767,7 @@ for(const [name,i] of Object.entries(tileIndex)){
   textureUV[name]=[u,v,U,v,U,V,u,V];
 }
 const emptyBuffer=()=>({p:[],n:[],uv:[],c:[],idx:[]});
-const seeThrough=id=>PASSABLE.has(id)||id===9||id===194||id===79||id===67;
+const seeThrough=id=>redParts.has(id)&&!redStatic.has(id)||PASSABLE.has(id)||id===9||id===194||id===79||id===67;
 function meshGeo(b){
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));
@@ -1522,7 +1825,7 @@ function rebuildChunk(c){
   const buffers=terrainMats.map(emptyBuffer),ox=c.cx*16,oz=c.cz*16;
   const neighbors=[chunkRows.get(c.cx+1)?.get(c.cz),chunkRows.get(c.cx-1)?.get(c.cz),chunkRows.get(c.cx)?.get(c.cz+1),chunkRows.get(c.cx)?.get(c.cz-1)];
   for(let y=c.low;y<=c.high;y++)for(let z=0;z<16;z++)for(let x=0;x<16;x++){
-    const i=(y-MIN_Y)*256+z*16+x,id=c.data[i];if(!id)continue;
+    const i=(y-MIN_Y)*256+z*16+x,id=c.data[i];if(!id||redParts.has(id)&&!redStatic.has(id))continue;
     if(FLORA.has(id)||id===65||id===67){smallFeature(buffers,x,y,z,id);continue}
     const item=ITEMS[id],mat=id===66?4:id===16?5:id===9||id===194||id===79?1:id===18||id===195?2:0;
     const adj=[x<15?c.data[i+1]:neighbors[0]?.data[i-15],x?c.data[i-1]:neighbors[1]?.data[i+15],
@@ -1573,17 +1876,18 @@ function idAt(x,y,z){
   const cell=chunkAt(x,z);return cell?cell.data[localIndex(x,y,z)]:0;
 }
 function get(x,y,z){const id=idAt(x,y,z);return id?{x,y,z,id}:null}
-const solid=(x,y,z)=>!PASSABLE.has(idAt(x,y,z));
+const solid=(x,y,z)=>!redPass(idAt(x,y,z),x,y,z);
 function setCell(c,x,y,z,id){
   c.data[localIndex(x,y,z)]=id;
   if(id){c.low=Math.min(c.low,y);c.high=Math.max(c.high,y)}
 }
 function changeBlock(x,y,z,id){
   if(y<MIN_Y||y>MAX_Y)return;
-  machineChange(x,y,z,id);
+  const former=idAt(x,y,z);machineChange(x,y,z,id);
   const cx=Math.floor(x/16),cz=Math.floor(z/16),ck=chunkId(cx,cz),i=localIndex(x,y,z);
   let changes=edits.get(ck);if(!changes){changes=new Map();edits.set(ck,changes)}changes.set(i,id);
   const c=chunks.get(ck);if(c){setCell(c,x,y,z,id);markChanged(x,z)}
+  redChange(x,y,z,former,id);
 }
 const put=(x,y,z,id)=>changeBlock(x,y,z,id),del=(x,y,z)=>changeBlock(x,y,z,0);
 function noise(x,z,stream=0){
@@ -1616,6 +1920,7 @@ for(const [id,points] of [
 ])for(const [x,z]of points)starterScatter.set(x+','+z,id);
 function oreAt(x,y,z,depth){
   const v=noise(x+y*7,z-y*3,29),vein=noise(Math.floor(x/3)+y,Math.floor(z/3),51);
+  if(depth>=6&&v>.70&&v<.754)return RS.ore;
   if(depth<3)return 3;
   if(v>.47&&v<.516)return 126;if(depth>5&&v>.54&&v<.568)return 127;if(depth>9&&v>.61&&v<.628)return 128;
   if(depth>12&&v>.972)return 14;if(depth>9&&v>.951)return 45;
@@ -1683,12 +1988,12 @@ function generateChunk(c){
 function removeMeshes(c){for(const m of c.meshes){scene.remove(m);m.geometry.dispose()}c.meshes.length=0}
 function clearWorld(){
   for(const c of chunks.values())removeMeshes(c);
-  clearGround();chunks.clear();chunkRows.clear();edits.clear();legacyLand.clear();dirtyChunks.clear();
+  redClear();clearGround();chunks.clear();chunkRows.clear();edits.clear();legacyLand.clear();dirtyChunks.clear();
   loadQueue=[];streamCX=streamCZ=NaN;machines.clear();networkOf.clear();networkDirty=true;activeDevice=null;industrialClock=0;clearEcology();clearFieldObjects();
 }
 function loadChunk(cx,cz){
   const id=chunkId(cx,cz);if(chunks.has(id))return chunks.get(id);
-  const c={cx,cz,id,data:new Uint8Array((MAX_Y-MIN_Y+1)*256),meshes:[],low:MAX_Y,high:MIN_Y};
+  const c={cx,cz,id,data:new Uint16Array((MAX_Y-MIN_Y+1)*256),meshes:[],low:MAX_Y,high:MIN_Y};
   const original=legacyLand.get(id);
   if(original){
     for(let j=0;j<original.length;j+=3){
@@ -1698,6 +2003,7 @@ function loadChunk(cx,cz){
   }else generateChunk(c);
   for(const [i,id] of edits.get(c.id)||[]){c.data[i]=id;if(id){c.low=Math.min(c.low,MIN_Y+(i>>8));c.high=Math.max(c.high,MIN_Y+(i>>8))}}
   let row=chunkRows.get(cx);if(!row){row=new Map();chunkRows.set(cx,row)}row.set(cz,c);chunks.set(id,c);
+  for(const n of redChunks.get(id)||[])redVisual(n);
   dirtyChunks.add(id);
   for(const [dx,dz]of [[1,0],[-1,0],[0,1],[0,-1]])if(chunks.has(chunkId(cx+dx,cz+dz)))dirtyChunks.add(chunkId(cx+dx,cz+dz));
   return c;
@@ -1707,7 +2013,7 @@ function syncStream(x,z,initial=false){
   if(cx!==streamCX||cz!==streamCZ){
     streamCX=cx;streamCZ=cz;loadQueue=[];
     for(const [id,c]of chunks)if(Math.abs(c.cx-cx)>VIEW_RADIUS||Math.abs(c.cz-cz)>VIEW_RADIUS){
-      removeMeshes(c);chunks.delete(id);dirtyChunks.delete(id);const row=chunkRows.get(c.cx);row.delete(c.cz);if(!row.size)chunkRows.delete(c.cx);
+      for(const n of redChunks.get(id)||[])redHide(n);removeMeshes(c);chunks.delete(id);dirtyChunks.delete(id);const row=chunkRows.get(c.cx);row.delete(c.cz);if(!row.size)chunkRows.delete(c.cx);
     }
     for(let dx=-VIEW_RADIUS;dx<=VIEW_RADIUS;dx++)for(let dz=-VIEW_RADIUS;dz<=VIEW_RADIUS;dz++){
       if(!chunks.has(chunkId(cx+dx,cz+dz)))loadQueue.push([cx+dx,cz+dz,dx*dx+dz*dz]);
@@ -1729,7 +2035,7 @@ function refreshChunks(limit=2){
 }
 function topBlock(x,z){
   const c=chunkAt(x,z);if(!c)return null;let index=localIndex(x,c.high,z);
-  for(let y=c.high;y>=c.low;y--,index-=256){const id=c.data[index];if(id&&!FLORA.has(id))return {x,y,z,id}}return null;
+  for(let y=c.high;y>=c.low;y--,index-=256){const id=c.data[index];if(id&&!FLORA.has(id)&&(!redBlocks[id]||!redPass(id,x,y,z)))return {x,y,z,id}}return null;
 }
 let horizon=null;
 const horizonMat=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});
@@ -1749,6 +2055,7 @@ function updateHorizon(cx,cz){
 }
 
 const SPECIES={
+ zombieWoman:{name:'Зомбі-мандрівниця',hp:17,h:1.94,r:.4,speed:1.52},mujahid:{name:'Моджахед із руїн',hp:20,h:1.95,r:.43,speed:1.5},
  zombie:{name:'Зомбі',hp:18,h:1.96,r:.43,speed:1.42},skeleton:{name:'Скелет',hp:13,h:1.96,r:.38,speed:1.10},raider:{name:'Рейдер із руїн',hp:17,h:1.96,r:.42,speed:1.54},
  giraffe:{name:'Жирафа',hp:18,h:4,r:.74,speed:.57},elephant:{name:'Слон',hp:30,h:2.95,r:1.15,speed:.43},
  bird:{name:'Блакитна сиворакша',hp:4,h:.55,r:.35,speed:2.7},fox:{name:'Лисиця',hp:7,h:.86,r:.42,speed:.86},
@@ -1803,7 +2110,7 @@ function modelAnimal(spec){
   };
   const eyes=(p,x,y,z,s)=>{for(const a of [-1,1])P(s*.7,s,s,a*x,y,z,'#393b30','plain',p)};
   let bodyNode=null;
-  if(['zombie','skeleton','raider'].includes(spec)){bodyNode=hostileRig(spec,P,joint,group,head,legs,ears)}else if(spec==='giraffe'){
+  if(isHumanoid(spec)){bodyNode=hostileRig(spec,P,joint,group,head,legs,ears)}else if(spec==='giraffe'){
     bodyNode=P(.90,.80,1.60,0,1.64,0,'#fff3cf','giraffe');legsFor(.32,1.34,.54,.19,'#f0ca81','#6a513b','giraffe');
     neck.position.set(0,1.86,.48);neck.rotation.x=.20;P(.38,1.52,.45,0,.68,.07,'#ffedb9','giraffe',neck);
     for(let i=0;i<5;i++)P(.18,.28,.15,0,.16+i*.26,-.18,'#825735','plain',neck);
@@ -1881,20 +2188,25 @@ function syncFauna(force=false){
       if(Math.hypot(x,z)>17)offer(chunkId(cx,cz)+'/'+i,types[Math.floor(noise(cx,cz,140+i)*types.length)],x,z,.82+noise(cx,cz,151+i)*.29);
     }
     const site=coverSite(cx,cz);
-    if(site)offer(chunkId(cx,cz)+'/r','raider',site.x,site.z+1,1);
+    if(site){
+      offer(chunkId(cx,cz)+'/r','raider',site.x,site.z+1,1);
+      if(cx===1&&cz===1||noise(cx,cz,545)>.36)offer(chunkId(cx,cz)+'/m','mujahid',site.x-2,site.z+2,1);
+    }
     if(night&&noise(cx,cz,196)>.36){
-      const type=noise(cx,cz,197)>.50?'skeleton':'zombie';
+      const roll=noise(cx,cz,197),type=roll>.62?'skeleton':roll>.31?'zombie':'zombieWoman';
       offer(chunkId(cx,cz)+'/h',type,cx*16+5,cz*16+4,1);
     }
     if(night&&noise(cx,cz,194)>.31){
       const x=cx*16+8,z=cz*16+9;offer(chunkId(cx,cz)+'/w','wisp',x,z,1);
     }
   }
-  candidates.sort((a,b)=>a.distance-b.distance);const old=new Map(animals.map(a=>[a.id,a]));const next=[];
+  if(night){offer('home:zw','zombieWoman',-8,-12,1);offer('home:zm','zombie',11,6,1)}
+  for(const s of redSummons.values())offer(s.key,s.spec,s.x,s.z,1);
+  candidates.sort((a,b)=>Number(redSummons.has(b.id))-Number(redSummons.has(a.id))||a.distance-b.distance);const old=new Map(animals.map(a=>[a.id,a]));const next=[];
   for(const s of candidates){
     if(next.length>=35)break;
     if(old.has(s.id)){next.push(old.get(s.id));continue}
-    const land=groundForAnimal(s.x,s.z),flying=['bird','wisp'].includes(s.species);
+    const land=redSummons.get(s.id)?.y??groundForAnimal(s.x,s.z),flying=['bird','wisp'].includes(s.species);
     if(land===null&&!flying)continue;
     const phase=noise(Math.floor(s.x),Math.floor(s.z),53)*6.28,rig=modelAnimal(s.species);
     next.push({...s,...rig,hp:SPECIES[s.species].hp,homeX:s.x,homeZ:s.z,y:land??heightAt(s.x,s.z)+1,
@@ -1922,7 +2234,7 @@ function moveAnimals(dt,ambient=false){
     const sp=a.species,def=SPECIES[sp];a.clock+=dt;a.phase+=dt;a.flash=Math.max(0,a.flash-dt);a.chill=Math.max(0,a.chill-dt);a.panic=Math.max(0,a.panic-dt);a.strike=Math.max(0,a.strike-dt);
     const t=a.phase,dist=Math.hypot(player.x-a.x,player.z-a.z);
     let moving=(Math.sin(t*.64+a.homeX)>.01||a.panic>0),yaw=a.heading;
-    if(['zombie','skeleton','raider'].includes(sp)){yaw=moveHostile(a,dt,ambient)}else if(sp==='bird'){
+    if(isHumanoid(sp)){yaw=moveHostile(a,dt,ambient)}else if(sp==='bird'){
       const ang=t*.31;a.x=a.homeX+Math.sin(ang)*3.8;a.z=a.homeZ+Math.cos(ang)*3.2;
       a.y=heightAt(Math.round(a.x),Math.round(a.z))+5.6+Math.sin(t*.76)*.74;yaw=Math.atan2(Math.cos(ang)*3.8,-Math.sin(ang)*3.2);
       a.wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*(.10+Math.sin(t*9)*.55));a.group.rotation.z=Math.sin(t*.31)*.20;
@@ -1964,7 +2276,7 @@ function hitAnimal(a,amount,frost=false,push=0){
   if(push){const dx=a.x-player.x,dz=a.z-player.z,l=Math.hypot(dx,dz)||1,nx=a.x+dx/l*push,nz=a.z+dz/l*push;
     if(!solid(Math.round(nx),Math.round(a.y+.6),Math.round(nz))){a.x=nx;a.z=nz}}
   if(a.hp<=0){
-    absentUntil.set(a.id,state.elapsed+360);animals=animals.filter(other=>other!==a);
+    if(!redSummons.delete(a.id))absentUntil.set(a.id,state.elapsed+360);animals=animals.filter(other=>other!==a);
     spillCreature(a);
     animalBatches();
   }
@@ -2096,7 +2408,7 @@ function decodeGround(rows){
 
 const CHEST_ORDER=Array.from({length:18},(_,i)=>i),chests=new Map(),lostPacks=new Map(),crops=new Map();
 let activeChest=null,survivalTime=0,fireTick=0,hungerTick=0,lastHurt=0,actionDelay=0,deathNotice='',cropClock=0;
-const VITAL_CAUSES={zombie:'удар зомбі',skeleton:'стріла скелета',raider:'іскра рейдера',fall:'падіння',fire:'вогонь',wisp:'сутінковий вогник',hunger:'голод',void:'безодня'};
+const VITAL_CAUSES={zombieWoman:'удар зомбі-мандрівниці',mujahid:'влучання бійця руїн',zombie:'удар зомбі',skeleton:'стріла скелета',raider:'іскра рейдера',fall:'падіння',fire:'вогонь',wisp:'сутінковий вогник',hunger:'голод',void:'безодня'};
 const manaMax=()=>state.gear.core===60?42:24;
 const openChestSlots=()=>chests.get(activeChest);
 function clearFieldObjects(){
@@ -2268,6 +2580,9 @@ function tickShots(dt){
       let target=null,near=length/steps+.001;
       if(!s.enemy)for(const a of animals){const d=animalDistance(a,pos,zapDir,near);if(d<near){near=d;target=a}}
       pos.add(move);const x=Math.round(pos.x),y=Math.round(pos.y),z=Math.round(pos.z),id=idAt(x,y,z);
+      if(id===RS.target||id===RS.woodButton){
+        const n=redAt(x,y,z);if(id===RS.target||redIntersection(n,pos.x-move.x,pos.y-move.y,pos.z-move.z,zapDir.x,zapDir.y,zapDir.z,0,move.length())){redHit(n,pos,s.v);end=true;break}
+      }
       if(solid(x,y,z)||id===16&&s.id===56){
         if(id===16&&s.id===56)put(x,y,z,79);
         burst({x:pos.x,y:pos.y,z:pos.z,id:s.id===56?79:43});end=true;
@@ -2301,6 +2616,7 @@ function castUtility(id){
   wearTool(selectedItem());actionDelay=1.1;swing=1;soundFX('spell');drawBelt();updateHud();return true;
 }
 function primaryAction(){
+  if(redCartInteraction(true))return true;
   if(view!=='game')return false;
   const held=ITEMS[selectedItem()?.id],id=held?.id;
   if(GUNS[id]||id===76||id===56){useRanged(id);return true}
@@ -2498,7 +2814,7 @@ function automation(n,g){
  }
 }
 function playerIn(x,y,z){return Math.abs(x-player.x)<.8&&Math.abs(z-player.z)<.8&&y+.5>player.feet&&y-.5<player.feet+body}
-function safeSpatial(id){return !MACHINES[id]&&![39,21,30,16,65,66,67,68,72,81,82,83,87].includes(id)}
+function safeSpatial(id){return !MACHINES[id]&&(!redParts.has(id)||redStatic.has(id)||id===RS.block)&&![39,21,30,16,65,66,67,68,72,81,82,83,87].includes(id)}
 function useSpatial(n,g){
  if(!digital(g)||networkPower(g)<24)return 'Потрібні живлення та 24 одиниці енергії';
  if(!n.input[244])return 'Поклади просторову комірку у вхід';
@@ -2578,6 +2894,577 @@ function restoreMachine(raw){
  return n;
 }
 
+const redDirs=[[0,0,-1],[1,0,0],[0,0,1],[-1,0,0],[0,1,0],[0,-1,0]],redOpp=[2,3,0,1,5,4];
+const circuits=new Map(),redChunks=new Map(),redMeshNodes=new Set(),redCarts=[],redSummons=new Map();
+let redClock=0,redFocus=null,redRide=null,redSummonSeq=0,redPickedSlot=-1,redPageRevision=-1;
+function redAt(x,y,z){return circuits.get(key(x,y,z))}
+function redPos(n,f,steps=1){const v=redDirs[f];return [n.x+v[0]*steps,n.y+v[1]*steps,n.z+v[2]*steps]}
+function redAdjacent(n,f){return redAt(...redPos(n,f))}
+function redActive(n){return !!chunkAt(n.x,n.z)}
+function redInit(id,x,y,z){
+ return {id,x,y,z,dir:id===RS.hopper?5:0,attach:5,mode:id===RS.repeater?1:0,power:0,produced:0,manual:false,open:false,lit:false,
+   extended:false,timer:0,cool:0,lastInput:0,target:0,pending:0,watch:null,level:0,frequency:0,disabled:0,
+   bin:redContainers.has(id)?blankSlots(redContainers.get(id)):null,version:0,visual:null,boxes:null,mesh:null};
+}
+function redIndex(n){
+ const k=key(n.x,n.y,n.z),ck=chunkId(Math.floor(n.x/16),Math.floor(n.z/16));n.ck=ck;circuits.set(k,n);
+ let nodes=redChunks.get(ck);if(!nodes)redChunks.set(ck,nodes=new Set());nodes.add(n);
+}
+function redHide(n){if(n.mesh){scene.remove(n.mesh);n.mesh.geometry.dispose();n.mesh=null}redMeshNodes.delete(n)}
+function redRemove(n){
+ redHide(n);circuits.delete(key(n.x,n.y,n.z));const nodes=redChunks.get(n.ck);nodes?.delete(n);if(nodes&&!nodes.size)redChunks.delete(n.ck);
+ if(redFocus===n)redFocus=null;
+}
+function redTouch(n){n.version++;n.boxes=null}
+function redGivePower(n,value){
+ if(n.power===value)return;n.power=value;redTouch(n);
+}
+function redClear(){
+ for(const n of redMeshNodes)redHide(n);
+ for(const c of redCarts)if(c.body)scene.remove(c.body);
+ circuits.clear();redChunks.clear();redCarts.length=0;redSummons.clear();redRide=null;redFocus=null;redSummonSeq=0;redClock=0;
+}
+function redChange(x,y,z,old,id){
+ if(old===id)return;
+ const prior=redAt(x,y,z);
+ if(prior){
+   if(prior.id===RS.relay){const m=machines.get(key(...redPos(prior,prior.dir)));if(m&&prior.wasEnabled!==undefined){m.enabled=prior.wasEnabled;networkDirty=true}}
+   if(prior.id===RS.piston||prior.id===RS.sticky){const front=redPos(prior,prior.dir);if(prior.extended&&idAt(...front)===RS.head)del(...front)}
+   redRemove(prior);
+   if([RS.door,RS.woodDoor].includes(old)&&idAt(x,y+1,z)===RS.upper)del(x,y+1,z);
+   else if(old===RS.upper&&[RS.door,RS.woodDoor].includes(idAt(x,y-1,z)))del(x,y-1,z);
+ }
+ if(redParts.has(id)&&!redStatic.has(id))redIndex(redInit(id,x,y,z));
+ for(let f=0;f<6;f++){
+   const v=redDirs[f],n=redAt(x+v[0],y+v[1],z+v[2]);if(!n)continue;
+   if(n.id===RS.observer&&n.dir===f)n.event=true;
+ }
+}
+function redPass(id,x,y,z){
+ if(id===RS.upper)return redAt(x,y-1,z)?.open===true;
+ if(redDoors.has(id))return redAt(x,y,z)?.open===true;
+ return PASSABLE.has(id);
+}
+function redConductor(x,y,z){
+ const id=idAt(x,y,z);return !!id&&!redBlocks[id]&&!MACHINES[id]&&!seeThrough(id)&&![16,66,68,87].includes(id);
+}
+function redWireRoute(n,f){
+ const [x,y,z]=redPos(n,f),same=redAt(x,y,z);if(same?.id===RS.dust)return same;
+ if(!same&&redConductor(x,y,z)&&!solid(n.x,n.y+1,n.z)){const up=redAt(x,y+1,z);if(up?.id===RS.dust)return up}
+ if(!solid(x,y,z)){const down=redAt(x,y-1,z);if(down?.id===RS.dust)return down}
+ return null;
+}
+function redConnects(n,f){
+ const a=redAdjacent(n,f);if(!a)return false;
+ return ![RS.repeater,RS.comparator,RS.observer].includes(a.id)||a.dir===f||a.dir===redOpp[f];
+}
+function redEmission(n,face,wire=true){
+ if(!n)return 0;
+ if(n.id===RS.dust)return wire?n.power:0;
+ if([RS.repeater,RS.comparator,RS.observer].includes(n.id))return n.dir===face?n.produced:0;
+ if(n.id===RS.torch&&n.attach===face)return 0;
+ return n.produced;
+}
+function redStrong(x,y,z,except){
+ let strongest=0;
+ for(let f=0;f<6;f++){
+   const d=redDirs[f],a=redAt(x+d[0],y+d[1],z+d[2]);if(!a||a===except||!redActive(a))continue;
+   const out=redOpp[f];
+   if(a.id===RS.block||[RS.repeater,RS.comparator,RS.observer].includes(a.id)&&a.dir===out||
+      [RS.lever,RS.button,RS.woodButton].includes(a.id)&&a.attach===out||
+      (a.id===RS.torch&&out===4||[RS.plate,RS.woodPlate,RS.lightPlate,RS.heavyPlate,RS.detectRail].includes(a.id)&&out===5))
+     strongest=Math.max(strongest,redEmission(a,out,false));
+ }return strongest;
+}
+function redWeak(x,y,z,except){
+ let value=0;
+ // Dust can power a neighboring solid block for a device without regenerating another dust trace.
+ for(const f of [0,1,2,3,4]){const d=redDirs[f],a=redAt(x+d[0],y+d[1],z+d[2]);
+   if(a!==except&&a?.id===RS.dust&&redActive(a))value=Math.max(value,a.power)
+ }return value;
+}
+function redInput(n,f,wires=true,through=true){
+ const p=redPos(n,f),a=redAt(...p);if(a&&redActive(a))return redEmission(a,redOpp[f],wires);
+ if(!through||!redConductor(...p))return 0;
+ return Math.max(redStrong(...p,n),wires?redWeak(...p,n):0);
+}
+function redMax(n){let v=0;for(let f=0;f<6;f++)v=Math.max(v,redInput(n,f));return v}
+function redTorchInput(n){
+ const [x,y,z]=redPos(n,n.attach),s=redAt(x,y,z);if(s)return redEmission(s,redOpp[n.attach]);
+ if(!redConductor(x,y,z))return 0;
+ for(let f=0;f<6;f++){
+   const v=redDirs[f],a=redAt(x+v[0],y+v[1],z+v[2]);if(a&&a!==n&&redActive(a)&&redEmission(a,redOpp[f]))return 15;
+ }return 0;
+}
+function redLevel(n){
+ if(!n)return null;
+ if(n.id===RS.bulb)return n.lit?15:0;
+ if(n.id===RS.lectern)return Math.min(15,n.mode+1);
+ if(n.id===RS.compost)return n.level;
+ if(n.id===RS.crafter)return n.bin.reduce((s,a,i)=>s+Number(!!a||!!(n.disabled&(1<<i))),0);
+ if(n.bin)return redFullness(n.bin);
+ return null;
+}
+function redFullness(bag){
+ const fill=bag.reduce((sum,s)=>sum+(s?s.n/ITEMS[s.id].limit:0),0);
+ return fill>0?1+Math.floor(14*fill/bag.length):0;
+}
+function redReadBlock(x,y,z){
+ const analog=redLevel(redAt(x,y,z));if(analog!==null)return analog;
+ const m=machines.get(key(x,y,z));if(m)return Math.min(15,Math.ceil(15*(counts(m.input)+counts(m.out))/256));
+ if(idAt(x,y,z)===68)return redFullness(chests.get(key(x,y,z))||[]);return null;
+}
+function redReading(n){
+ const back=redOpp[n.dir],p=redPos(n,back);let value=redReadBlock(...p);
+ if(value===null&&redConductor(...p))value=redReadBlock(...redPos(n,back,2));
+ return value===null?redInput(n,back):value;
+}
+function redWeight(n,items=false){
+ let total=0;const near=(x,y,z)=>Math.abs(x-n.x)<.72&&Math.abs(z-n.z)<.72&&y>n.y-.65&&y<n.y+.60;
+ if(near(player.x,player.feet,player.z))total++;
+ for(const a of animals)if(near(a.x,a.y,a.z))total++;
+ if(items)for(const dx of [-1,0,1])for(const dz of [-1,0,1]){
+   const bucket=groundByChunk.get(chunkId(Math.floor(n.x/16)+dx,Math.floor(n.z/16)+dz));
+   if(bucket)for(const d of bucket)if(near(d.x,d.y,d.z))total+=d.stack.n;
+ }return total;
+}
+function redTrip(n){
+ const strands=[];for(let s=1;s<=41;s++){
+   const v=redAdjacentAt(n,n.dir,s);if(!v||!redActive(v))return false;
+   if(v.id===RS.hook)return s>1&&v.dir===redOpp[n.dir]&&strands.some(k=>redWeight(k,true)>0);
+   if(v.id!==RS.string)return false;strands.push(v);
+ }return false;
+}
+function redAdjacentAt(n,f,count){return redAt(...redPos(n,f,count))}
+function redVibration(x,y,z,freq){
+ if(!circuits.size)return;
+ for(let cx=Math.floor((x-12)/16);cx<=Math.floor((x+12)/16);cx++)for(let cz=Math.floor((z-12)/16);cz<=Math.floor((z+12)/16);cz++){
+   const set=redChunks.get(chunkId(cx,cz));if(!set)continue;
+   for(const n of set){
+     if((n.id!==RS.sensor&&n.id!==RS.calSensor)||n.cool||n.timer||!redActive(n))continue;
+     const dist=Math.hypot(n.x-x,n.y-y,n.z-z);if(dist>(n.id===RS.calSensor?12:8))continue;
+     if(n.id===RS.calSensor){const filter=redInput(n,(n.dir+3)%4);if(filter&&filter!==freq)continue}
+     n.target=Math.max(1,15-Math.floor(dist));n.frequency=freq;n.timer=4;n.cool=11;
+   }
+ }
+}
+function redSource(n){
+ const id=n.id;
+ if(id===RS.block)return 15;
+ if(id===RS.lever)return n.manual?15:0;
+ if(id===RS.button||id===RS.woodButton||id===RS.target||id===RS.sensor||id===RS.calSensor)return n.timer>0?(n.target||15):0;
+ if(id===RS.torch)return n.target?0:15;
+ if(id===RS.repeater||id===RS.comparator)return n.level;
+ if(id===RS.observer)return n.timer>0?15:0;
+ if(id===RS.trapped)return view==='dialog'&&redFocus===n?1:0;
+ if(id===RS.daylight){let skyClear=true;for(let y=n.y+1;y<=(chunkAt(n.x,n.z)?.high??n.y);y++)if(solid(n.x,y,n.z)){skyClear=false;break}
+   const sun=Math.sin(((state.elapsed%360)/360-.25)*2*Math.PI),v=skyClear?Math.round(Math.max(0,Math.min(1,sun*1.12+.08))*15):0;return n.mode?15-v:v}
+ if([RS.plate,RS.woodPlate,RS.lightPlate,RS.heavyPlate].includes(id)){
+   const w=redWeight(n,id!==RS.plate);return id===RS.lightPlate?Math.min(15,w):id===RS.heavyPlate?Math.min(15,Math.ceil(w/10)):w?15:0;
+ }
+ if(id===RS.hook)return redTrip(n)?15:0;
+ if(id===RS.detectRail)return redCarts.some(c=>Math.abs(c.x-n.x)<.6&&Math.abs(c.z-n.z)<.6&&Math.abs(c.y-n.y)<.8)?15:0;
+ return 0;
+}
+function redWires(nodes){
+ const buckets=Array.from({length:16},()=>[]);
+ for(const n of nodes){
+   if(n.id!==RS.dust||redAt(n.x,n.y,n.z)!==n)continue;let v=0;
+   for(let f=0;f<6;f++)v=Math.max(v,redInput(n,f,false));
+   n.wireNext=v;if(v)buckets[v].push(n);
+ }
+ for(let i=15;i>1;i--)for(const n of buckets[i]){
+   if(n.wireNext!==i)continue;
+   for(let f=0;f<4;f++){const other=redWireRoute(n,f);if(other&&redActive(other)&&other.wireNext<i-1){other.wireNext=i-1;buckets[i-1].push(other)}}
+ }
+ for(const n of nodes)if(n.id===RS.dust)redGivePower(n,n.wireNext);
+}
+function redLogic(n){
+ const id=n.id;
+ if(id===RS.torch){n.target=redTorchInput(n);return}
+ if(id===RS.observer){
+   const p=redPos(n,redOpp[n.dir]),idSeen=idAt(...p),watched=redAt(...p);
+   const signature=idSeen+'|'+(watched?.version||0)+'|'+(redReadBlock(...p)??'');
+   if(n.event||n.watch!==null&&signature!==n.watch){if(!n.cool){n.timer=2;n.cool=4}n.event=false}
+   n.watch=signature;return;
+ }
+ if(id!==RS.repeater&&id!==RS.comparator)return;
+ const sides=[(n.dir+1)%4,(n.dir+3)%4],back=redOpp[n.dir];
+ if(id===RS.repeater){
+   const locked=sides.some(f=>{const side=redAdjacent(n,f);return side&&(side.id===RS.repeater||side.id===RS.comparator)&&side.dir===redOpp[f]&&side.produced>0});
+   if(locked){n.locked=true;return}n.locked=false;
+   const wanted=redInput(n,back)?15:0;
+   // Latch the pending leading edge, preserving one-tick input pulses at long delays.
+   if(!n.pending&&wanted!==n.level){n.target=wanted;n.pending=n.mode}
+   if(n.pending&&--n.pending===0)n.level=n.target;
+ }else{
+   const primary=redReading(n),side=Math.max(...sides.map(f=>redInput(n,f)));
+   n.level=n.mode?Math.max(0,primary-side):primary>=side?primary:0;
+ }
+}
+function redVisual(n){
+ const open=n.id===RS.upper?redAt(n.x,n.y-1,n.z)?.open:n.open;
+ const connections=n.id===RS.dust?[0,1,2,3].map(f=>{const a=redWireRoute(n,f);return a?2+a.y-n.y:Number(redConnects(n,f))}).join(''):redRails.has(n.id)?redRailEnds(n).map(f=>f+':'+(redRailNeighbor(n,f)?.y??n.y)).join(','):'';
+ const sig=[n.dir,n.attach,n.mode,n.power,n.lit,open,n.extended,connections,n.id===RS.charge?Math.floor(n.timer/2)%2:0].join('/');
+ if(n.visual===sig&&(renderer.software||n.mesh))return;n.visual=sig;n.boxes=redShapes(n);
+ if(renderer.software)return;redHide(n);const buffer=emptyBuffer();
+ for(const b of n.boxes){
+   const [ax,ay,az,bx,by,bz,top,side]=b;
+   smallBox(buffer,(ax+bx)/2,(ay+by)/2,(az+bz)/2,bx-ax,by-ay,bz-az,top,1,side);
+ }
+ const bright=n.id===RS.lamp&&n.power||n.id===RS.bulb&&n.lit||n.id===RS.dust&&n.power||n.id===RS.torch&&n.power;
+ n.mesh=new THREE.Mesh(meshGeo(buffer),terrainMats[bright?2:0]);n.mesh.position.set(n.x,n.y,n.z);
+ n.mesh.receiveShadow=true;scene.add(n.mesh);redMeshNodes.add(n);
+}
+function redHasSupport(id,x,y,z,attachment=5){
+ if(id===RS.door||id===RS.woodDoor)return solid(x,y-1,z);
+ if(!redFloor.has(id)&&!redMount.has(id))return true;
+ const a=redDirs[redFloor.has(id)?5:attachment];
+ return solid(x+a[0],y+a[1],z+a[2]);
+}
+function redStep(){
+ const nodes=[];for(const c of chunks.values())for(const n of redChunks.get(c.id)||[])nodes.push(n);
+ for(const n of redMeshNodes)if(!redActive(n))redHide(n);
+ if(!nodes.length)return;
+ for(const n of nodes){
+   if([RS.piston,RS.sticky].includes(n.id)&&n.extended&&idAt(...redPos(n,n.dir))!==RS.head)n.extended=false;
+   if(redAt(n.x,n.y,n.z)!==n)continue;
+   const mount=redDirs[n.attach];
+   if(!redHasSupport(n.id,n.x,n.y,n.z,n.attach)&&chunkAt(n.x+mount[0],n.z+mount[2])){
+     del(n.x,n.y,n.z);if(!state.creative)createDrop(n.x,n.y,n.z,newStack(n.id));continue;
+   }
+   n.produced=redSource(n);if(n.id!==RS.dust&&redIsSource(n.id))redGivePower(n,n.produced);
+ }
+ redWires(nodes);redRailPower(nodes);
+ for(const n of nodes)if(redAt(n.x,n.y,n.z)===n){
+   if(n.timer&&n.id!==RS.charge)n.timer--;if(n.cool)n.cool--;
+   redLogic(n);redActuate(n);
+ }
+ for(const n of nodes)if(redAt(n.x,n.y,n.z)===n)redVisual(n);
+}
+const redSourceIds=new Set([RS.block,RS.lever,RS.button,RS.woodButton,RS.torch,RS.repeater,RS.comparator,RS.observer,RS.daylight,RS.target,RS.plate,RS.woodPlate,RS.lightPlate,RS.heavyPlate,RS.hook,RS.sensor,RS.calSensor,RS.trapped,RS.detectRail]);
+const redIsSource=id=>redSourceIds.has(id);
+let redFootX=NaN,redFootZ=NaN;
+function tickRed(dt){
+ if(!circuits.size&&!redCarts.length)return;
+ if(view==='game'){
+   const x=Math.round(player.x),z=Math.round(player.z);
+   if(x!==redFootX||z!==redFootZ){if(player.onGround&&!keys.has('ShiftLeft')&&!keys.has('ShiftRight'))redVibration(x,player.feet,z,1);redFootX=x;redFootZ=z}
+ }
+ redClock+=dt;
+ while(redClock>=.0999999){redClock-=.1;redStep();if(redFocus&&view==='dialog'&&dialogType==='signal')redPanelStatus(redFocus)}
+ tickCarts(dt);
+}
+
+function redBagAt(x,y,z){
+ const n=redAt(x,y,z);if(n?.bin)return n.bin;
+ if(idAt(x,y,z)!==68)return null;
+ const k=key(x,y,z);if(!chests.has(k))chests.set(k,blankSlots(18));return chests.get(k);
+}
+function redInsert(bag,item,node=null){
+ if(node?.id===RS.crafter){
+   let left=item.n;
+   while(left){
+     let chosen=-1,least=Infinity;
+     for(let i=0;i<bag.length;i++){const s=bag[i];if(node.disabled&(1<<i)||s&&(!sameStack(s,item)||s.n>=ITEMS[s.id].limit))continue;
+       if((s?.n||0)<least){chosen=i;least=s?.n||0}}
+     if(chosen<0)break;if(bag[chosen])bag[chosen].n++;else bag[chosen]=copyStack(item,1);left--;
+   }return left;
+ }
+ return insertStack(bag,item,bag.map((_,i)=>i));
+}
+function redBinChange(n){if(n)redTouch(n)}
+function redConsume(bag,i){if(--bag[i].n===0)bag[i]=null}
+function redSend(n,item,dispense=false){
+ const p=redPos(n,n.dir),[x,y,z]=p;if(!chunkAt(x,z)||y<MIN_Y||y>MAX_Y)return false;
+ const bag=redBagAt(...p),dest=redAt(...p);
+ if(bag){if(redInsert(bag,item,dest))return false;redBinChange(dest);return true}
+ if(dispense){
+   if(item.id===RS.cart&&redRails.has(idAt(...p))){redSpawnCart(x,y,z,n.dir);return true}
+   if([77,55].includes(item.id)){const d=redDirs[n.dir],mesh=new THREE.Mesh(shotGeo,shotMaterial(item.id===77?'#dac59e':'#ffaf68'));
+     mesh.scale.set(.07,.07,.29);mesh.position.set(n.x+d[0]*.65,n.y+d[1]*.65,n.z+d[2]*.65);
+     scene.add(mesh);shots.push({mesh,id:item.id===77?76:54,damage:3,ttl:1.7,v:new THREE.Vector3(...d).multiplyScalar(13)});return true}
+   if(item.id===239&&!idAt(...p)){if(redInsert(n.bin,newStack(240),n))return false;put(x,y,z,16);return true}
+   if(item.id===240&&idAt(...p)===16){if(redInsert(n.bin,newStack(239),n))return false;del(x,y,z);return true}
+   if(ITEMS[item.id].block&&!idAt(...p)&&!redNoCreative.has(item.id)&&!redDoors.has(item.id)&&redHasSupport(item.id,x,y,z)){
+     put(x,y,z,item.id);return true;
+   }
+ }
+ if(solid(x,y,z))return false;
+ const d=redDirs[n.dir],drop=createDrop(n.x+d[0]*.7,n.y+d[1]*.68+.05,n.z+d[2]*.7,item);
+ drop.vx=d[0]*1.45;drop.vz=d[2]*1.45;drop.vy=d[1]*1.45+.7;return true;
+}
+function redOutput(n){
+ if(n.id===RS.crafter){
+   const r=matchRecipe(n.bin,'bench');if(!r)return;
+   const p=redPos(n,n.dir),dst=redAt(...p),bag=redBagAt(...p),result=newStack(r.out,r.n);
+   if(!chunkAt(p[0],p[2])||p[1]<MIN_Y||p[1]>MAX_Y)return;
+   if(bag){
+     const preview=bag.map(s=>copyStack(s));if(redInsert(preview,result,dst))return;
+     for(let i=0;i<preview.length;i++)bag[i]=preview[i];redBinChange(dst);
+   }else if(!solid(...p)){const v=redDirs[n.dir];createDrop(n.x+v[0]*.75,n.y+v[1]*.75+.03,n.z+v[2]*.75,result)}
+   else return;
+   for(let i=0;i<n.bin.length;i++)if(n.bin[i])redConsume(n.bin,i);redTouch(n);return;
+ }
+ const i=n.bin.findIndex(Boolean);if(i<0)return;
+ const s=copyStack(n.bin[i],1);
+ // Free the input position before adding a returned capsule, then roll back on obstruction.
+ redConsume(n.bin,i);
+ if(!redSend(n,s,n.id===RS.dispenser)){if(n.bin[i])n.bin[i].n++;else n.bin[i]=s;return}
+ redTouch(n);
+}
+function redHopper(n){
+ if(n.cool||n.power)return;
+ const p=redPos(n,n.dir),dst=redAt(...p),to=redBagAt(...p),from=redBagAt(n.x,n.y+1,n.z);let moved=false;
+ if(to&&to!==n.bin){const i=n.bin.findIndex(s=>s&&redInsert(to,copyStack(s,1),dst)===0);
+   if(i>=0){redConsume(n.bin,i);redBinChange(dst);moved=true}}
+ if(from){const i=from.findIndex(s=>s&&redInsert(n.bin,copyStack(s,1))===0);
+   if(i>=0){redConsume(from,i);redBinChange(redAt(n.x,n.y+1,n.z));moved=true}}
+ else{
+   const set=groundByChunk.get(n.ck);
+   if(set)for(const d of set){
+     if(Math.abs(d.x-n.x)>.54||Math.abs(d.z-n.z)>.54||d.y<n.y+.28||d.y>n.y+1.48)continue;
+     const left=redInsert(n.bin,d.stack);if(left===d.stack.n)continue;d.stack.n=left;
+     if(!left){unindexDrop(d);hideDrop(d)}moved=true;break;
+   }
+ }
+ if(moved){n.cool=8;redTouch(n)}
+}
+function redImmovable(id){return id===72||!safeSpatial(id)&&id!==RS.block||[16,66,65,67,68,81,82,83,87].includes(id)||redParts.has(id)&&!redStatic.has(id)&&id!==RS.block}
+function redMoveGroup(seed,dir,skip=null){
+ const v=redDirs[dir],plan=new Map(),todo=[seed];let blocked=false;
+ const add=(p,side=false,glue=0)=>{
+   const k=key(...p);if(plan.has(k)||skip===k&&side)return;
+   if(!chunkAt(p[0],p[2])||p[1]<MIN_Y||p[1]>MAX_Y||skip===k){blocked=true;return}
+   const id=idAt(...p);if(!id)return;
+   if(side&&redGlass.has(glue)&&redGlass.has(id)&&glue!==id)return;
+   if(redImmovable(id)){if(!side)blocked=true;return}
+   if(plan.size>=12){blocked=true;return}plan.set(k,{p,id});todo.push(p);
+ };
+ const first=idAt(...seed);if(!first)return [];todo.length=0;add(seed);
+ while(todo.length&&!blocked){
+   const p=todo.pop(),id=idAt(...p);add(p.map((x,i)=>x+v[i]));
+   if(redGlass.has(id))for(let f=0;f<6;f++){
+     if(f===dir)continue;const w=redDirs[f];add(p.map((x,i)=>x+w[i]),true,id);
+   }
+ }
+ return blocked?null:[...plan.values()].sort((a,b)=>v[0]*(b.p[0]-a.p[0])+v[1]*(b.p[1]-a.p[1])+v[2]*(b.p[2]-a.p[2]));
+}
+function redPiston(n,extend){
+ const front=redPos(n,n.dir),[x,y,z]=front;if(!chunkAt(x,z)||y<MIN_Y||y>MAX_Y)return;
+ if(!extend){
+   if(idAt(...front)===RS.head)del(...front);n.extended=false;redTouch(n);
+   if(n.id!==RS.sticky)return;
+ }
+ const dir=extend?n.dir:redOpp[n.dir],start=extend?front:redPos(n,n.dir,2),v=redDirs[dir];
+ if(!extend&&(!idAt(...start)||redImmovable(idAt(...start))))return;
+ const plan=redMoveGroup(start,dir,key(n.x,n.y,n.z));if(!plan)return;
+ if(extend){
+   const occupies=(p)=>Math.abs(player.x-p[0])<.5+radius&&Math.abs(player.z-p[2])<.5+radius&&player.feet<p[1]+.5&&player.feet+body>p[1]-.5;
+   if([front,...plan.map(({p})=>p.map((s,i)=>s+v[i]))].some(occupies)){
+     const nx=player.x+v[0],ny=player.feet+v[1],nz=player.z+v[2];if(collides(nx,ny,nz))return;
+     player.x=nx;player.feet=ny;player.z=nz;updateCamera();
+   }
+ }
+ for(const {p,id}of plan){const dest=p.map((x,i)=>x+v[i]);put(...dest,id);del(...p)}
+ if(extend){put(...front,RS.head);const h=redAt(...front);h.dir=n.dir;n.extended=true;redTouch(h);redTouch(n)}
+ redVibration(n.x,n.y,n.z,10);
+}
+function redNote(n,bell=false){
+ const names=['Фа♯','Соль','Соль♯','Ля','Ля♯','Сі','До','До♯','Ре','Ре♯','Мі','Фа'];
+ if(view==='game'&&Math.hypot(n.x-player.x,n.z-player.z)<12)notify(bell?'Дзвін':'Нота · '+names[n.mode%12]+' · '+(n.mode+1)+'/25');
+ if(!soundOn)return;try{
+   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audioContext||=new Audio();
+   const ctx=audioContext,t=ctx.currentTime,o=ctx.createOscillator(),gain=ctx.createGain(),base=idAt(n.x,n.y-1,n.z);
+   const vol=.055*Math.max(0,1-Math.hypot(n.x-player.x,n.z-player.z)/26);if(!vol)return;
+   o.type=bell?'sine':LOG_IDS.has(base)||BOARD_IDS.has(base)?'triangle':base===3||base===19?'square':'sine';o.frequency.value=bell?784:185*2**(n.mode/12);
+   gain.gain.setValueAtTime(vol,t);gain.gain.exponentialRampToValueAtTime(.0001,t+(bell?.8:.34));
+   o.connect(gain);gain.connect(ctx.destination);o.start(t);o.stop(t+(bell?.82:.36));
+ }catch{}
+}
+function redBlast(n){
+ const {x,y,z}=n;del(x,y,z);
+ for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(let dz=-2;dz<=2;dz++){
+   if(dx*dx+dy*dy+dz*dz>5)continue;const p=[x+dx,y+dy,z+dz],id=idAt(...p);
+   if(!id||redImmovable(id)||id===RS.block)continue;del(...p);if(!state.creative)createDrop(...p,newStack(id===RS.ore?RS.dust:id));
+ }
+ burst({x,y,z,id:RS.charge});redVibration(x,y,z,15);soundFX('break');
+}
+function redActuate(n){
+ const id=n.id;
+ if(redIsSource(id)||id===RS.dust||id===RS.upper||id===RS.head||id===RS.rail||id===RS.string)return;
+ const input=redRails.has(id)?n.railPower||0:redMax(n),rising=input>0&&!n.lastInput;
+ if(redDoors.has(id)){
+   if(input&&!n.lastInput||!input&&n.lastInput)n.manual=false;
+   const open=!!input||n.manual;
+   if(n.open!==open){n.open=open;redTouch(n);const up=redAt(n.x,n.y+1,n.z);if(up?.id===RS.upper)redTouch(up)}
+ }else if(id===RS.lamp)n.lit=!!input;
+ else if(id===RS.bulb&&rising){n.lit=!n.lit;redTouch(n)}
+ else if((id===RS.sticky||id===RS.piston)&&!!input!==n.extended)redPiston(n,!!input);
+ else if((id===RS.note||id===RS.bell)&&rising)redNote(n,id===RS.bell);
+ else if((id===RS.dispenser||id===RS.dropper||id===RS.crafter)&&rising)redOutput(n);
+ else if(id===RS.charge){if(rising&&!n.timer)n.timer=25;else if(n.timer&&--n.timer===0){redBlast(n);return}}
+ else if(id===RS.relay){
+   const m=machines.get(key(...redPos(n,n.dir)));if(m&&m.id!==88){
+     if(n.wasEnabled===undefined)n.wasEnabled=m.enabled;
+     if(m.enabled!==!!input){m.enabled=!!input;networkDirty=true}
+   }
+ }
+ n.lastInput=input;redGivePower(n,input);if(id===RS.hopper)redHopper(n);
+}
+function redHit(n,pos,vel){
+ if(!n)return;
+ if(n.id===RS.woodButton){n.timer=15;n.target=15;return}
+ if(n.id!==RS.target)return;
+ const axis=[Math.abs(vel.x),Math.abs(vel.y),Math.abs(vel.z)],largest=axis.indexOf(Math.max(...axis));
+ const off=[Math.abs(pos.x-n.x),Math.abs(pos.y-n.y),Math.abs(pos.z-n.z)].filter((_,i)=>i!==largest);
+ n.target=Math.max(1,15-Math.floor(Math.max(...off)*30));n.timer=10;
+}
+
+function redRailNeighbor(n,f){
+ const [x,y,z]=redPos(n,f);
+ for(const dy of [0,1,-1]){const rail=redAt(x,y+dy,z);if(rail&&redRails.has(rail.id)&&redActive(rail))return rail}
+ return null;
+}
+function redRailEnds(n){
+ const all=[];for(let f=0;f<4;f++)if(redRailNeighbor(n,f))all.push(f);
+ const axis=n.dir%2;
+ if(!all.length)return [axis,axis+2];
+ if(all.length===1)return [all[0],redOpp[all[0]]];
+ if(all.length===2)return all;
+ if(redMax(n)>0){const main=all.includes(n.dir)?n.dir:all[0];return [main,all.find(f=>f!==main&&f!==redOpp[main])]}
+ return all.includes(axis)&&all.includes(axis+2)?[axis,axis+2]:all.includes(1-axis)&&all.includes(3-axis)?[1-axis,3-axis]:all.slice(0,2);
+}
+function redTrack(n,f){
+ const next=redRailNeighbor(n,f);return next&&redRailEnds(next).includes(redOpp[f])?next:null;
+}
+function redRailPower(nodes){
+ const groups=[RS.powerRail,RS.actRail];
+ for(const id of groups){
+   const wave=[];for(const n of nodes)if(n.id===id){n.railPower=redMax(n)>0?9:0;if(n.railPower)wave.push(n)}
+   for(let i=0;i<wave.length;i++){
+     const n=wave[i];if(n.railPower<2)continue;
+     for(const f of redRailEnds(n)){const next=redTrack(n,f);
+       if(next?.id===id&&next.railPower<n.railPower-1){next.railPower=n.railPower-1;wave.push(next)}}
+   }
+ }
+}
+const cartMaterials={};
+function redCartBody(){
+ const g=new THREE.Group(),part=(x,y,z,w,h,l,c)=>{
+   const m=new THREE.Mesh(unitCube,cartMaterials[c]||=(new THREE.MeshLambertMaterial({color:c})));
+   m.position.set(x,y,z);m.scale.set(w,h,l);g.add(m);
+ };
+ part(0,.13,0,.66,.16,.83,0x586965);
+ for(const x of [-.34,.34]){part(x,.30,0,.09,.38,.87,0x9aaba3);for(const z of [-.28,.28])part(x,.06,z,.14,.17,.17,0x454e49)}
+ for(const z of [-.42,.42])part(0,.30,z,.72,.38,.08,0xa2b2a7);
+ return g;
+}
+function redSpawnCart(x,y,z,dir=0){
+ if(redCarts.some(c=>Math.hypot(c.x-x,c.z-z)<.65&&Math.abs(c.y-y)<1))return false;
+ redCarts.push({x,y,z,ax:x,ay:y,az:z,dir:dir%4,at:0,speed:0,body:null});return true;
+}
+function redDismount(){
+ const c=redRide;if(!c)return;redRide=null;
+ for(const [dx,dz]of [[1,0],[-1,0],[0,1],[0,-1],[0,0]]){
+   const h=(topBlock(Math.round(c.x+dx),Math.round(c.z+dz))?.y??Math.round(c.y))+.51;
+   if(!collides(c.x+dx,h,c.z+dz)){player.x=c.x+dx;player.feet=h;player.z=c.z+dz;break}
+ }
+ player.peak=player.feet;player.vy=0;updateCamera();
+}
+function redCartInteraction(remove=false){
+ const dir=eyeRay(),eyePos=eyePoint();let best=null,near=aimed?.dist??5;
+ for(const c of redCarts){
+   const p=new THREE.Vector3(c.x,c.y-.18,c.z).sub(eyePos),d=p.dot(dir);
+   if(d<0||d>near+.32||p.lengthSq()-d*d>.42)continue;best=c;near=d;
+ }
+ if(!best)return false;
+ if(remove){
+   if(redRide===best)redDismount();if(best.body)scene.remove(best.body);
+   redCarts.splice(redCarts.indexOf(best),1);if(!state.creative)createDrop(best.x,best.y+.1,best.z,newStack(RS.cart));
+ }else if(redRide===best)redDismount();
+ else{redRide=best;notify('Вагонетка · W штовхнути, пробіл зійти')}
+ return true;
+}
+function tickCarts(dt){
+ for(const c of redCarts){
+   const n=redAt(c.ax,c.ay,c.az),loaded=!!chunkAt(c.ax,c.az);
+   if(!loaded){if(c.body)c.body.visible=false;continue}
+   if(!n||!redRails.has(n.id)){
+     if(redRide===c)redDismount();if(!state.creative)createDrop(c.x,c.y,c.z,newStack(RS.cart));if(c.body)scene.remove(c.body);c.removed=true;continue;
+   }
+   let ends=redRailEnds(n);if(!ends.includes(c.dir))c.dir=ends[0];
+   if(redRide===c&&keys.has('KeyW'))c.speed=Math.max(c.speed,2.5);
+   if(n.id===RS.powerRail)c.speed=n.power?Math.min(7,c.speed+4.5*dt):Math.max(0,c.speed-10*dt);
+   else c.speed=Math.max(0,c.speed-.16*dt);
+   if(n.id===RS.actRail&&n.power&&redRide===c)redDismount();
+   let next=redTrack(n,c.dir);
+   if(!next&&c.at===0&&c.speed&&redTrack(n,redOpp[c.dir])){c.dir=redOpp[c.dir];next=redTrack(n,c.dir)}
+   if(!next){c.at=0;c.speed=0}
+   else{
+     c.at+=dt*c.speed/Math.hypot(next.x-n.x,next.y-n.y,next.z-n.z);
+     if(c.at>=1){c.ax=next.x;c.ay=next.y;c.az=next.z;c.at=0;ends=redRailEnds(next);c.dir=ends.find(f=>f!==redOpp[c.dir])??redOpp[c.dir];
+       c.x=next.x;c.y=next.y;c.z=next.z}
+     else{c.x=n.x+(next.x-n.x)*c.at;c.y=n.y+(next.y-n.y)*c.at;c.z=n.z+(next.z-n.z)*c.at}
+   }
+   if(!c.body){c.body=redCartBody();scene.add(c.body)}
+   c.body.visible=true;c.body.position.set(c.x,c.y-.42,c.z);c.body.rotation.y=-c.dir*Math.PI/2;c.body.updateMatrixWorld(true);
+   if(redRide===c){player.x=c.x;player.z=c.z;player.feet=c.y-.10;player.peak=player.feet;player.vy=0;updateCamera()}
+ }
+ for(let i=redCarts.length-1;i>=0;i--)if(redCarts[i].removed)redCarts.splice(i,1);
+}
+
+const redNumbers={dir:[0,5],attach:[0,5],mode:[0,24],power:[0,15],produced:[0,15],timer:[0,64],cool:[0,64],lastInput:[0,15],target:[0,15],pending:[0,4],level:[0,15],frequency:[0,15],disabled:[0,511],version:[0,Number.MAX_SAFE_INTEGER]};
+const redBools=['manual','open','lit','extended','event','wasEnabled'];
+function redRecord(){
+ const nodes=[];
+ for(const n of circuits.values()){
+   const payload={id:n.id};for(const k of Object.keys(redNumbers))payload[k]=n[k];
+   for(const k of redBools)if(typeof n[k]==='boolean')payload[k]=n[k];
+   if(n.watch!==null)payload.watch=n.watch;if(n.bin)payload.bin=n.bin.map(s=>copyStack(s));nodes.push([n.x,n.y,n.z,payload]);
+ }
+ return {nodes,carts:redCarts.map(c=>[c.x,c.y,c.z,c.ax,c.ay,c.az,c.dir,c.at,c.speed]),summons:[...redSummons.values()].map(a=>[a.key,a.spec,a.x,a.y,a.z]),seq:redSummonSeq};
+}
+function redRead(data,changes){
+ if(data===undefined)return {nodes:[],carts:[],summons:[],seq:0};
+ if(!data||!Array.isArray(data.nodes)||!Array.isArray(data.carts)||!Array.isArray(data.summons))throw Error('Пошкоджено схеми редстоуну');
+ const nodes=[],seen=new Set(),summons=[],ids=new Set();
+ for(const row of data.nodes){
+   const k=positionKey(row),[x,y,z,r]=row;if(!r||!redBlocks[r.id]||redStatic.has(r.id)||seen.has(k))throw Error('Невідомий редстоуновий механізм');
+   if(changes.get(chunkId(Math.floor(x/16),Math.floor(z/16)))?.get(localIndex(x,y,z))!==r.id)throw Error('Механізм не відповідає блоку світу');
+   const n=redInit(r.id,x,y,z);
+   for(const [field,[min,max]]of Object.entries(redNumbers)){
+     if(!Number.isSafeInteger(r[field])||r[field]<min||r[field]>max)throw Error('Пошкоджено стан сигналу');n[field]=r[field];
+   }
+   if(!redVertical.has(n.id)&&![RS.head,RS.upper].includes(n.id)&&n.dir>3||n.id===RS.repeater&&(n.mode<1||n.mode>4))throw Error('Неприпустима орієнтація чи затримка');
+   for(const field of redBools)if(r[field]!==undefined){if(typeof r[field]!=='boolean')throw Error('Пошкоджено механізм');n[field]=r[field]}
+   if(r.watch!==undefined){if(typeof r.watch!=='string'||r.watch.length>90)throw Error('Пошкоджено спостерігач');n.watch=r.watch}
+   if(n.bin)n.bin=readSlots(r.bin,n.bin.length);seen.add(k);nodes.push(n);
+ }
+ for(const [ck,updates]of changes){
+   const [cx,cz]=ck.split(',').map(Number);
+   for(const [i,id]of updates)if(redParts.has(id)&&!redStatic.has(id)&&!seen.has(key(cx*16+(i&15),MIN_Y+(i>>8),cz*16+((i>>4)&15))))throw Error('Бракує стану редстоунового блока');
+ }
+ for(const s of data.summons){
+   if(!Array.isArray(s)||s.length!==5||typeof s[0]!=='string'||!/^egg:[1-9][0-9]{0,14}$/.test(s[0])||ids.has(s[0])||!Object.values(redEggs).includes(s[1])||
+     !safeCoordinate(s[2])||!safeCoordinate(s[4])||!Number.isFinite(s[3])||s[3]<MIN_Y-1||s[3]>MAX_Y+1)throw Error('Пошкоджено викликану істоту');
+   ids.add(s[0]);summons.push({key:s[0],spec:s[1],x:s[2],y:s[3],z:s[4]});
+ }
+ const carts=data.carts.map(s=>{
+   if(!Array.isArray(s)||s.length!==9||!s.every(Number.isFinite))throw Error('Пошкоджено вагонетку');
+   const [x,y,z,ax,ay,az,dir,at,speed]=s;
+   if(!safeCoordinate(ax)||!safeCoordinate(az)||!Number.isInteger(ay)||ay<MIN_Y||ay>MAX_Y||!Number.isInteger(dir)||dir<0||dir>3||at<0||at>=1||speed<0||speed>8||
+     Math.max(Math.abs(x-ax),Math.abs(y-ay),Math.abs(z-az))>1.01)throw Error('Пошкоджено колію');
+   return {x,y,z,ax,ay,az,dir,at,speed,body:null};
+ });
+ const seq=data.seq;if(!Number.isSafeInteger(seq)||seq<0||summons.some(a=>Number(a.key.slice(4))>seq))throw Error('Пошкоджено облік істот');
+ return {nodes,carts,summons,seq};
+}
+function redRestore(s){
+ for(const n of s.nodes)redIndex(n);for(const c of s.carts)redCarts.push(c);
+ for(const a of s.summons)redSummons.set(a.key,a);redSummonSeq=s.seq;
+}
+
 const STORAGE='block_world_frontier_v4',OLDER_KEYS=['block_world_plus_v3','block_world_plus_v2'];
 let entered=false,everSaved=false,lastRevision=0,dbPromise=null,saveWarning=false;
 function finiteIn(value,fallback,min,max){return Number.isFinite(value)?clamp(value,min,max):fallback}
@@ -2650,7 +3537,8 @@ function unpackObjects(rows,decode){
   const m=new Map();for(const row of rows)m.set(positionKey(row),decode(row[3]));return m;
 }
 function parseRecord(record){
-  if(!record||![2,3,4,5].includes(record.version))throw Error('Непідтримувана версія світу');
+  if(record?.version===6&&(!record.redstone||!Array.isArray(record.redstone.nodes)))throw Error('Пошкоджено схеми редстоуну');
+  if(!record||![2,3,4,5,6].includes(record.version))throw Error('Непідтримувана версія світу');
   const old=record.version<4,land=old?migrateLand(record.blocks):parseTerrain(record.land,true);
   const changes=old?new Map():parseTerrain(record.changes),d=freshState();
   if(record.version===2)migrateBag(record,d);
@@ -2678,13 +3566,14 @@ function parseRecord(record){
   const dormant=new Map();for(const row of record.absent||[]){if(!Array.isArray(row)||typeof row[0]!=='string'||!Number.isFinite(row[1]))throw Error('Некоректні дані істот');if(row[1]>d.elapsed)dormant.set(row[0],row[1])}
   const industry=unpackObjects(record.machines||[],restoreMachine);
   for(const [k,n]of industry){[n.x,n.y,n.z]=k.split(',').map(Number);const change=changes.get(chunkId(Math.floor(n.x/16),Math.floor(n.z/16)))?.get(localIndex(n.x,n.y,n.z));if(change!==n.id)throw Error('Машина не збігається з блоком світу')}
-  return {data:d,land,changes,industry,ground:decodeGround(record.ground??[]),seed:finiteIn(record.seed,23791,-1e10,1e10),pose,stamp:finiteIn(record.stamp,0,0,Number.MAX_SAFE_INTEGER),
+  return {data:d,land,changes,industry,red:redRead(record.redstone,changes),ground:decodeGround(record.ground??[]),seed:finiteIn(record.seed,23791,-1e10,1e10),pose,stamp:finiteIn(record.stamp,0,0,Number.MAX_SAFE_INTEGER),
     boxes:unpackObjects(record.boxes||[],s=>readSlots(s,18)),packs:unpackObjects(record.packs||[],readReserve),
     plants:unpackObjects(record.plants||[],v=>{if(!Number.isFinite(v))throw Error('Пошкоджені посіви');return v}),dormant};
 }
 function loadParsed(next){
   clearWorld();Object.assign(state,next.data);worldSeed=next.seed;lastRevision=Math.max(lastRevision,next.stamp);
   for(const [dest,source]of [[legacyLand,next.land],[edits,next.changes],[chests,next.boxes],[lostPacks,next.packs],[crops,next.plants],[absentUntil,next.dormant],[machines,next.industry]])for(const [k,v]of source)dest.set(k,v);
+  redRestore(next.red);
   for(const d of next.ground)indexDrop(d);
   settleGrid();if(next.pose){Object.assign(player,next.pose);syncStream(player.x,player.z,true)}else spawn();
   growCrops();createAnimals();rebuildAll();entered=true;everSaved=true;saveWarning=false;
@@ -2692,7 +3581,7 @@ function loadParsed(next){
 function loadRecord(record){loadParsed(parseRecord(record))}
 const objectRows=m=>Array.from(m,([k,v])=>[...k.split(',').map(Number),v]);
 function recordWorld(){
-  return {version:5,ground:encodeGround(),creativeImplants:state.creativeGear,difficulty:state.difficulty,machines:objectRows(machines),seed:worldSeed,stamp:lastRevision,land:objectRows(legacyLand),
+  return {version:6,redstone:redRecord(),ground:encodeGround(),creativeImplants:state.creativeGear,difficulty:state.difficulty,machines:objectRows(machines),seed:worldSeed,stamp:lastRevision,land:objectRows(legacyLand),
     changes:Array.from(edits,([k,v])=>[...k.split(',').map(Number),Array.from(v).flat()]),
     bag:state.bag,creativeBag:state.creativeBag,reserve:state.reserve,creativeReserve:state.creativeReserve,selectedSlot:state.selected,
     creative:state.creative,flying:state.flying,elapsed:state.elapsed,goals:state.goals,waypoint:state.waypoint,checkpoint:state.checkpoint,
@@ -2827,6 +3716,7 @@ function physics(dt){
   const turn=(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0);
   const tilt=(keys.has('ArrowUp')?1:0)-(keys.has('ArrowDown')?1:0);
   player.yaw-=turn*dt*1.8;player.pitch=clamp(player.pitch+tilt*dt*1.3,-1.52,1.52);
+  if(redRide){updateCamera();return}
   const fwd=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0),side=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0);
   const len=Math.hypot(fwd,side)||1,shift=keys.has('ShiftLeft')||keys.has('ShiftRight'),speed=(shift&&!state.flying&&state.hunger>1?7.8:4.8)*(hasImplant(89)?1.30:hasImplant(91)&&waterAtFeet(player.x,player.feet,player.z)?1.55:1);
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
@@ -2864,21 +3754,26 @@ function castBlock(reach=hasImplant(96)?8.5:6.5,onlySolid=false){
   const ix=dx===0?Infinity:Math.abs(1/dx),iy=dy===0?Infinity:Math.abs(1/dy),iz=dz===0?Infinity:Math.abs(1/dz);
   let tx=dx===0?Infinity:(x+.5*sx-px)/dx,ty=dy===0?Infinity:(y+.5*sy-py)/dy,tz=dz===0?Infinity:(z+.5*sz-pz)/dz;
   while(dist<=reach){
-    const b=get(x,y,z);if(b&&dist>0&&(!onlySolid||!PASSABLE.has(b.id)))return {b,n,dist};
+    const b=get(x,y,z);if(b&&(!onlySolid||solid(x,y,z))){
+      const node=redParts.has(b.id)&&!redStatic.has(b.id)?redAt(x,y,z):null;
+      if(node){const part=redIntersection(node,px,py,pz,dx,dy,dz,dist,Math.min(tx,ty,tz,reach));if(part&&part.t>0)return {b,n:part.n,dist:part.t}}
+      else if(dist>0)return {b,n,dist};
+    }
     if(tx<=ty&&tx<=tz){x+=sx;dist=tx;tx+=ix;n=[-sx,0,0]}
     else if(ty<=tz){y+=sy;dist=ty;ty+=iy;n=[0,-sy,0]}
     else{z+=sz;dist=tz;tz+=iz;n=[0,0,-sz]}
   }return null;
 }
-const stoneIds=new Set([3,8,11,12,13,14,19,30,31,32,43,44,45,46,74,193,194,195,196,...MAT_RANGE,...Object.keys(MACHINES).map(Number)]),woodIds=new Set([...LOG_IDS,...BOARD_IDS,21,39,68]),softIds=new Set([1,2,6,10,17,73,81]);
+const stoneIds=new Set([RS.ore,3,8,11,12,13,14,19,30,31,32,43,44,45,46,74,193,194,195,196,...MAT_RANGE,...Object.keys(MACHINES).map(Number)]),woodIds=new Set([...LOG_IDS,...BOARD_IDS,21,39,68]),softIds=new Set([1,2,6,10,17,73,81]);
 function digInfo(id){
   const held=ITEMS[selectedItem()?.id];if(!state.creative&&POWERED[held?.id]&&selectedItem().d<=1)return {seconds:Infinity,hint:'Потрібен зарядник'};
+  if(id===RS.head)return {seconds:Infinity,hint:'Зруйнуй основу поршня'};
   if(id===87)return {seconds:Infinity,hint:'ПКМ · забрати речі'};
   if(id===72&&!state.creative)return {seconds:Infinity,hint:'Тверда основа світу'};
   if(state.creative)return {seconds:0,hint:''};
   if(id===16||id===66)return {seconds:Infinity,hint:id===66?'Гаряча лава':'Вода'};
   const preferred=stoneIds.has(id)?'pick':woodIds.has(id)?'axe':softIds.has(id)?'shovel':'';
-  const required=({12:2,13:3,14:3,45:2,46:2})[id]||1;
+  const required=({[RS.ore]:2,12:2,13:3,14:3,45:2,46:2})[id]||1;
   if(preferred==='pick'&&(held?.kind!=='pick'||held.tier<required))return {seconds:Infinity,hint:'Потрібна '+(required===1?'кирка':required===2?'кам’яна кирка':'залізна кирка')};
   if(LOG_IDS.has(id)&&held?.kind!=='axe')return {seconds:Infinity,hint:'Потрібна сокира'};
   const base=stoneIds.has(id)?1.62:woodIds.has(id)?1.08:softIds.has(id)?.48:id===33||id===35?.09:.22;
@@ -2892,8 +3787,10 @@ function retarget(){
     const hint=digInfo(b.id).hint,interact=MACHINES[b.id]||STATION_BLOCKS[b.id]||[68,67,87].includes(b.id);
     label=ITEMS[b.id].name+(interact?' · '+(coarse?'відкрити':'ПКМ'):hint?' · '+hint:COLLECTION[b.id]||b.id===36?' · зібрати':'');
   }
+  if(aimed&&redBlocks[aimed.b.id])label+=redInfo(redAt(aimed.b.x,aimed.b.y,aimed.b.z));
   const creature=aimedCreature(aimed?Math.min(aimed.dist,10):10);
   if(creature){label=SPECIES[creature.species].name+(HOSTILES.has(creature.species)?' · '+Math.ceil(creature.hp)+' ❤':'');selection.visible=false}
+  const rotate=$('touchRotate');if(rotate){rotate.hidden=!coarse||!aimed||!redDirected.has(aimed.b.id)}
   if($('lookInfo').textContent!==label)$('lookInfo').textContent=label;
 }
 function stopDig(){mining=false;mineKey=null;mineTime=0;$('miningProgress').style.display='none'}
@@ -2911,10 +3808,13 @@ function tickMine(dt){
   if(harvestFeature(b)){cooldown=.13;mineKey=null;mineTime=0;retarget();return}
   if(filledDevice(machines.get(k))){stopDig();notify('Спершу звільни машину: предмети, комірки, шаблони та модулі');return}
   if(b.id===68&&chests.get(k)?.some(Boolean)){stopDig();notify('Спершу звільни скриню');return}
-  const found=newStack(b.id===1||b.id===73?2:b.id);
+  const node=redAt(b.x,b.y,b.z);
+  if(node?.bin?.some(Boolean)){stopDig();notify('Спершу звільни сховище механізму');return}
+  const dropID=b.id===RS.upper?idAt(b.x,b.y-1,b.z):b.id===RS.ore?RS.dust:b.id===1||b.id===73?2:b.id;
+  const found=ITEMS[dropID]?newStack(dropID,b.id===RS.ore?4+Math.floor(Math.random()*2):1):null;
   const tool=selectedItem();
   if(!state.creative){
-    createDrop(b.x,b.y+.04,b.z,found);
+    if(found)createDrop(b.x,b.y+.04,b.z,found);
     wearTool(tool);
   }
   if(b.id===68)chests.delete(k);
@@ -2922,13 +3822,18 @@ function tickMine(dt){
     const crop={x:b.x,y:b.y+1,z:b.z};spillBlock(crop,idAt(crop.x,crop.y,crop.z)===83?[[85,2],[84,2]]:[[84,1]]);
     crops.delete(key(b.x,b.y+1,b.z));del(b.x,b.y+1,b.z);
   }
-  crops.delete(k);del(b.x,b.y,b.z);burst(b);soundFX('mine');swing=1;cooldown=state.creative?.16:.10;
+  crops.delete(k);del(b.x,b.y,b.z);redVibration(b.x,b.y,b.z,12);burst(b);soundFX('mine');swing=1;cooldown=state.creative?.16:.10;
   mineKey=null;mineTime=0;$('miningProgress').style.display='none';drawBelt();updateHud();retarget();
 }
 function useWorld(){
   if(view!=='game')return;retarget();
   const s=selectedItem(),id=s?.id,b=aimed?.b,building=keys.has('ShiftLeft')||keys.has('ShiftRight');
+  if(redRide&&!building){redDismount();return}
+  if(!building&&redCartInteraction())return;
+  if(redEggs[id]){redSummon(redEggs[id],b);return}
+  if(id===RS.cart&&b&&redRails.has(b.id)){if(redSpawnCart(b.x,b.y,b.z,redFacing(RS.rail))){consumeSelected();drawBelt()}return}
   if(b&&!building){
+    if(redUse(redAt(b.x,b.y,b.z)))return;
     if(MACHINES[b.id]){const n=machines.get(key(b.x,b.y,b.z));if(n)openDevice(n);return}
     if(STATION_BLOCKS[b.id]){openInventory(STATION_BLOCKS[b.id]);return}
     if(b.id===68){openChest(b);return}if(b.id===87){recoverPack(b);return}if(b.id===67){sleepAt(b);return}
@@ -2944,8 +3849,9 @@ function useWorld(){
   if(!building&&(COLLECTION[b.id]||b.id===36)&&harvestFeature(b)){retarget();return}
   if(!s||!ITEMS[id].block){notify('Вибери будівельний блок на панелі');return}
   const n=aimed.n,x=b.x+n[0],y=b.y+n[1],z=b.z+n[2];if(get(x,y,z)||y<MIN_Y||y>MAX_Y)return;
-  if(player.x+radius>x-.5&&player.x-radius<x+.5&&player.z+radius>z-.5&&player.z-radius<z+.5&&player.feet<y+.5&&player.feet+body>y-.5){notify('Ти стоїш на цьому місці');return}
-  put(x,y,z,id);consumeSelected();soundFX('place');swing=.8;drawBelt();retarget();
+  if(!PASSABLE.has(id)&&player.x+radius>x-.5&&player.x-radius<x+.5&&player.z+radius>z-.5&&player.z-radius<z+.5&&player.feet<y+.5&&player.feet+body>y-.5){notify('Ти стоїш на цьому місці');return}
+  if(redPlace(id,x,y,z,n))return;
+  put(x,y,z,id);redVibration(x,y,z,12);consumeSelected();soundFX('place');swing=.8;drawBelt();retarget();
 }
 
 const invUI={category:'recipes',page:'pack',recipe:null,query:'',touchOne:false};
@@ -2995,7 +3901,7 @@ function updateMenu(){
   document.querySelectorAll('button.sound').forEach(b=>{b.innerHTML=glyph(soundOn?'sound':'mute')+(soundOn?'Звук увімкнено':'Звук вимкнено');b.setAttribute('aria-pressed',String(soundOn))});
 }
 function setView(value){
-  view=value;dialogRendered=false;if(value!=='dialog')activeChest=null;document.body.dataset.view=value;$('dialog').hidden=value!=='dialog';selection.visible=false;
+  view=value;dialogRendered=false;if(value!=='dialog'){activeChest=null;redFocus=null}document.body.dataset.view=value;$('dialog').hidden=value!=='dialog';selection.visible=false;
   $('tooltip').hidden=true;$('handGhost').hidden=true;keys.clear();stopDig();clearTimeout(fallbackTimer);pendingLook=null;touchLook=null;slotGesture=null;
 }
 function unlock(){if(document.pointerLockElement===canvas)document.exitPointerLock()}
@@ -3012,7 +3918,7 @@ function pause(){
 }
 function openSheet(type,title,kicker,icon,bodyHTML){
   returnView=view==='menu'?'menu':'game';setView('dialog');dialogType=type;unlock();
-  $('sheet').classList.toggle('lab-sheet',type==='device'||type==='implant');
+  $('sheet').classList.toggle('lab-sheet',type==='device'||type==='implant'||type==='signal'||type==='redguide');
   $('sheet').classList.toggle('compact',type!=='inventory');$('sheet').classList.toggle('chest-open',type==='inventory'&&!!activeChest);$('sheetTitle').textContent=title;$('sheetKicker').textContent=kicker;
   $('sheetIcon').dataset.icon=icon;$('sheetBody').innerHTML=bodyHTML;$('sheetBody').scrollTop=0;$('close').focus({preventScroll:true});
 }
@@ -3076,7 +3982,7 @@ function drawBook(){
   $('recipesTab').classList.toggle('on',!catalog);$('catalogTab')?.classList.toggle('on',catalog);
   detail.hidden=false;
   if(catalog){
-    const items=Object.values(ITEMS).filter(it=>it.id!==87&&it.name.toLocaleLowerCase('uk').includes(q));
+    const items=Object.values(ITEMS).filter(it=>it.id!==87&&!redNoCreative.has(it.id)&&(it.name.toLocaleLowerCase('uk').includes(q)||(redParts.has(it.id)||it.id===RS.cart)&&['редстоун','редстоуновий','redstone'].includes(q)));
     list.innerHTML=items.length?'<div class="catalog-grid">'+items.map(it=>'<button class="catalog-row" data-catalog="'+it.id+'">'+iconHTML(it.id)+'<b>'+it.name+'</b></button>').join('')+'</div>':'<p class="no-results">Предметів не знайдено</p>';
     detail.textContent='Вибери предмет для активної комірки швидкої панелі. Будівельні блоки в цьому режимі безлімітні.';return;
   }
@@ -3138,8 +4044,8 @@ $('sheetBody').addEventListener('click',e=>{
 function openMap(){frontierMap()}
 function openJournal(){
   const content=GOALS.filter(g=>state.goals.includes(g[0])||availableGoal(g)).map(([key,title,id,tip])=>'<div class="journal-step '+(state.goals.includes(key)?'done':'')+'">'+iconHTML(id)+'<div><b>'+(state.goals.includes(key)?'✓ ':'')+title+'</b><small>'+tip+'</small></div></div>').join('');
-  const factoryHelp='<details class="lab-details"><summary>Як запустити завод і МЕ-мережу</summary><p>1. Знайди гевею в лісі. З колоди та камінця зроби латекс, у печі з вугіллям отримай гуму.</p><p>2. Скрафти паливний генератор і дробарку. Постав їх поруч або з’єднай мідним кабелем. Подай вугілля в генератор, а руду — у дробарку. Забери пил та виплав його в електропечі.</p><p>3. Заряди істинний кварц і зроби флюїкс. Надрукуй процесори в написувачі. З’єднай МЕ-приймач, накопичувач, комірку пам’яті й термінал із живленням.</p><p>4. Запиши рецепт у терміналі шаблонів. Під’єднай процесор та молекулярний складальник, поклади складники в МЕ і замов результат у терміналі крафту.</p></details>';
-  openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+factoryHelp+content+'</div>');
+  const factoryHelp='<button id="journalRed" class="ghost red-guide-link">Редстоун · схеми та механізми</button><details class="lab-details"><summary>Як запустити завод і МЕ-мережу</summary><p>1. Знайди гевею в лісі. З колоди та камінця зроби латекс, у печі з вугіллям отримай гуму.</p><p>2. Скрафти паливний генератор і дробарку. Постав їх поруч або з’єднай мідним кабелем. Подай вугілля в генератор, а руду — у дробарку. Забери пил та виплав його в електропечі.</p><p>3. Заряди істинний кварц і зроби флюїкс. Надрукуй процесори в написувачі. З’єднай МЕ-приймач, накопичувач, комірку пам’яті й термінал із живленням.</p><p>4. Запиши рецепт у терміналі шаблонів. Під’єднай процесор та молекулярний складальник, поклади складники в МЕ і замов результат у терміналі крафту.</p></details>';
+  openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+factoryHelp+content+'</div>');$('journalRed').onclick=openRedGuide;
 }
 function openHelp(){
   const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ПКМ','Їжа, спорядження, магія']];
@@ -3163,7 +4069,7 @@ function openSettings(){
     <details class="mod-pack"><summary>Повні моди для Minecraft Java</summary><p>Профіль CurseForge для Minecraft Java 1.12.2 містить Applied Energistics 2 та IndustrialCraft 2. Імпортуй ZIP як профіль у CurseForge. Браузерний світ і світ Java зберігаються окремо.</p><a class="mod-download" download="MineCub-Forge.zip" href="data:application/zip;base64,UEsDBBQAAAAIAAAAfF22a1TxIQEAABQCAAANAAAAbWFuaWZlc3QuanNvboVQQUrEMBTdzylC1jW0SW2rW90Izk7cyCxik45R29RMKwxDQQXxAuIBPIIg6GLukF7Bk/gnnakdBN38kPf+e7z3FyOEcK4KmRqeVXgfLQAA6FaamdIFADggASUUex2Ra3GsuQAauDOHobXI8UqsNJk2U7kThIQysktoEvlrvdspjcq5mcNiZWq5xhv3TmA2ngvFC5XJWXUyL+XKsg851qLk6RXe2jrt8wYOL3juVGNQHdTn6OvuGdlX+94+2mX70j7Zpf2wn6i9t2/wfejMtkr7pMuMeV1daDMw6+BMXcufG2wuAN30pUyro0OgKGXxXrgp7hQdHoexH7GeMPKmVkaK4UEa7w/fkEYs+e3LEpbEwT++MCeugIa6RglXYvAZNd9QSwMEFAAAAAgAAAB8XUwPmqUNAAAACwAAABUAAABvdmVycmlkZXMvb3B0aW9ucy50eHTLScxLtyrNji9N5AIAUEsBAhQDFAAAAAgAAAB8XbZrVPEhAQAAFAIAAA0AAAAAAAAAAAAAAIABAAAAAG1hbmlmZXN0Lmpzb25QSwECFAMUAAAACAAAAHxdTA+apQ0AAAALAAAAFQAAAAAAAAAAAAAAgAFMAQAAb3ZlcnJpZGVzL29wdGlvbnMudHh0UEsFBgAAAAACAAIAfgAAAIwBAAAAAA==">Завантажити профіль для Java</a></details></div>`);
   function refresh(){
     document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',String(state.difficulty===b.dataset.diff)));
-    $('diffHint').textContent=state.difficulty==='peaceful'?'Ворожі істоти зникають. Тварини залишаються.':'Уночі з’являються скелети, зомбі та вогники. Біля руїн ховаються рейдери.';
+    $('diffHint').textContent=state.difficulty==='peaceful'?'Ворожі істоти зникають. Тварини залишаються.':'Уночі приходять зомбі, зомбі-мандрівниці, скелети й вогники. Біля руїн трапляються рейдери та моджахеди.';
     $('texReadout').textContent=quality+' × '+quality;
     document.querySelectorAll('[data-quality]').forEach(b=>{const on=Number(b.dataset.quality)===quality;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
     const samples=[['savanna','Дерен'],['bark','Кора'],['copperOre','Мідна руда']];
@@ -3365,6 +4271,120 @@ function portableAccess(){
  if(best)openDevice(best);else notify('У радіусі 32 блоків немає увімкненої точки МЕ');
 }
 
+const redDirectionNames=['північ','схід','південь','захід','угору','вниз'];
+function redFacing(id){
+ if(redVertical.has(id)&&Math.abs(player.pitch)>.94)return player.pitch>0?4:5;
+ return ((Math.round(-player.yaw/(Math.PI/2))%4)+4)%4;
+}
+function redPlace(id,x,y,z,normal){
+ if(!redBlocks[id]||redStatic.has(id))return false;
+ if(redNoCreative.has(id))return true;
+ const face=redDirs.findIndex(d=>d.every((v,i)=>v===normal[i])),attach=redMount.has(id)?redOpp[face]:5;
+ if(!redHasSupport(id,x,y,z,attach)){notify('Потрібна тверда опора');return true}
+ if([RS.door,RS.woodDoor].includes(id)&&(y>=MAX_Y||idAt(x,y+1,z)||!solid(x,y-1,z))){notify('Для дверей потрібна опора і два вільні блоки');return true}
+ put(x,y,z,id);const n=redAt(x,y,z);n.dir=id===RS.hopper?(face===4?5:redOpp[face]):redFacing(id);n.attach=attach;
+ if(id===RS.hook&&face<4)n.dir=face;
+ if([RS.door,RS.woodDoor].includes(id)){put(x,y+1,z,RS.upper);const up=redAt(x,y+1,z);up.dir=n.dir;redTouch(up);redVisual(up)}
+ redTouch(n);redVisual(n);redVibration(x,y,z,12);consumeSelected();soundFX('place');swing=.8;drawBelt();retarget();return true;
+}
+function redRotate(n){
+ if(n?.id===RS.upper)n=redAt(n.x,n.y-1,n.z);
+ if(!n||!redDirected.has(n.id)){notify('Поворот потрібен спрямованим механізмам');return}
+ if(n.extended){notify('Спершу втягни поршень');return}
+ if(n.id===RS.relay&&n.wasEnabled!==undefined){const m=machines.get(key(...redPos(n,n.dir)));if(m)m.enabled=n.wasEnabled;delete n.wasEnabled;networkDirty=true}
+ n.dir=(n.dir+1)%(redVertical.has(n.id)?6:4);if(n.id===RS.hopper&&n.dir===4)n.dir=5;
+ n.watch=null;n.event=false;redTouch(n);redVisual(n);
+ if([RS.door,RS.woodDoor].includes(n.id)){const upper=redAt(n.x,n.y+1,n.z);if(upper){upper.dir=n.dir;redTouch(upper);redVisual(upper)}}
+ notify(ITEMS[n.id].name+' · '+redDirectionNames[n.dir]);
+}
+function redUse(n){
+ if(!n)return false;
+ if(n.id===RS.upper)return redUse(redAt(n.x,n.y-1,n.z));
+ if(n.id===RS.lever)n.manual=!n.manual;
+ else if(n.id===RS.button||n.id===RS.woodButton){n.timer=n.id===RS.button?10:15;n.target=15}
+ else if(n.id===RS.repeater){n.mode=n.mode%4+1;notify('Затримка · '+n.mode+' т.')}
+ else if(n.id===RS.comparator){n.mode=1-n.mode;notify(n.mode?'Режим віднімання':'Режим порівняння')}
+ else if(n.id===RS.daylight){n.mode=1-n.mode;notify(n.mode?'Нічний режим':'Денний режим')}
+ else if(n.id===RS.gate||n.id===RS.woodDoor){if(!n.power){n.manual=!n.manual;n.open=n.manual}}
+ else if(n.id===RS.lectern){n.mode=(n.mode+1)%15;notify('Сторінка '+(n.mode+1)+' / 15')}
+ else if(n.id===RS.note){n.mode=(n.mode+1)%25;redNote(n)}
+ else if(n.id===RS.bell)redNote(n,true);
+ else if(n.id===RS.compost){
+   if(n.level===8){createDrop(n.x,n.y+.53,n.z,newStack(84,3));n.level=0}
+   else if([37,62,75,84,85,259,...LEAF_IDS].includes(selectedItem()?.id)){consumeSelected();n.level++;drawBelt()}
+   else notify('Додай насіння, листя, ягоди, гриб або волокно');
+ }else if(n.bin){openRedPanel(n);return true}
+ else return false;
+ redTouch(n);redVibration(n.x,n.y,n.z,10);redVisual(n);soundFX('tap');swing=.5;return true;
+}
+function redInfo(n){
+ if(!n)return '';const input=redIsSource(n.id)?'Вихід ':'Сигнал ';
+ let s=' · '+input+n.power+'/15';
+ if(redDirected.has(n.id))s+=' · '+redDirectionNames[n.dir];
+ if(n.id===RS.repeater)s+=' · '+n.mode+' т.'+(n.locked?' · заблоковано':'');
+ if(n.id===RS.comparator)s+=n.mode?' · віднімання':' · порівняння';
+ if(n.id===RS.note)s+=' · нота '+(n.mode+1);
+ if(n.id===RS.lectern)s+=' · стор. '+(n.mode+1);
+ if(n.id===RS.compost)s+=' · '+n.level+'/8';return s;
+}
+const redSlotLabels=(s)=>s?ITEMS[s.id].name+' ×'+s.n:'Порожня клітинка';
+function redPanelStatus(n){
+ if(!n||!$('redMeter'))return;
+ $('redMeter').textContent=(redIsSource(n.id)?'Вихід ':'Вхід ')+n.power+' / 15';
+ if(redPageRevision!==n.version){redDrawPanel(n)}
+}
+function redDrawPanel(n){
+ redPageRevision=n.version;
+ const make=(s,i,area,off=false)=>'<button class="red-slot'+(off?' locked':'')+(area==='bin'&&i===redPickedSlot?' chosen':'')+'" data-rs-area="'+area+'" data-rs-index="'+i+'" title="'+(off?'Заблоковано':redSlotLabels(s))+'" aria-label="'+(area==='bin'?'Механізм':'Рюкзак')+' '+(i+1)+' · '+(off?'заблоковано':redSlotLabels(s))+'">'+(s?iconHTML(s.id)+'<b>'+s.n+'</b>':off?'×':'')+'</button>';
+ const bin=n.bin;const binHtml=bin.map((s,i)=>make(s,i,'bin',!!(n.disabled&(1<<i)))).join('');
+ $('redBin').innerHTML=binHtml;$('redBag').innerHTML=slots().map((s,i)=>make(s,i,'bag')).join('');
+ $('redResult').textContent=n.id===RS.crafter?(matchRecipe(n.bin,'bench')?'Результат · '+ITEMS[matchRecipe(n.bin,'bench').out].name:'Виклади рецепт у сітці'):'';
+}
+function openRedPanel(n){
+ redFocus=n;redPickedSlot=-1;redPageRevision=-1;const crafter=n.id===RS.crafter;
+ openSheet('signal',ITEMS[n.id].name,'Редстоун','grid','<div class="red-panel"><p>'+redBlocks[n.id].hint+'</p><div class="red-tools"><b id="redMeter"></b>'+(redDirected.has(n.id)?'<button class="small-btn" id="redTurn">Повернути ↻</button>':'')+'</div><h3>'+(crafter?'Сітка 3 × 3':'Предмети в механізмі')+'</h3><div id="redBin" class="red-slots '+(crafter?'nine':'')+'"></div><p id="redResult"></p><p>Вибери порожню клітинку механізму та предмет у рюкзаку. Клік переносить один предмет, Shift + клік — стопку. Натисни заповнену клітинку, щоб забрати предмет.</p>'+(crafter?'<button id="redLock" class="small-btn">Заблокувати / розблокувати вибрану клітинку</button>':'')+'<h3>Рюкзак</h3><div id="redBag" class="red-slots"></div></div>');
+ if($('redTurn'))$('redTurn').onclick=()=>{redRotate(n);redPanelStatus(n)};
+ if($('redLock'))$('redLock').onclick=()=>{if(redPickedSlot>=0&&!n.bin[redPickedSlot]){n.disabled^=1<<redPickedSlot;redTouch(n);redDrawPanel(n)}};
+ $('sheetBody').onclick=e=>{
+   const b=e.target.closest('[data-rs-area]');if(!b||view!=='dialog'||dialogType!=='signal'||redFocus!==n)return;
+   const i=Number(b.dataset.rsIndex),src=b.dataset.rsArea==='bin'?n.bin:slots(),s=src[i];
+   if(src===n.bin){redPickedSlot=i;if(s){const m=e.shiftKey?s.n:1,take=m-insertStack(slots(),copyStack(s,m));s.n-=take;if(!s.n)n.bin[i]=null}}
+   else if(s){const qty=e.shiftKey?s.n:1,copy=copyStack(s,qty);let left;
+     if(redPickedSlot<0)left=redInsert(n.bin,copy,n);
+     else if(n.disabled&(1<<redPickedSlot))left=qty;
+     else left=insertStack(n.bin,copy,[redPickedSlot]);
+     s.n-=qty-left;if(!s.n)src[i]=null;
+   }redTouch(n);redDrawPanel(n);drawBelt();
+ };redPanelStatus(n);
+}
+function redBlueprint(){
+ if(!state.creative){notify('Навчальну схему можна розмістити у творчому режимі');return}
+ const d=redFacing(RS.rail),front=redDirs[d],right=redDirs[(d+1)%4],cx=Math.round(player.x+front[0]*4),cz=Math.round(player.z+front[2]*4);
+ let floor=-Infinity;const cells=[];
+ for(let i=-3;i<=3;i++){const x=cx+i*right[0],z=cz+i*right[2],c=chunkAt(x,z);
+   if(!c){notify('Зачекай, поки завантажиться місцевість');return}floor=Math.max(floor,topBlock(x,z)?.y??heightAt(x,z));cells.push([x,z])}
+ floor++;
+ for(let up=0;up<8;up++,floor++)if(cells.every(([x,z])=>!idAt(x,floor,z)&&!idAt(x,floor+1,z)))break;
+ if(floor>=MAX_Y||cells.some(([x,z])=>idAt(x,floor,z)||idAt(x,floor+1,z))){notify('Попереду замало місця для схеми');return}
+ const ids=[RS.lever,RS.dust,RS.dust,RS.repeater,RS.dust,RS.dust,RS.lamp];
+ cells.forEach(([x,z],i)=>{put(x,floor,z,19);put(x,floor+1,z,ids[i]);const n=redAt(x,floor+1,z);n.dir=(d+1)%4;redVisual(n)});
+ closeSheet();const [x,z]=cells[0],dx=x-player.x,dz=z-player.z;
+ player.yaw=Math.atan2(-dx,-dz);player.pitch=Math.atan2(floor+.75-player.feet-eye,Math.hypot(dx,dz));updateCamera();retarget();
+ notify('Навчальна схема готова · ПКМ по важелю');
+}
+const redGuideGroups=[
+ ['Джерела',[RS.lever,RS.button,RS.woodButton,RS.block,RS.torch,RS.plate,RS.woodPlate,RS.lightPlate,RS.heavyPlate]],
+ ['Датчики',[RS.observer,RS.daylight,RS.target,RS.hook,RS.string,RS.sensor,RS.calSensor,RS.trapped,RS.lectern,RS.compost]],
+ ['Логіка та механізми',[RS.repeater,RS.comparator,RS.lamp,RS.bulb,RS.piston,RS.sticky,RS.door,RS.woodDoor,RS.trap,RS.gate,RS.note,RS.bell,RS.charge]],
+ ['Перевезення й автоматизація',[RS.rail,RS.powerRail,RS.detectRail,RS.actRail,RS.cart,RS.hopper,RS.dropper,RS.dispenser,RS.crafter,RS.relay]]
+];
+function openRedGuide(){
+ const fromMenu=view==='menu'||view==='dialog'&&returnView==='menu';
+ const sample=[RS.lever,RS.dust,RS.dust,RS.repeater,RS.lamp];
+ openSheet('redguide','Редстоун','Польовий довідник','grid','<div class="red-panel"><h3>Перша схема</h3><p>Кам’яною киркою добудь редстоунову руду під землею. Постав важіль і лампу, з’єднай їх пилом по твердій поверхні й увімкни важіль правою кнопкою.</p><div class="red-example">'+sample.map((id,i)=>'<span>'+iconHTML(id)+'<b>'+['Важіль','Пил','Пил','Повторювач','Лампа'][i]+'</b></span>').join('')+'</div><p>Сила сигналу — від 0 до 15. Повторювач повертає повну силу та додає затримку. Клавіша R повертає механізм під прицілом. Shift + ПКМ ставить компонент поряд з інтерактивним блоком.</p>'+(!fromMenu&&state.creative?'<button class="ghost" id="redBuild">Збудувати навчальну схему переді мною</button>':'')+redGuideGroups.map(([title,ids])=>'<details class="lab-details"><summary>'+title+'</summary>'+ids.map(id=>'<p><b>'+ITEMS[id].name+'</b> · '+ITEM_HINTS[id]+'</p>').join('')+'</details>').join('')+'<p>Зомбі й зомбі-мандрівниці виходять уночі. Озброєні бійці в закритих пов’язках живуть біля руїн. У творчому каталозі їх можна викликати яйцем. Мирна складність прибирає всіх ворогів.</p></div>');
+ if(fromMenu)returnView='menu';if($('redBuild'))$('redBuild').onclick=redBlueprint;
+}
+
 $('menuSettings').onclick=$('hudSettings').onclick=openSettings;
 $('start').onclick=()=>{soundFX('tap');play()};
 $('newWorld').onclick=()=>{
@@ -3386,7 +4406,7 @@ document.addEventListener('click',e=>{
   try{localStorage.setItem('bw_sound',soundOn?'on':'off')}catch{}updateMenu();if(soundOn)soundFX('tap');
 });
 $('close').onclick=closeSheet;$('dialog').onclick=e=>{if(e.target===$('dialog'))closeSheet()};
-$('openBag').onclick=()=>openInventory();$('openMap').onclick=openMap;$('objective').onclick=openJournal;$('pauseButton').onclick=pause;$('menuHelp').onclick=openHelp;
+$('openBag').onclick=()=>openInventory();$('openMap').onclick=openMap;$('objective').onclick=openJournal;$('pauseButton').onclick=pause;$('menuHelp').onclick=openHelp;$('menuRed').onclick=openRedGuide;$('touchRotate').onclick=()=>{if(aimed)redRotate(redAt(aimed.b.x,aimed.b.y,aimed.b.z));};
 $('hotbar').onclick=e=>{const b=e.target.closest('[data-index]');if(b)selectSlot(Number(b.dataset.index))};
 let hadLock=false;
 document.addEventListener('pointerlockchange',()=>{
@@ -3396,7 +4416,7 @@ document.addEventListener('pointerlockchange',()=>{
 });
 document.addEventListener('pointerlockerror',()=>{fallbackLook=true});
 document.addEventListener('mousemove',e=>{if(view==='game'&&document.pointerLockElement===canvas)look(e.movementX,e.movementY)});
-function jump(){if(state.flying)return;if(player.onGround){player.vy=hasImplant(90)?10.43:8.15;player.onGround=false}}
+function jump(){if(redRide){redDismount();return}if(state.flying)return;if(player.onGround){player.vy=hasImplant(90)?10.43:8.15;player.onGround=false}}
 document.addEventListener('keydown',e=>{
   const code=e.code;
   if(view==='dialog'){
@@ -3420,6 +4440,7 @@ document.addEventListener('keydown',e=>{
   if(/^Digit[1-9]$/.test(code)||/^Numpad[1-9]$/.test(code)){selectSlot(Number(code.slice(-1))-1);return}
   switch(code){
     case 'Escape':pause();break;case 'Space':jump();break;case 'KeyE':openInventory();break;
+    case 'KeyR':if(aimed)redRotate(redAt(aimed.b.x,aimed.b.y,aimed.b.z));break;
     case 'KeyO':openSettings();break;case 'KeyM':openMap();break;case 'KeyJ':openJournal();break;case 'KeyH':openHelp();break;
     case 'KeyC':state.creative=!state.creative;state.flying=false;player.peak=player.feet;state.burn=0;drawBelt();updateHud();notify(state.creative?'Творчість · каталог у рюкзаку':'Виживання · твій рюкзак відновлено');break;
     case 'KeyF':if(!state.creative){notify('Політ доступний у творчому режимі (C)');break}state.flying=!state.flying;player.peak=player.feet;player.vy=0;updateHud();notify(state.flying?'Політ · Пробіл вгору, Shift вниз':'Політ вимкнено');break;
@@ -3481,6 +4502,7 @@ let last=performance.now(),hudClock=0,saveClock=0,shadowClock=0;
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.066,Math.max(0,(now-last)/1000));last=now;
+  if(view==='game'||view==='dialog'&&['device','signal'].includes(dialogType))tickRed(dt);
   if(view!=='game')repeatingFire=false;
   if(view==='dialog'&&dialogType==='device')state.elapsed+=dt;
   if(view==='dialog'&&dialogType==='device'&&networkTick(dt)){const n=activeTerminal();if(n){const focused=document.activeElement;const editing=focused&&['SELECT','INPUT'].includes(focused.tagName);
