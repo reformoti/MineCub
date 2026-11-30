@@ -39,6 +39,10 @@ h1{font-size:clamp(60px,min(8.6vw,13.6vh),146px);font-weight:850;line-height:.87
 .quality-examples img{width:100%;height:clamp(52px,10vh,86px);object-fit:cover;image-rendering:pixelated;display:block}.quality-examples figcaption{font-size:11px;padding:5px 7px;color:#d9dec8}
 .quality-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.quality-tabs button{min-width:0;border:1px solid var(--line);background:#162820;padding:8px 3px;border-radius:4px;font:600 12px ui-monospace,monospace}
 .quality-tabs button.on{background:#ddbe80;border-color:#efd295;color:#263627}.quality-tabs button:hover{border-color:var(--gold)}.settings-body p{color:var(--muted);font-size:12px;line-height:1.55}.settings-sound{border-top:1px solid var(--line);padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.perf-tabs{grid-template-columns:repeat(auto-fit,minmax(58px,1fr))}
+.world-list{display:flex;flex-direction:column;gap:8px}.world-row,.world-active{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:5px;padding:9px 12px;background:#16281f}.world-active{border-color:#efd29566;background:#20332a}
+.world-info{display:flex;flex-direction:column;gap:2px;min-width:0}.world-info b{font-size:13px;overflow-wrap:anywhere}.world-info small{color:var(--muted);font-size:11px}
+.world-actions{display:flex;gap:5px;flex:none}.small-btn{border:1px solid var(--line);background:#1b2f26;border-radius:4px;padding:6px 9px;font-size:12px}.small-btn:hover{border-color:var(--gold)}.small-btn.danger:hover{border-color:#d08a72;color:#f0c3b3}.world-list h3{margin:10px 0 1px;font-size:13px;color:var(--mint)}
 #damageFlash{pointer-events:none;position:fixed;inset:0;z-index:1}.burning{box-shadow:inset 0 -32px 68px #f5a04480,inset 0 0 35px #bb60323b}
 #damageFlash.hit::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 80px #d67747a8;animation:hitFade .54s both}@keyframes hitFade{from{opacity:1}to{opacity:0}}
 body:not([data-view=game]) #damageFlash{display:none}
@@ -74,7 +78,7 @@ body:not([data-view=game]) #damageFlash{display:none}
     <h1>Блоковий<br><em>світ</em><sup>3D</sup></h1>
     <p id="menuText">Підбери камінець, зірви траву й знайди опалу гілку. З них починається твій перший день у диких землях.</p>
     <button id="start" class="primary play"><i data-icon="play"></i><span>Почати гру</span><i data-icon="arrow"></i></button>
-    <div class="menu-actions"><button id="newWorld"><i data-icon="new"></i>Новий світ</button><button id="import"><i data-icon="import"></i>Імпорт</button><button id="export"><i data-icon="export"></i>Експорт</button></div>
+    <div class="menu-actions"><button id="newWorld"><i data-icon="new"></i>Новий світ</button><button id="worlds"><i data-icon="worlds"></i>Світи</button><button id="import"><i data-icon="import"></i>Імпорт</button><button id="export"><i data-icon="export"></i>Експорт</button></div>
   </main>
   <footer class="menu-foot"><button id="menuHelp"><i data-icon="keys"></i>Керування</button><button id="menuRed"><i data-icon="grid"></i>Редстоун</button><span class="seed-label" id="menuSeed"></span></footer>
 </div>
@@ -85,7 +89,7 @@ body:not([data-view=game]) #damageFlash{display:none}
   <button id="objective" class="hudplate"><i data-icon="journal"></i><span><small id="goalCount"></small><b id="goalName"></b></span></button>
   <div id="reticle"></div><div id="lookInfo"></div><div id="miningProgress"><b></b></div>
   <div id="belt"><div id="selectedName"></div><div id="vitals"><div id="hpMeter" class="meter" role="meter" aria-label="Здоров’я" aria-valuemin="0"><span>Здоров’я</span><b></b></div><div id="foodMeter" class="meter" role="meter" aria-label="Ситість" aria-valuemin="0"><span>Ситість</span><b></b></div><div id="manaMeter" class="meter" role="meter" aria-label="Мана" aria-valuemin="0"><span>Мана</span><b></b></div></div><div id="hotbar" class="slot-grid"></div></div>
-  <div id="hudStatus" class="hudplate"><i data-icon="sun"></i><span id="time"></span><b>·</b><span id="mode"></span></div>
+  <div id="hudStatus" class="hudplate"><i data-icon="sun"></i><span id="time"></span><b>·</b><span id="mode"></span><b>·</b><span id="fps"></span></div>
   <div id="hudButtons"><button id="touchRotate" title="Повернути механізм" aria-label="Повернути механізм" hidden>↻</button><button id="touchRide" aria-label="Осідлати істоту або злізти" hidden>Осідлати</button><button id="hudSettings" class="gear-button" title="Налаштування (O)" aria-label="Налаштування"><i data-icon="gear"></i></button><button id="campButton" title="Допомога поселенню (K)" aria-label="Допомога поселенню (K)"><i data-icon="camp"></i><kbd>K</kbd></button><button id="openBag" title="Рюкзак (E)"><i data-icon="bag"></i><kbd>E</kbd></button><button id="openMap" title="Карта (M)"><i data-icon="map"></i><kbd>M</kbd></button><button id="pauseButton" title="Меню (Esc)"><i data-icon="pause"></i></button></div>
   <div id="touchMove"><button data-move="KeyW">▲</button><button data-move="KeyA">◀</button><button data-move="KeyS">▼</button><button data-move="KeyD">▶</button></div>
   <div id="touchActions"><button data-move="Space" aria-label="Стрибнути">↑</button><button data-move="ShiftLeft" id="rideLower" aria-label="Знизитися верхи" hidden>↓</button><button id="touchMine" aria-label="Добувати"><i data-icon="pick"></i></button><button id="touchUse" aria-label="Використати"><i data-icon="use"></i></button></div>
@@ -211,6 +215,11 @@ const NEW_GOALS=[
 const TEXTURE_SIZES=[1,4,16,32,64,128];
 let quality=16;
 try{const n=Number(localStorage.getItem('bw_texels'));if(TEXTURE_SIZES.includes(n))quality=n}catch{}
+const FPS_SIZES=[30,60,90,120,240],RADIUS_SIZES=[1,2,3,4];
+let fpsCap=240,fpsInterval=1000/240,viewRadius=2,shadowsOn=true;
+try{const n=Number(localStorage.getItem('bw_fps'));if(FPS_SIZES.includes(n)){fpsCap=n;fpsInterval=1000/n}}catch{}
+try{const n=Number(localStorage.getItem('bw_radius'));if(RADIUS_SIZES.includes(n))viewRadius=n}catch{}
+try{shadowsOn=localStorage.getItem('bw_shadows')!=='off'}catch{}
 const EXTRA_PALETTE={
  pebbles:['#9a9b8c','#c7c4ac','#6b736e'],twig:['#96744d','#bc965e','#6a563c'],tuft:['#8f9a49','#bdba64','#677d3e'],
  lashTop:['#bca377','#dac38b','#877553'],lashSide:['#927f5d','#b19d70','#6c634c'],
@@ -764,6 +773,8 @@ registerModel(38,[...handle(3),part(-.055,-.07,0,.16,.09,.16,'lashSide'),part(.0
 registerModel(41,[...handle(7),part(.14,.18,0,.19,.20,.21,'lashSide'),part(.035,.225,0,.31,.21,.19,'stone'),part(-.13,.19,0,.16,.30,.17,'basalt'),part(-.22,.15,0,.10,.32,.12,'stone')]);
 registerModel(42,[...handle(7),part(.17,.23,0,.19,.20,.20,'lashSide'),part(.083,.31,0,.46,.13,.14,'stone'),part(-.188,.255,0,.16,.12,.12,'stone'),part(-.287,.18,0,.10,.13,.10,'basalt'),part(.33,.246,0,.13,.13,.13,'stone'),part(.41,.17,0,.075,.12,.09,'basalt')]);
 registerModel(29,[part(0,-.055,0,.67,.21,.37,'tinOre'),part(0,.075,-.012,.54,.08,.29,'tinOre')]);
+// The bedroll is drawn as a low slab, so its collision must use the same box instead of the whole voxel.
+registerModel(67,[part(0,-.37,0,.86,.26,.99,'bedRoll','clothSide')]);
 const furnishings=[
   [345,'Ослінчик','#ac8359','planks',[...legged(.26,.15,.32,.11,'bark'),part(0,-.13,0,.78,.12,.50,'planks')],[[7,7],[22,22]]],
   [346,'Відкрита полиця','#aa8256','planks',[...legged(.37,.16,.89,.075,'bark'),...[-.37,-.01,.35].map(y=>part(0,y,0,.85,.077,.40,'planks'))],[[7,7],[22,0],[7,7]]],
@@ -1301,6 +1312,7 @@ const glyphs = {
   mute:'M3 10h4l5-5v14l-5-5H3z M16 9l6 6 M22 9l-6 6',
   play:'M6 3l14 9-14 9z',arrow:'M3 12h17 M13 5l7 7-7 7',
   new:'M3 18 9 9l4 5 3-4 5 8H3z M16 3v5 M13.5 5.5h5',
+  worlds:'M12 3l9 4-9 4-9-4z M3 11l9 4 9-4 M3 16l9 4 9-4',
   import:'M12 2v12 M7 9l5 5 5-5 M3 16v5h18v-5',
   export:'M12 15V3 M7 8l5-5 5 5 M3 16v5h18v-5',
   close:'M5 5l14 14 M19 5 5 19',sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 1v3 M12 20v3 M1 12h3 M20 12h3 M4 4l2 2 M18 18l2 2 M20 4l-2 2 M6 18l-2 2',
@@ -1439,7 +1451,7 @@ function freshState(){
   [1,2,3,4,7,9,18,21,30].forEach((id,i)=>creativeBag[i]=newStack(id,ITEMS[id].limit));
   return {bag,creativeBag,camp:emptyCamp(),reserve:[],creativeReserve:[],creative:false,flying:false,selected:0,
     hp:20,hunger:18,mana:24,burn:0,grassMisses:0,checkpoint:null,creativeGear:{legs:null,core:null,arms:null,optic:null,skin:null,nerve:null},difficulty:difficultyValue(),packCharge:1,packClock:0,gear:{back:null,legs:null,core:null,optic:null,arms:null,skin:null,nerve:null,armor:null},
-    goals:[],elapsed:124,waypoint:null,station:'hand',grid:blankSlots(4),hand:null};
+    goals:[],elapsed:124,waypoint:null,markers:[],station:'hand',grid:blankSlots(4),hand:null};
 }
 const slots=()=>state.creative?state.creativeBag:state.bag;
 const reserve=()=>state.creative?state.creativeReserve:state.reserve;
@@ -1843,10 +1855,10 @@ catch{
   }
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=shadowsOn;renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate=false;renderer.autoClear=false;
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.07,170);
-camera.rotation.order='YXZ';scene.fog=new THREE.Fog(0xc1d3c1,34,103);
+camera.rotation.order='YXZ';scene.fog=new THREE.Fog(0xc1d3c1,34,45+viewRadius*29);
 const hemi=new THREE.HemisphereLight(0xfff1d3,0xb4b49a,1.75),sun=new THREE.DirectionalLight(0xffe6bd,1.85);
 scene.add(hemi,sun,sun.target);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,near:.5,far:120});
@@ -1950,6 +1962,19 @@ function setTextureQuality(size){
   }
   try{localStorage.setItem('bw_texels',String(size))}catch{}
   dialogRendered=false;
+}
+function setFpsCap(size){
+  if(!FPS_SIZES.includes(size))return;fpsCap=size;fpsInterval=1000/size;
+  try{localStorage.setItem('bw_fps',String(size))}catch{}
+}
+function setViewRadius(size){
+  if(!RADIUS_SIZES.includes(size)||size===viewRadius)return;
+  viewRadius=size;scene.fog.far=45+size*29;streamCX=streamCZ=NaN;syncStream(player.x,player.z,true);
+  try{localStorage.setItem('bw_radius',String(size))}catch{}
+}
+function setShadows(on){
+  shadowsOn=!!on;renderer.shadowMap.enabled=shadowsOn;renderer.shadowMap.needsUpdate=true;
+  try{localStorage.setItem('bw_shadows',shadowsOn?'on':'off')}catch{}
 }
 const textureUV={};
 for(const [name,i] of Object.entries(tileIndex)){
@@ -2065,9 +2090,9 @@ function spawn(){
 
 function collides(x,feet,z,up=false){return bodyHits(x,feet,z,radius,body,up)}
 
-const CHUNK=16,AREA=256,MIN_Y=-256,MAX_Y=256,BOTTOM=-22,VIEW_RADIUS=2;
-const chunks=new Map(),chunkRows=new Map(),edits=new Map(),legacyLand=new Map(),dirtyChunks=new Set();
-let worldSeed=23791,streamCX=NaN,streamCZ=NaN,loadQueue=[];
+const CHUNK=16,AREA=256,MIN_Y=-256,MAX_Y=256,BOTTOM=-22;
+const chunks=new Map(),chunkRows=new Map(),edits=new Map(),legacyLand=new Map(),dirtyChunks=new Set(),visited=new Set();
+let worldSeed=23791,worldName='Світ 23791',streamCX=NaN,streamCZ=NaN,loadQueue=[];
 const chunkId=(cx,cz)=>cx+','+cz;
 const key=(x,y,z)=>x+','+y+','+z;
 const localIndex=(x,y,z)=>(y-MIN_Y)*AREA+(z&15)*16+(x&15);
@@ -2191,7 +2216,7 @@ let meshJob=null,meshOwner=null;
 function clearWorld(){
   meshJob=null;meshOwner=null;
   for(const c of chunks.values())removeMeshes(c);
-  redClear();clearGround();chunks.clear();chunkRows.clear();edits.clear();legacyLand.clear();dirtyChunks.clear();
+  redClear();clearGround();chunks.clear();chunkRows.clear();edits.clear();legacyLand.clear();dirtyChunks.clear();visited.clear();
   loadQueue=[];streamCX=streamCZ=NaN;machines.clear();networkOf.clear();networkDirty=true;activeDevice=null;industrialClock=0;clearEcology();clearFieldObjects();
 }
 function loadChunk(cx,cz){
@@ -2205,7 +2230,7 @@ function loadChunk(cx,cz){
     }
   }else generateChunk(c);
   for(const [i,id] of edits.get(c.id)||[]){c.data[i]=id;if(id){c.low=Math.min(c.low,MIN_Y+(i>>8));c.high=Math.max(c.high,MIN_Y+(i>>8))}}
-  let row=chunkRows.get(cx);if(!row){row=new Map();chunkRows.set(cx,row)}row.set(cz,c);chunks.set(id,c);if(campFields.size)invalidateCampPaths(cx*16+8,cz*16+8,8);
+  let row=chunkRows.get(cx);if(!row){row=new Map();chunkRows.set(cx,row)}row.set(cz,c);chunks.set(id,c);visited.add(id);if(campFields.size)invalidateCampPaths(cx*16+8,cz*16+8,8);
   for(const n of redChunks.get(id)||[])redVisual(n);
   dirtyChunks.add(id);
   for(const [dx,dz]of [[1,0],[-1,0],[0,1],[0,-1]])if(chunks.has(chunkId(cx+dx,cz+dz)))dirtyChunks.add(chunkId(cx+dx,cz+dz));
@@ -2215,10 +2240,10 @@ function syncStream(x,z,initial=false){
   const cx=Math.floor(x/16),cz=Math.floor(z/16);
   if(cx!==streamCX||cz!==streamCZ){
     streamCX=cx;streamCZ=cz;loadQueue=[];
-    for(const [id,c]of chunks)if(Math.abs(c.cx-cx)>VIEW_RADIUS||Math.abs(c.cz-cz)>VIEW_RADIUS){
+    for(const [id,c]of chunks)if(Math.abs(c.cx-cx)>viewRadius||Math.abs(c.cz-cz)>viewRadius){
       for(const n of redChunks.get(id)||[])redHide(n);removeMeshes(c);if(campFields.size)invalidateCampPaths(c.cx*16+8,c.cz*16+8,8);chunks.delete(id);dirtyChunks.delete(id);const row=chunkRows.get(c.cx);row.delete(c.cz);if(!row.size)chunkRows.delete(c.cx);
     }
-    for(let dx=-VIEW_RADIUS;dx<=VIEW_RADIUS;dx++)for(let dz=-VIEW_RADIUS;dz<=VIEW_RADIUS;dz++){
+    for(let dx=-viewRadius;dx<=viewRadius;dx++)for(let dz=-viewRadius;dz<=viewRadius;dz++){
       if(!chunks.has(chunkId(cx+dx,cz+dz)))loadQueue.push([cx+dx,cz+dz,dx*dx+dz*dz]);
     }
     loadQueue.sort((a,b)=>a[2]-b[2]);if(!renderer.software)updateHorizon(cx,cz);
@@ -2999,6 +3024,8 @@ function installCell(n,id,slotIndex){
 }
 function popCell(n,i){
  const c=n.cells[i];if(!c)return false;
+ // A portable cell may hold at most 63 kinds; ejecting more would produce a save the loader rejects.
+ if(Object.keys(c.items).length>63){notify('У комірці понад 63 види предметів · спочатку спорожни її в мережу');return false}
  const item=memoryItem(c.id,c.items);if(!roomIn(slots(),item)){notify('Звільни комірку в рюкзаку');return false}
  insertStack(slots(),item);n.cells.splice(i,1);return true;
 }
@@ -3107,18 +3134,23 @@ const recipeLookup=new Map(RECIPES.map(r=>[recipeKey(r),r]));
 function planCraft(g,recipeKeyText,qty){
  const known=knownPatterns(g),r=recipeLookup.get(recipeKeyText);
  if(!r||!known.has(recipeKeyText)||!Number.isInteger(qty)||qty<1||qty>16)return null;
- const base=stored(g),used=stock(),made=stock(),pending=new Set();let steps=0;
+ const base=stored(g),used=stock(),made=stock(),pending=new Set(),journal=[];let steps=0;
+ function mark(pool,k,delta){add(pool,k,delta);journal.push([pool,k,delta])}
+ function undo(from,stepsBefore){while(journal.length>from){const [pool,k,delta]=journal.pop();add(pool,k,-delta)}steps=stepsBefore}
  function consume(token,amount){
-   for(const pool of [made,base])for(const k of Object.keys(pool)){if(!accepts(token,stockItem(k).id))continue;const n=Math.min(amount,pool[k]);add(pool,k,-n);if(pool===base)add(used,k,n);amount-=n;if(!amount)return true}
-   const sub=[...known].map(k=>recipeLookup.get(k)).find(x=>x&&accepts(token,x.out)&&!pending.has(x.index));
-   if(!sub||!produce(sub,Math.ceil(amount/sub.n)))return false;
-   return consume(token,amount);
+   for(const pool of [made,base])for(const k of Object.keys(pool)){if(!accepts(token,stockItem(k).id))continue;const n=Math.min(amount,pool[k]);if(!n)continue;mark(pool,k,-n);if(pool===base)mark(used,k,n);amount-=n;if(!amount)return true}
+   const subs=[...known].map(k=>recipeLookup.get(k)).filter(x=>x&&accepts(token,x.out)&&!pending.has(x.index));
+   for(const sub of subs)if(produce(sub,Math.ceil(amount/sub.n)))return consume(token,amount);
+   return false;
  }
  function produce(rc,batches){
+   const from=journal.length,stepsBefore=steps;
    if(steps+batches>192||pending.has(rc.index)||rc.station==='kiln'&&!hasDevice(g,174))return false;
    pending.add(rc.index);steps+=batches;
-   for(const [token,n]of Object.entries(rc.needs))if(!consume(token,n*batches))return false;
-   pending.delete(rc.index);add(made,variant(newStack(rc.out)),rc.n*batches);return true;
+   for(const [token,n]of Object.entries(rc.needs)){
+     if(!consume(token,n*batches)){pending.delete(rc.index);undo(from,stepsBefore);return false}
+   }
+   pending.delete(rc.index);mark(made,variant(newStack(rc.out)),rc.n*batches);return true;
  }
  return produce(r,qty)?{used,products:made,remaining:Math.max(1,steps)*2,total:Math.max(1,steps)*2,name:r.out}:null;
 }
@@ -3781,6 +3813,20 @@ function safeCoordinate(v){return Number.isSafeInteger(v)&&Number.isSafeInteger(
 function readPoint(p){
   return p&&safeCoordinate(p.x)&&safeCoordinate(p.z)?{x:p.x,z:p.z}:null;
 }
+function readMarkers(list){
+  if(list===undefined)return [];
+  if(!Array.isArray(list)||list.length>8)throw Error('Невірна кількість міток');
+  return list.map(p=>{const point=readPoint(p);if(!point)throw Error('Пошкоджену мітку');return point});
+}
+function readVisited(list){
+  if(list===undefined)return [];
+  if(!Array.isArray(list)||list.length%2||list.length>8000)throw Error('Пошкоджені дані дослідженого');
+  const out=[];
+  for(let i=0;i<list.length;i+=2){
+    if(!safeCoordinate(list[i])||!safeCoordinate(list[i+1]))throw Error('Пошкоджені дані дослідженого');
+    out.push([list[i],list[i+1]]);
+  }return out;
+}
 function positionKey(data){
   if(!Array.isArray(data)||data.length!==4||!safeCoordinate(data[0])||!safeCoordinate(data[2])||!Number.isInteger(data[1])||data[1]<MIN_Y||data[1]>MAX_Y)throw Error('Пошкоджені координати');
   return key(data[0],data[1],data[2]);
@@ -3819,7 +3865,7 @@ function unpackObjects(rows,decode){
 }
 function parseRecord(record){
   if(record?.version===6&&(!record.redstone||!Array.isArray(record.redstone.nodes)))throw Error('Пошкоджено схеми редстоуну');
-  if(!record||![2,3,4,5,6].includes(record.version))throw Error('Непідтримувана версія світу');
+  if(!record||![2,3,4,5,6,7].includes(record.version))throw Error('Непідтримувана версія світу');
   const old=record.version<4,land=old?migrateLand(record.blocks):parseTerrain(record.land,true);
   const changes=old?new Map():parseTerrain(record.changes),d=freshState();
   d.camp=readCamp(record.camp);
@@ -3834,6 +3880,7 @@ function parseRecord(record){
   }
   d.selected=finiteIn(Math.floor(record.selectedSlot),0,0,8);d.elapsed=finiteIn(record.elapsed,124,0,Number.MAX_SAFE_INTEGER);
   d.creative=!!record.creative;d.flying=d.creative&&!!record.flying;d.waypoint=readPoint(record.waypoint);d.checkpoint=readPoint(record.checkpoint);
+  d.markers=readMarkers(record.markers);if(!d.waypoint&&d.markers.length)d.waypoint=d.markers.at(-1);
   const v=record.vitals||{};d.difficulty=record.difficulty==='peaceful'?'peaceful':record.difficulty==='normal'?'normal':difficultyValue();
   for(const where of Object.keys(d.gear)){const id=v.gear?.[where];if(EQUIP_SLOT[id]===where&&Number.isInteger(id))d.gear[where]=id}
   d.hp=finiteIn(v.hp,20,1,healthMax(d));d.hunger=finiteIn(v.hunger,18,0,20);d.mana=finiteIn(v.mana,24,0,d.gear.core===60?42:24);d.burn=finiteIn(v.burn,0,0,4.1);
@@ -3848,12 +3895,17 @@ function parseRecord(record){
   const dormant=new Map();for(const row of record.absent||[]){if(!Array.isArray(row)||typeof row[0]!=='string'||!Number.isFinite(row[1]))throw Error('Некоректні дані істот');if(row[1]>d.elapsed)dormant.set(row[0],row[1])}
   const industry=unpackObjects(record.machines||[],restoreMachine);
   for(const [k,n]of industry){[n.x,n.y,n.z]=k.split(',').map(Number);const change=changes.get(chunkId(Math.floor(n.x/16),Math.floor(n.z/16)))?.get(localIndex(n.x,n.y,n.z));if(change!==n.id)throw Error('Машина не збігається з блоком світу')}
+  // A machine block without its saved state would load as an inert cube, so both sides must agree.
+  for(const [ck,cell]of changes){const [cx,cz]=ck.split(',').map(Number);
+    for(const [i,id]of cell)if(MACHINES[id]&&!industry.has(key(cx*16+i%16,MIN_Y+Math.floor(i/AREA),cz*16+Math.floor(i%AREA/16))))throw Error('Машина без стану світу')}
   return {data:d,travel:readTravel(record.travel),land,changes,industry,red:redRead(record.redstone,changes),ground:decodeGround(record.ground??[]),seed:finiteIn(record.seed,23791,-1e10,1e10),pose,stamp:finiteIn(record.stamp,0,0,Number.MAX_SAFE_INTEGER),
+    visited:readVisited(record.visited),name:typeof record.worldName==='string'?record.worldName.trim().slice(0,48):'',
     boxes:unpackObjects(record.boxes||[],s=>readSlots(s,18)),packs:unpackObjects(record.packs||[],readReserve),
     plants:unpackObjects(record.plants||[],v=>{if(!Number.isFinite(v))throw Error('Пошкоджені посіви');return v}),dormant};
 }
 function loadParsed(next){cameraRise=0;resetLook();
-  clearWorld();Object.assign(state,next.data);worldSeed=next.seed;lastRevision=Math.max(lastRevision,next.stamp);
+  clearWorld();Object.assign(state,next.data);worldSeed=next.seed;worldName=next.name||('Світ '+next.seed);lastRevision=Math.max(lastRevision,next.stamp);
+  for(const [cx,cz] of next.visited)visited.add(chunkId(cx,cz));
   for(const [dest,source]of [[legacyLand,next.land],[edits,next.changes],[chests,next.boxes],[lostPacks,next.packs],[crops,next.plants],[absentUntil,next.dormant],[machines,next.industry]])for(const [k,v]of source)dest.set(k,v);
   redRestore(next.red);
   for(const rec of next.travel.places)if(!isResident(rec.species)||state.camp.members.some(m=>m.id===rec.id))riddenPlaces.set(rec.id,rec);
@@ -3866,10 +3918,11 @@ function loadParsed(next){cameraRise=0;resetLook();
 function loadRecord(record){loadParsed(parseRecord(record))}
 const objectRows=m=>Array.from(m,([k,v])=>[...k.split(',').map(Number),v]);
 function recordWorld(){
-  return {version:6,travel:saveTravel(),camp:campSnapshot(),redstone:redRecord(),ground:encodeGround(),creativeImplants:state.creativeGear,difficulty:state.difficulty,machines:objectRows(machines),seed:worldSeed,stamp:lastRevision,land:objectRows(legacyLand),
+  return {version:7,worldName,travel:saveTravel(),camp:campSnapshot(),redstone:redRecord(),ground:encodeGround(),creativeImplants:state.creativeGear,difficulty:state.difficulty,machines:objectRows(machines),seed:worldSeed,stamp:lastRevision,land:objectRows(legacyLand),
     changes:Array.from(edits,([k,v])=>[...k.split(',').map(Number),Array.from(v).flat()]),
+    visited:Array.from(visited).slice(-4000).flatMap(id=>id.split(',').map(Number)),
     bag:state.bag,creativeBag:state.creativeBag,reserve:state.reserve,creativeReserve:state.creativeReserve,selectedSlot:state.selected,
-    creative:state.creative,flying:state.flying,elapsed:state.elapsed,goals:state.goals,waypoint:state.waypoint,checkpoint:state.checkpoint,
+    creative:state.creative,flying:state.flying,elapsed:state.elapsed,goals:state.goals,waypoint:state.waypoint,markers:state.markers,checkpoint:state.checkpoint,
     draft:{station:state.station,grid:state.grid,hand:state.hand},vitals:{packCharge:state.packCharge,hp:state.hp,hunger:state.hunger,mana:state.mana,burn:state.burn,grassMisses:state.grassMisses,gear:state.gear},
     boxes:objectRows(chests),packs:objectRows(lostPacks),plants:objectRows(crops),absent:Array.from(absentUntil),
     player:{x:player.x,z:player.z,feet:player.feet,yaw:player.yaw,pitch:player.pitch,vy:player.vy,peak:player.peak}};
@@ -3882,15 +3935,35 @@ function openSaveDB(){
     req.onsuccess=()=>resolve(req.result);req.onerror=req.onblocked=()=>resolve(null);
   });return dbPromise;
 }
-async function durableRecord(json,stamp){
+// Saved worlds live in one object store: 'current' is the active world, 'copy:' and 'backup:' slots are user worlds.
+const ACTIVE_WORLD='current';
+const requestDone=request=>new Promise(resolve=>{request.onsuccess=()=>resolve(request.result);request.onerror=request.onblocked=()=>resolve(null)});
+async function idbCall(mode,work){
   try{
     const db=await openSaveDB();if(!db)return null;
-    return await new Promise(resolve=>{
-      const write=json!==undefined,tx=db.transaction('worlds',write?'readwrite':'readonly'),store=tx.objectStore('worlds'),req=store.get('current');let result=null;
-      req.onsuccess=()=>{result=req.result||null;if(write&&(!result||result.stamp<=stamp))store.put({json,stamp},'current')};
-      tx.oncomplete=()=>resolve(write?true:result);tx.onerror=tx.onabort=()=>resolve(null);
+    const tx=db.transaction('worlds',mode),settled=new Promise(resolve=>{
+      tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false);
     });
+    const result=await work(tx.objectStore('worlds'));
+    return await settled?result:null;
   }catch{return null}
+}
+const readWorld=id=>idbCall('readonly',store=>requestDone(store.get(id)));
+async function writeWorld(id,record){return idbCall('readwrite',async store=>{store.put(record,id);return true})}
+async function removeWorld(id){return idbCall('readwrite',async store=>{store.delete(id);return true})}
+async function listWorlds(){
+  return await idbCall('readonly',async store=>{
+    const keys=await requestDone(store.getAllKeys()),values=await requestDone(store.getAll());
+    if(!keys)return [];
+    return keys.map((id,i)=>({id,...values[i]})).filter(w=>typeof w.json==='string'&&Number.isFinite(w.stamp));
+  })||[];
+}
+function worldSnapshot(){return {json:JSON.stringify(recordWorld()),stamp:lastRevision,name:worldName,seed:worldSeed,updatedAt:Date.now()}}
+async function durableRecord(json,stamp){
+  if(json===undefined)return await readWorld(ACTIVE_WORLD);
+  const existing=await readWorld(ACTIVE_WORLD);
+  if(existing&&existing.stamp>stamp)return false;
+  return await writeWorld(ACTIVE_WORLD,{json,stamp,name:worldName,seed:worldSeed,updatedAt:Date.now()});
 }
 async function trySave(){
   if(!entered)return false;lastRevision=Math.max(Date.now(),lastRevision+1);
@@ -3914,8 +3987,77 @@ function exportWorld(){
   a.href=url;a.download='block_world_'+worldSeed+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);notify('Світ експортовано');
 }
 function startWorld(seed){frozenMenu=false;cameraRise=0;
-  clearWorld();Object.assign(state,freshState());worldSeed=seed;spawn();createAnimals();rebuildAll();entered=false;everSaved=false;saveWarning=false;
+  clearWorld();Object.assign(state,freshState());worldSeed=seed;worldName='Світ '+seed;spawn();createAnimals();rebuildAll();entered=false;everSaved=false;saveWarning=false;
 }
+const htmlSafe=text=>String(text).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plural=(n,one,few,many)=>{const a=Math.abs(n)%100,k=a%10;return n+' '+(a>10&&a<20?many:k===1?one:k>1&&k<5?few:many)};
+const worldTitle=w=>w.name||('Світ '+(Number.isFinite(w.seed)?w.seed:'?'));
+function worldDay(w){try{return Math.floor((JSON.parse(w.json).elapsed||0)/360)+1}catch{return 0}}
+async function snapshotWorld(id,name){
+  if(!entered)return null;
+  lastRevision=Math.max(Date.now(),lastRevision+1);
+  const record=worldSnapshot();record.name=name;
+  return await writeWorld(id,record)?record:null;
+}
+async function backupActiveWorld(reason){
+  if(!entered&&!everSaved)return null;
+  if(!window.indexedDB)return null;
+  return await snapshotWorld('backup:'+Date.now(),worldName+' · '+reason);
+}
+async function saveWorldCopy(){
+  if(!entered){notify('Спочатку увійди у світ');return}
+  const name=(prompt('Назва світу для збереження',worldName)||'').trim().slice(0,48);
+  if(!name)return;
+  if(await readWorld('copy:'+name)&&!confirm('Перезаписати світ «'+name+'»?'))return;
+  if(await snapshotWorld('copy:'+name,name)){notify('Світ збережено як «'+name+'»');drawWorlds()}
+  else notify('Браузер не зміг зберегти світ · скористайся експортом');
+}
+async function openWorldSlot(id){
+  const record=await readWorld(id);
+  if(!record){notify('Збереження не знайдено');return}
+  if(!confirm('Відкрити «'+worldTitle(record)+'»? Поточний світ стане резервною копією.'))return;
+  await backupActiveWorld('резерв перед відкриттям');
+  try{loadRecord(JSON.parse(record.json))}catch(err){notify('Не вдалося відкрити світ · '+err.message);return}
+  worldName=worldTitle(record);await trySave();
+  menuCamera(0);updateMenu();drawBelt();updateHud();setView('menu');notify('Світ «'+worldName+'» відкрито');
+}
+async function deleteWorldSlot(id){
+  const record=await readWorld(id);if(!record)return;
+  if(!confirm('Видалити «'+worldTitle(record)+'»? Це не можна скасувати.'))return;
+  if(await removeWorld(id)){notify('Світ видалено');drawWorlds()}
+}
+function worldRow(w,isCopy){
+  const stamp=new Date(w.updatedAt||w.stamp).toLocaleDateString()+' '+new Date(w.updatedAt||w.stamp).toLocaleTimeString();
+  return '<div class="world-row"><div class="world-info"><b>'+htmlSafe(worldTitle(w))+'</b><small>Зерно '+(Number.isFinite(w.seed)?w.seed:'?')+' · День '+worldDay(w)+' · '+stamp+'</small></div>'+
+    '<div class="world-actions"><button class="small-btn" data-waction="open" data-wid="'+htmlSafe(w.id)+'">Відкрити</button>'+
+    (isCopy?'<button class="small-btn danger" data-waction="delete" data-wid="'+htmlSafe(w.id)+'">Видалити</button>':'')+'</div></div>';
+}
+async function drawWorlds(){
+  const box=$('worldList');if(!box||dialogType!=='worlds')return;
+  if(!window.indexedDB){box.innerHTML='<p>Браузер не підтримує сховище світів. Зберігає лише автосвіт — користуйся експортом та імпортом JSON.</p>';return}
+  const worlds=await listWorlds();
+  const copies=worlds.filter(w=>String(w.id).startsWith('copy:')).sort((a,b)=>b.stamp-a.stamp);
+  const backups=worlds.filter(w=>String(w.id).startsWith('backup:')).sort((a,b)=>b.stamp-a.stamp).slice(0,10);
+  box.innerHTML='<div class="world-active"><div class="world-info"><b>'+htmlSafe(worldName)+'</b><small>Активний · зерно '+worldSeed+' · '+plural(copies.length,'копія','копії','копій')+'</small></div>'+
+    '<div class="world-actions"><button class="small-btn" data-waction="rename">Перейменувати</button><button class="small-btn" data-waction="copy">Зберегти копію</button></div></div>'+
+    '<h3>Твої світи</h3>'+(copies.length?copies.map(w=>worldRow(w,true)).join(''):'<p>Ще не збережено жодної копії. Натисни «Зберегти копію», щоб тримати кілька світів одночасно.</p>')+
+    '<h3>Резервні копії</h3>'+(backups.length?backups.map(w=>worldRow(w,false)).join(''):'<p>Копії створюються автоматично перед імпортом та відкриттям іншого світу.</p>');
+}
+function openWorlds(){
+  openSheet('worlds','Світи','Збереження та резервні копії','worlds','<div class="info-body"><div id="worldList" class="world-list"><p>Завантаження…</p></div></div>');
+  drawWorlds();
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-waction]');if(!b)return;
+  const action=b.dataset.waction;
+  if(action==='copy')saveWorldCopy();
+  else if(action==='open')openWorldSlot(b.dataset.wid);
+  else if(action==='delete')deleteWorldSlot(b.dataset.wid);
+  else if(action==='rename'){
+    const name=(prompt('Назва світу',worldName)||'').trim().slice(0,48);if(!name)return;
+    worldName=name;await trySave();drawWorlds();notify('Світ перейменовано');
+  }
+});
 
 let view='menu',dialogType='',returnView='game',keys=new Set(),aimed=null,mining=false,mineKey=null,mineTime=0,cooldown=0;
 let swing=0,walkCycle=0,menuAngle=0,pendingLook=null,fallbackLook=false,touchLook=null,fallbackTimer=0;
@@ -4208,6 +4350,7 @@ function updateHud(){
   $('time').textContent='День '+t.day+' · '+String(t.hour).padStart(2,'0')+':'+String(t.minute).padStart(2,'0');
   $('hudStatus').querySelector('i').dataset.icon=t.hour>=6&&t.hour<18?'sun':'moon';
   $('mode').textContent=state.flying?'Політ':state.creative?'Творчість':'Дике виживання';
+  $('fps').textContent=fpsLive+'/'+fpsCap+' FPS';
   const next=GOALS.find(g=>!state.goals.includes(g[0])&&availableGoal(g));
   $('goalCount').textContent='Польовий журнал · '+state.goals.length+'/'+GOALS.length;
   $('goalName').textContent=next?next[1]:state.goals.length<GOALS.length?'Збирай матеріали та досліджуй світ':'Вільна подорож';
@@ -4385,6 +4528,17 @@ function openSettings(){
       ${TEXTURE_SIZES.map(n=>'<button type="button" data-quality="'+n+'" aria-pressed="false">'+n+'×'+n+'</button>').join('')}
     </div>
     <p>Кількість пікселів на одній грані блока. Зміна одразу діє у світі й зберігається для наступного запуску.</p>
+    <div class="section-title"><h3>Обмеження кадрів</h3><output id="fpsReadout"></output></div>
+    <div class="quality-tabs perf-tabs" role="group" aria-label="Обмеження кадрів на секунду">
+      ${FPS_SIZES.map(n=>'<button type="button" data-fps="'+n+'" aria-pressed="false">'+n+'</button>').join('')}
+    </div>
+    <p>Найбільша кількість кадрів за секунду. Менше значення — нижче навантаження на відеокарту та тихіший ноутбук.</p>
+    <div class="section-title"><h3>Дальність прорисовки</h3><output id="radiusReadout"></output></div>
+    <div class="quality-tabs perf-tabs" role="group" aria-label="Дальність прорисовки у блоках">
+      ${RADIUS_SIZES.map(n=>'<button type="button" data-radius="'+n+'" aria-pressed="false">'+n*16+'</button>').join('')}
+    </div>
+    <p>Скільки блоків світу тримати навколо тебе. Коротша дальність швидше генерує чанки й економить пам’ять.</p>
+    <div class="diff-line"><b>Тіні</b><div class="diff-tabs" role="group" aria-label="Тіні"><button data-shadow="on">Увімкнено</button><button data-shadow="off">Вимкнено</button></div></div><p id="shadowHint"></p>
     <div class="diff-line"><b>Складність світу</b><div class="diff-tabs" role="group" aria-label="Складність"><button data-diff="peaceful">Мирна</button><button data-diff="normal">Нормальна</button></div></div><p id="diffHint"></p>
     <div class="settings-sound"><span>Звуки гри</span><button class="ghost sound"></button></div>
     <details class="mod-pack"><summary>Повні моди для Minecraft Java</summary><p>Профіль CurseForge для Minecraft Java 1.12.2 містить Applied Energistics 2 та IndustrialCraft 2. Імпортуй ZIP як профіль у CurseForge. Браузерний світ і світ Java зберігаються окремо.</p><a class="mod-download" download="MineCub-Forge.zip" href="data:application/zip;base64,UEsDBBQAAAAIAAAAfF22a1TxIQEAABQCAAANAAAAbWFuaWZlc3QuanNvboVQQUrEMBTdzylC1jW0SW2rW90Izk7cyCxik45R29RMKwxDQQXxAuIBPIIg6GLukF7Bk/gnnakdBN38kPf+e7z3FyOEcK4KmRqeVXgfLQAA6FaamdIFADggASUUex2Ra3GsuQAauDOHobXI8UqsNJk2U7kThIQysktoEvlrvdspjcq5mcNiZWq5xhv3TmA2ngvFC5XJWXUyL+XKsg851qLk6RXe2jrt8wYOL3juVGNQHdTn6OvuGdlX+94+2mX70j7Zpf2wn6i9t2/wfejMtkr7pMuMeV1daDMw6+BMXcufG2wuAN30pUyro0OgKGXxXrgp7hQdHoexH7GeMPKmVkaK4UEa7w/fkEYs+e3LEpbEwT++MCeugIa6RglXYvAZNd9QSwMEFAAAAAgAAAB8XUwPmqUNAAAACwAAABUAAABvdmVycmlkZXMvb3B0aW9ucy50eHTLScxLtyrNji9N5AIAUEsBAhQDFAAAAAgAAAB8XbZrVPEhAQAAFAIAAA0AAAAAAAAAAAAAAIABAAAAAG1hbmlmZXN0Lmpzb25QSwECFAMUAAAACAAAAHxdTA+apQ0AAAALAAAAFQAAAAAAAAAAAAAAgAFMAQAAb3ZlcnJpZGVzL29wdGlvbnMudHh0UEsFBgAAAAACAAIAfgAAAIwBAAAAAA==">Завантажити профіль для Java</a></details></div>`);
@@ -4393,10 +4547,19 @@ function openSettings(){
     $('diffHint').textContent=state.difficulty==='peaceful'?'Ворожі істоти зникають. Тварини залишаються.':'Уночі виходять зомбі, скелети, вогники та плащі-лунники. Нічні патрулі трапляються по всьому світу. На світанку нежить згорає, а решта ворогів тікає.';
     $('texReadout').textContent=quality+' × '+quality;
     document.querySelectorAll('[data-quality]').forEach(b=>{const on=Number(b.dataset.quality)===quality;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+    $('fpsReadout').textContent=fpsCap+' FPS';
+    document.querySelectorAll('[data-fps]').forEach(b=>{const on=Number(b.dataset.fps)===fpsCap;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+    $('radiusReadout').textContent=viewRadius*16+' блоків';
+    document.querySelectorAll('[data-radius]').forEach(b=>{const on=Number(b.dataset.radius)===viewRadius;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+    document.querySelectorAll('[data-shadow]').forEach(b=>{const on=(b.dataset.shadow==='on')===shadowsOn;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+    $('shadowHint').textContent=shadowsOn?'Сонце й місяць відкидають тіні рельєфу. Вимкнення дає помітний приріст швидкодії на слабких пристроях.':'Тіні вимкнено — сцена малюється простіше й швидше. Освітлення денного часу лишається.';
     const samples=[['savanna','Дерен'],['bark','Кора'],['copperOre','Мідна руда']];
     $('qualityExamples').innerHTML=samples.map(([t,label])=>'<figure><img src="'+sampleTexture(tiles[t],quality,t,tileIndex[t]).toDataURL()+'" alt=""><figcaption>'+label+'</figcaption></figure>').join('');
   }
   document.querySelectorAll('[data-quality]').forEach(b=>b.onclick=()=>{setTextureQuality(Number(b.dataset.quality));refresh()});
+  document.querySelectorAll('[data-fps]').forEach(b=>b.onclick=()=>{setFpsCap(Number(b.dataset.fps));refresh()});
+  document.querySelectorAll('[data-radius]').forEach(b=>b.onclick=()=>{setViewRadius(Number(b.dataset.radius));refresh()});
+  document.querySelectorAll('[data-shadow]').forEach(b=>b.onclick=()=>{setShadows(b.dataset.shadow==='on');refresh()});
   document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{changeDifficulty(b.dataset.diff);refresh()});
   refresh();updateMenu();
 }
@@ -4419,9 +4582,16 @@ function openChest(b){
 }
 function frontierMap(){
   const size=64,ox=Math.floor(player.x)-32,oz=Math.floor(player.z)-32;
-  openSheet('map','Карта околиць','Навколо тебе · 64 × 64','map','<div class="info-body"><p>Натисни на місце, щоб прокласти напрямок на компасі.</p><canvas id="bigmap" width="512" height="512" aria-label="Карта околиць"></canvas><div class="map-key"><span>▲ Ти　◆ Мітка　• Істоти　▣ Рюкзак</span><button class="small-btn" id="clearPin">Прибрати мітку</button></div></div>');
+  openSheet('map','Карта околиць','Навколо тебе · 64 × 64','map','<div class="info-body"><p>ЛКМ по вільному місцю додає мітку — їх можна мати до восьми. Клац по мітці робить її напрямком компаса, ПКМ прибирає її. Темні клітинки ти ще не дослідив.</p><canvas id="bigmap" width="512" height="512" aria-label="Карта околиць"></canvas><div class="map-key"><span>▲ Ти　◆ Компас　◇ Мітка　• Істоти　▣ Рюкзак</span><button class="small-btn" id="clearPin">Прибрати компас</button><button class="small-btn" id="clearAllPins">Прибрати всі мітки</button></div></div>');
   const c=$('bigmap'),g=c.getContext('2d'),d=512/size;
   function pixel(at,origin){return (at-origin+.5)*d}
+  const cellAt=e=>{const r=c.getBoundingClientRect();return {x:ox+clamp(Math.floor((e.clientX-r.left)/r.width*size),0,63),z:oz+clamp(Math.floor((e.clientY-r.top)/r.height*size),0,63)}};
+  const markerIndex=p=>state.markers.findIndex(m=>Math.abs(m.x-p.x)<=1&&Math.abs(m.z-p.z)<=1);
+  function diamond(at,origin,active){
+    g.save();g.translate(pixel(at.x,ox),pixel(at.z,oz));g.rotate(Math.PI/4);
+    g.fillStyle=active?'#493b26':'#2f3a30';g.fillRect(-6,-6,12,12);
+    g.fillStyle=active?'#ffce72':'#b9c8a6';g.fillRect(-4,-4,8,8);g.restore();
+  }
   function draw(){
     g.fillStyle='#677c70';g.fillRect(0,0,512,512);
     for(let z=0;z<size;z++)for(let x=0;x<size;x++){
@@ -4429,15 +4599,34 @@ function frontierMap(){
       const id=t?.id??(h<-1?16:bi==='snow'?10:bi==='savanna'?73:bi==='desert'?6:1);
       g.fillStyle=ITEMS[id].color;g.fillRect(x*d,z*d,d,d);
       if((t?.y??h)<heightAt(ax-1,az)){g.fillStyle='#304a3c35';g.fillRect(x*d,z*d,d,d)}
+      if(!visited.has(chunkId(Math.floor(ax/16),Math.floor(az/16)))){g.fillStyle='#0d1a16d8';g.fillRect(x*d,z*d,d,d)}
     }
     for(const a of animals){g.fillStyle=HOSTILES.has(a.species)?'#c2a4d3':'#f2ebce';g.fillRect(pixel(a.x,ox)-2,pixel(a.z,oz)-2,4,4)}
     for(const k of lostPacks.keys()){const [x,,z]=k.split(',').map(Number);g.fillStyle='#443d2e';g.fillRect(pixel(x,ox)-5,pixel(z,oz)-5,10,10);g.fillStyle='#efa365';g.fillRect(pixel(x,ox)-3,pixel(z,oz)-3,6,6)}
-    const p=state.waypoint;if(p){g.save();g.translate(pixel(p.x,ox),pixel(p.z,oz));g.rotate(Math.PI/4);g.fillStyle='#493b26';g.fillRect(-6,-6,12,12);g.fillStyle='#ffce72';g.fillRect(-4,-4,8,8);g.restore()}
+    for(const m of state.markers)diamond(m,player,false);
+    if(state.waypoint)diamond(state.waypoint,player,true);
     g.save();g.translate(pixel(player.x,ox),pixel(player.z,oz));g.rotate(-player.yaw);g.beginPath();g.moveTo(0,-9);g.lineTo(6,6);g.lineTo(0,3);g.lineTo(-6,6);g.closePath();g.fillStyle='#ffefd0';g.strokeStyle='#3b452f';g.lineWidth=2;g.fill();g.stroke();g.restore();
-    $('clearPin').disabled=!p;
+    $('clearPin').disabled=!state.waypoint;$('clearAllPins').disabled=!state.markers.length;
   }
-  c.onclick=e=>{const r=c.getBoundingClientRect();state.waypoint={x:ox+clamp(Math.floor((e.clientX-r.left)/r.width*size),0,63),z:oz+clamp(Math.floor((e.clientY-r.top)/r.height*size),0,63)};draw()};
-  $('clearPin').onclick=()=>{state.waypoint=null;draw()};draw();
+  c.onclick=e=>{
+    const p=cellAt(e),i=markerIndex(p);
+    if(i>=0){state.waypoint=state.markers[i];notify('Компас наведено на мітку '+(i+1))}
+    else if(state.markers.length>=8){notify('Досягнуто межі у вісім міток · приберіть зайві');return}
+    else{state.markers.push(p);state.waypoint=p;notify('Мітку додано · '+state.markers.length+' із 8')}
+    draw();trySave();
+  };
+  c.oncontextmenu=e=>{
+    e.preventDefault();const p=cellAt(e),i=markerIndex(p);if(i<0)return;
+    state.markers.splice(i,1);
+    if(state.waypoint&&!state.markers.some(m=>m.x===state.waypoint.x&&m.z===state.waypoint.z))state.waypoint=state.markers.at(-1)||null;
+    draw();trySave();
+  };
+  const dropActive=()=>{
+    if(state.waypoint){const i=markerIndex(state.waypoint);if(i>=0)state.markers.splice(i,1)}
+    state.waypoint=state.markers.at(-1)||null;draw();trySave();
+  };
+  $('clearPin').onclick=dropActive;
+  $('clearAllPins').onclick=()=>{state.markers=[];state.waypoint=null;draw();trySave()};draw();
 }
 
 function openImplantStation(n){
@@ -5248,7 +5437,7 @@ const crowdIconCache=new Map(),crowdMatrix=new THREE.Matrix4(),crowdFront=new TH
 const crowdColors=campLooks.map(([skin,hair,cloth,trim])=>[skin,hair,cloth,trim,'#536473'].map(c=>new THREE.Color(c)));
 function rebuildCampExtras(groups,sameWorld){
   const old=sameWorld?extraById:new Map(),rows=[],next=new Map();
-  const reach=(VIEW_RADIUS+1)*16;
+  const reach=(viewRadius+1)*16;
   for(let rank=0;;rank++){
     let more=false;
     for(const group of groups){
@@ -5602,6 +5791,7 @@ function leaveAtDawn(a,dt,ambient){
 }
 
 $('menuSettings').onclick=$('hudSettings').onclick=openSettings;
+$('worlds').onclick=openWorlds;
 $('start').onclick=()=>{soundFX('tap');play()};
 $('newWorld').onclick=()=>{
   if((everSaved||entered)&&!confirm('Створити новий світ замість поточного? Світ можна експортувати перед заміною.'))return;
@@ -5614,7 +5804,10 @@ $('fileInput').onchange=async e=>{
     if(f.size>64000000)throw Error('Файл завеликий');
     const record=JSON.parse(await f.text());
     if((everSaved||entered)&&!confirm('Завантажити цей світ замість відкритого?'))return;
-    loadRecord(record);const saved=await trySave();menuCamera(0);updateMenu();drawBelt();notify(saved?'Світ імпортовано':'Світ імпортовано. Для збереження скористайся експортом');
+    // Parse before touching the open world, so a broken file leaves no useless backup behind.
+    const parsed=parseRecord(record);
+    const kept=await backupActiveWorld('резерв перед імпортом');
+    loadParsed(parsed);worldName='Імпортований світ';const saved=await trySave();menuCamera(0);updateMenu();drawBelt();notify(saved?'Світ імпортовано'+(kept?' · попередню верцію збережено':''):'Світ імпортовано. Для збереження скористайся експортом');
   }catch(err){notify('Помилка імпорту · '+err.message)}finally{e.target.value=''}
 };
 document.addEventListener('click',e=>{
@@ -5712,15 +5905,19 @@ window.addEventListener('blur',()=>{keys.clear();stopDig();if(view==='game')paus
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(view==='game')pause();else trySave()}});
 window.addEventListener('pagehide',trySave);window.addEventListener('beforeunload',trySave);
 async function boot(){
-  const buttons=['start','newWorld','import','export','menuSettings','menuHelp'];buttons.forEach(k=>$(k).disabled=true);
+  const buttons=['start','newWorld','worlds','import','export','menuSettings','menuHelp'];buttons.forEach(k=>$(k).disabled=true);
   await restoreStartup();updateMenu();drawBelt();updateHud();menuCamera(0);lightWorld();
   buttons.forEach(k=>$(k).disabled=false);last=performance.now();requestAnimationFrame(frame);
 }
 let lastGameFrame=null,last=performance.now(),hudClock=0,saveClock=0,shadowClock=0;
+let fpsFrames=0,fpsClock=0,fpsLive=0;
 function frame(now){
   requestAnimationFrame(frame);
+  if(now-last<fpsInterval-1)return;
   const fuseStep=view==='game'&&lastGameFrame!==null?Math.max(0,(now-lastGameFrame)/1000):0;lastGameFrame=view==='game'?now:null;
-  const dt=Math.min(.066,Math.max(0,(now-last)/1000));last=now;
+  const dt=Math.min(.066,Math.max(0,(now-last)/1000));
+  fpsFrames++;fpsClock+=Math.min(.5,(now-last)/1000);if(fpsClock>=.5){fpsLive=Math.round(fpsFrames/fpsClock);fpsFrames=0;fpsClock=0}
+  last=now;
   if(view==='game'||view==='dialog'&&['device','signal'].includes(dialogType))tickRed(dt);
   if(view!=='game')repeatingFire=false;
   if(view==='dialog'&&dialogType==='device')state.elapsed+=dt;
