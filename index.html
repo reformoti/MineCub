@@ -959,7 +959,7 @@ function redIntersection(n,ox,oy,oz,dx,dy,dz,min,max){
  }return best;
 }
 
-const isZombie=sp=>sp==='zombie'||sp==='zombieWoman';
+const isZombie=sp=>sp==='zombie'||sp==='zombieWoman'||sp==='kindWalker';
 const isRuinsShooter=sp=>sp==='raider'||sp==='mujahid';
 const isHumanoid=sp=>isZombie(sp)||isRuinsShooter(sp)||sp==='skeleton';
 // Two hands and an item share a pose. Animate the pose, then connect elbows to the hands.
@@ -991,13 +991,16 @@ function poseCarriedItem(pose,time,stride,kick,aiming){
   }
 }
 function detailedHuman(spec,P,joint,group,head,legs,arms){
- const walker=isZombie(spec),woman=spec==='zombieWoman',scarf=spec==='mujahid';
+ const walker=isZombie(spec),kind=spec==='kindWalker',woman=kind||spec==='zombieWoman',scarf=spec==='mujahid';
  if(!walker&&!scarf)return null;
- const skin=walker?(woman?'#82985f':'#729555'):'#b18c68',shadow=walker?'#546c42':'#896b50';
+ const skin=kind?'#b4dba4':walker?(woman?'#82985f':'#729555'):'#b18c68',shadow=walker?'#546c42':'#896b50';
  const cloth=walker?(woman?'#9a647c':'#498c88'):'#746e51',dark=walker?(woman?'#674b66':'#3b6966'):'#494c42',trouser=walker?(woman?'#57556c':'#4d5e82'):'#68604e';
  const base=woman?P(.38,.24,.28,0,1.055,0,cloth):P(.55,.64,.32,0,1.14,0,cloth);
  if(woman){
-   P(.48,.21,.32,0,1.335,0,cloth);P(.42,.14,.36,0,1.205,.023,cloth);
+   const skirt=kind?'#348c87':'#764662';
+   P(.55,.19,.39,0,.87,0,skirt);P(.64,.15,.43,0,.72,0,skirt);
+   P(.65,.045,.44,0,.64,0,kind?'#ffe09b':'#b3899c');
+   P(.54,.23,.38,0,1.335,.025,cloth);P(.42,.14,.36,0,1.205,.023,cloth);
    P(.46,.125,.31,0,.89,0,cloth);P(.372,.045,.287,0,1.016,0,dark);
  }
  P(.47,.09,.335,0,.87,0,dark);P(.13,.08,.024,-.13,1.35,.171,dark);
@@ -1007,17 +1010,17 @@ function detailedHuman(spec,P,joint,group,head,legs,arms){
    P(.14,.115,.022,.01,-.42,.117,sign<0&&walker?'#82875e':dark,'plain',leg);
    const arm=joint(group,sign*(woman?.312:.35),1.43,.015);arms.push(arm);
    if(!scarf){P(.20,.24,.21,0,-.105,0,cloth,'plain',arm);P(.164,.34,.17,0,-.39,.012,skin,'plain',arm);P(.17,.14,.19,0,-.59,.025,skin,'plain',arm);}
-   if(walker)P(.09,.07,.018,.028,-.39,.105,shadow,'plain',arm);
+   if(walker&&!kind)P(.09,.07,.018,.028,-.39,.105,shadow,'plain',arm);
  }
  head.position.set(0,woman?1.68:1.71,0);P(.48,.47,.445,0,0,0,skin,'plain',head);
  const face=(w,h,x,y,c,z=.227)=>P(w,h,.017,x,y,z,c,'plain',head);
  if(walker){
    P(.49,.055,.45,0,.21,0,woman?'#554333':'#526c40','plain',head);
    for(const s of [-1,1]){face(.135,.044,s*.113,.075,shadow);face(.089,.046,s*.112,.026,'#c2c298');face(.038,.05,s*.109,.018,'#4a5441')}
-   face(.11,.041,0,-.126,'#46543d');face(.065,.05,.15,-.092,'#637b4c');face(.07,.045,-.152,.147,'#92a874');
+   face(.11,.041,0,-.126,'#46543d');if(!kind){face(.065,.05,.15,-.092,'#637b4c');face(.07,.045,-.152,.147,'#92a874')}
    P(.105,.10,.051,0,-.045,.236,shadow,'plain',head);
    if(woman){
-     const hair='#554436',light='#715443';
+     const hair=kind?'#664229':'#483238',light=kind?'#926746':'#754a53';
      P(.49,.14,.47,0,.18,-.015,hair,'plain',head);P(.49,.38,.09,0,.005,-.212,hair,'plain',head);
      P(.09,.30,.21,-.213,.02,.115,hair,'plain',head);P(.085,.37,.16,.212,-.028,.089,light,'plain',head);
      P(.14,.32,.14,.19,-.20,-.18,hair,'plain',head);P(.10,.16,.12,.17,-.41,-.15,light,'plain',head);
@@ -1236,6 +1239,7 @@ function clearLine(origin,direction,length){
 }
 function enemyBolt(a,origin,dir){
  if(!nightTime()||state.difficulty==='peaceful'||shots.length>=48)return;
+ if(a.species==='mujahid')gameClip('piy',Math.max(0,1-origin.distanceTo(eyePoint())/30),()=>soundFX('shot'));
  const mesh=new THREE.Mesh(shotGeo,shotMaterial(isRuinsShooter(a.species)?'#fca77a':'#d6bf86'));mesh.scale.set(.075,.075,.34);
  mesh.position.copy(origin);scene.add(mesh);shots.push({mesh,enemy:a.species,shooter:a,id:0,damage:isRuinsShooter(a.species)?3:2,v:dir.multiplyScalar(isRuinsShooter(a.species)?9:8),ttl:2.3});
 }
@@ -2154,6 +2158,7 @@ for(const [id,points] of [
   [61,[[3,4],[-5,3]]]
 ])for(const [x,z]of points)starterScatter.set(x+','+z,id);
 function oreAt(x,y,z,depth){
+  if(noise(Math.floor(x/3),Math.floor(z/3),710+Math.floor(y/3))>.30)return y<-15?74:3;
   const v=noise(x+y*7,z-y*3,29),vein=noise(Math.floor(x/3)+y,Math.floor(z/3),51);
   if(depth>=6&&v>.70&&v<.754)return RS.ore;
   if(depth<3)return 3;
@@ -2188,9 +2193,13 @@ function generateChunk(c){
     const h=heightAt(x,z),b=biome(x,z),roll=noise(x,z,30),dist=Math.hypot(x,z);
     const top=h<-1||b==='desert'?6:b==='snow'?10:b==='savanna'?73:1;
     const tube=Math.sin(x*.14)+Math.cos(z*.13),spring=dist>24&&h>=-1&&field(x,z,12,412)>.89;
+    const bend=field(x,z,24,907),floor=-10+4*Math.sin(x*.073)+3*Math.cos(z*.084);
+    const corridor=Math.min(Math.abs(Math.sin(z*.094+bend*2)),Math.abs(Math.cos(x*.083-bend*2)));
+    const chamber=field(x,z,15,909);
     for(let y=BOTTOM;y<=h;y++){
       const depth=h-y;
-      const cavern=depth>3&&y>BOTTOM&&Math.abs(tube+Math.sin(y*.34))<.42&&Math.cos((x-z)*.11+y*.29)>.13;
+      const cavern=depth>3&&y>BOTTOM&&(Math.abs(tube+Math.sin(y*.34))<.42&&Math.cos((x-z)*.11+y*.29)>.13||
+        corridor*corridor/.13+((y-floor)/2.7)**2<1||chamber>.55&&Math.abs(y-floor)<(chamber-.55)*14);
       if(cavern&&y>-19)continue;
       let id=depth===0?top:depth<3?(top===6?6:2):oreAt(x,y,z,depth);
       if(y===BOTTOM)id=72;else if(cavern)id=66;else if(spring&&depth<2)id=depth===0?66:74;
@@ -2311,6 +2320,7 @@ const SPECIES={
  campGuard:{name:'Захисник поселення',hp:24,h:1,r:.30,speed:3.6},
  skyPony:{name:'Крилатий поні',hp:12,h:1.64,r:.57,speed:2.4},
  echo:{name:'Плащ-лунник',hp:13,h:1.72,r:.40,speed:1.38},
+ kindWalker:{name:'Приязна мандрівниця',hp:17,h:1.94,r:.4,speed:1.52},
  zombieWoman:{name:'Зомбі-мандрівниця',hp:17,h:1.94,r:.4,speed:1.52},mujahid:{name:'Моджахед · афганський партизан',hp:20,h:1.95,r:.43,speed:1.5},
  zombie:{name:'Зомбі',hp:18,h:1.96,r:.43,speed:1.42},skeleton:{name:'Скелет',hp:13,h:1.96,r:.38,speed:1.10},raider:{name:'Рейдер із руїн',hp:17,h:1.96,r:.42,speed:1.54},
  giraffe:{name:'Жирафа',hp:18,h:4,r:.74,speed:.57},elephant:{name:'Слон',hp:30,h:2.95,r:1.15,speed:.43},
@@ -2429,8 +2439,10 @@ function syncFauna(force=false){
   const stamp=streamCX+','+streamCZ+','+night+state.difficulty;
   if(!force&&stamp===faunaCell)return;faunaCell=stamp;
   for(const [key,until]of absentUntil)if(until<=state.elapsed)absentUntil.delete(key);
+  for(const a of animals)if(a.species==='kindWalker'&&riddenPlaces.has(a.id)&&a.hp>0)riddenPlaces.set(a.id,rideSnapshot(a));
   const candidates=[];
   function offer(id,species,x,z,scale=1,look=0,foot=null,travel=false){
+    if(!travel&&species==='zombieWoman'&&noise(x,z,912)<.25)species='kindWalker';
     if(!travel&&riddenPlaces.has(id)||!night&&HOSTILES.has(species))return;
     if(state.difficulty==='peaceful'&&HOSTILES.has(species)||absentUntil.has(id)||Math.abs(x-player.x)>39||Math.abs(z-player.z)>39)return;
     const distance=Math.hypot(x-player.x,z-player.z);
@@ -2479,7 +2491,7 @@ function syncFauna(force=false){
   candidates.sort((a,b)=>Number(b.id===(ride?.id??resumeRide))-Number(a.id===(ride?.id??resumeRide))||Number(redSummons.has(b.id)||isResident(b.species))-Number(redSummons.has(a.id)||isResident(a.species))||a.distance-b.distance);const old=new Map(animals.map(a=>[a.id,a]));const next=[];let wildCount=0;
   for(const s of candidates){
     const resident=isResident(s.species);
-    if(!resident&&wildCount>=35)continue;
+    if(!resident&&wildCount>=35&&!riddenPlaces.has(s.id))continue;
     if(old.has(s.id)){const a=old.get(s.id);
       if(!resident)wildCount++;
       next.push(a);continue}
@@ -2489,7 +2501,7 @@ function syncFauna(force=false){
     const phase=noise(Math.floor(s.x),Math.floor(s.z),53)*6.28,rig=modelAnimal(s.species,s.look,resident&&!partyByLead.get(s.id)?.detail);
     next.push({...s,...rig,hp:SPECIES[s.species].hp,homeX:s.x,homeZ:s.z,y:land??heightAt(s.x,s.z)+1,
       phase,heading:phase,clock:0,panic:0,chill:0,flash:0,strike:0,moving:0});
-    const record=riddenPlaces.get(s.id);if(record){const a=next[next.length-1];a.hp=record.hp;a.heading=record.heading;placeHome(a)}
+    const record=riddenPlaces.get(s.id);if(record){const a=next[next.length-1];a.order=record.order;a.hp=record.hp;a.heading=record.heading;placeHome(a)}
   }
   for(const a of next){
     if(a.id===resumeRide&&!ride){ride=a;resumeRide=null;mountAlign()}
@@ -2528,6 +2540,13 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
     if(a.dayExit!=null){yaw=leaveAtDawn(a,dt,ambient)}
     else if(a===ride){yaw=mountPose(a)}
     else if(isResident(sp)){yaw=moveResident(a,dt,ambient)}
+    else if(sp==='kindWalker'){
+      const follow=a.order==='follow',wander=(a.order||'wander')==='wander';
+      const walking=!ambient&&(follow||wander)&&walkToward(a,follow?player.x:a.homeX+3*Math.sin(t*.18),follow?player.z:a.homeZ+3*Math.cos(t*.18),follow?3.6:.8,dt,follow?1.8:.3);
+      yaw=a.heading;a.peekLift=a.order==='sit'?-.48:0;
+      a.legs.forEach((leg,i)=>leg.rotation.x=a.order==='sit'?-1.4:walking?(i?1:-1)*.45*Math.sin(t*7):0);
+      a.ears.forEach((arm,i)=>arm.rotation.x=walking?(i?-1:1)*.25*Math.sin(t*7):-.12);
+    }
     else if(sp==='skyPony'){yaw=movePony(a,dt)}
     else if(sp==='echo'){yaw=moveEcho(a,dt,ambient,fuseStep)}
     else if(isHumanoid(sp)){yaw=moveHostile(a,dt,ambient)}else if(sp==='bird'){
@@ -2883,6 +2902,7 @@ const zapDir=new THREE.Vector3();
 function tickShots(dt){
   for(let i=shots.length-1;i>=0;i--){
     const s=shots[i];if(!s)continue;s.ttl-=dt;if(s.id===76)s.v.y-=dt*6;
+    if(s.guided)s.v.copy(eyeRay()).multiplyScalar(18);
     const length=s.v.length()*dt,steps=Math.max(1,Math.ceil(length/.16)),move=s.v.clone().multiplyScalar(dt/steps),pos=s.mesh.position;
     zapDir.copy(s.v).normalize();let end=s.ttl<=0;
     for(let j=0;j<steps&&!end;j++){
@@ -2897,12 +2917,23 @@ function tickShots(dt){
         burst({x:pos.x,y:pos.y,z:pos.z,id:s.id===56?79:43});end=true;
       }else if(s.enemy&&!state.creative&&Math.abs(pos.x-player.x)<.38&&Math.abs(pos.z-player.z)<.38&&pos.y>=player.feet&&pos.y<=player.feet+body){
         damage(s.damage,s.enemy,s.shooter);end=true;
-      }else if(target){hitAnimal(target,s.damage,s.id===56||GUNS[s.id]?.ice);
+      }else if(target){if(!s.guided)hitAnimal(target,s.damage,s.id===56||GUNS[s.id]?.ice);
         if(GUNS[s.id]?.arc){const next=animals.find(a=>a!==target&&!isResident(a.species)&&Math.hypot(a.x-target.x,a.y-target.y,a.z-target.z)<3.5);if(next){
           const from=new THREE.Vector3(target.x,target.y+.6,target.z),d=new THREE.Vector3(next.x,next.y+.6,next.z).sub(from),len=d.length();if(clearLine(from,d.normalize(),len))hitAnimal(next,3)
         }}burst({x:pos.x,y:pos.y,z:pos.z,id:s.id===56?79:45});end=true}
     }
-    if(end){scene.remove(s.mesh);shots.splice(i,1)}else s.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),zapDir);
+    if(end){
+      if(s.guided&&s.ttl>0){
+        const center={x:Math.round(pos.x),y:Math.round(pos.y),z:Math.round(pos.z)};
+        for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(let dz=-2;dz<=2;dz++){
+          if(dx*dx+dy*dy+dz*dz>4)continue;
+          const x=center.x+dx,y=center.y+dy,z=center.z+dz,id=idAt(x,y,z);
+          if(id&&!redImmovable(id)&&id!==RS.block)del(x,y,z);
+        }
+        for(const a of [...animals])if(a!==ride&&HOSTILES.has(a.species)&&Math.hypot(a.x-pos.x,a.y+1-pos.y,a.z-pos.z)<3)hitAnimal(a,7);
+        burst({...center,id:RS.charge});blastSound(pos.x,pos.y,pos.z);
+      }
+      scene.remove(s.mesh);shots.splice(i,1)}else s.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),zapDir);
   }
 }
 function useRanged(id){
@@ -2913,7 +2944,7 @@ function useRanged(id){
     if(!state.creative)state.mana-=5;
   }else if(!takeAmmo(ammo,qty)){notify('Потрібно · '+ITEMS[ammo].name+' ×'+qty);actionDelay=.55;return true}
   for(const a of gun?.spread||[0])launchBolt(id,a);
-  wearTool(selectedItem());actionDelay=(id===76?.75:id===56?.58:gun.delay)*(gun&&hasImplant(94)?.76:1);swing=1;soundFX(id===56?'spell':'shot');drawBelt();return true;
+  wearTool(selectedItem());actionDelay=(id===76?.75:id===56?.58:gun.delay)*(gun&&hasImplant(94)?.76:1);swing=1;if(id===108)gameClip('piy',.7,()=>soundFX('shot'));else soundFX(id===56?'spell':'shot');drawBelt();return true;
 }
 function castUtility(id){
   if(actionDelay>0)return true;const cost=id===80?15:8;
@@ -4343,7 +4374,7 @@ function retarget(){
   }
   if(aimed&&redBlocks[aimed.b.id])label+=redInfo(redAt(aimed.b.x,aimed.b.y,aimed.b.z));
   const creature=aimedCreature(aimed?Math.min(aimed.dist,10):10);
-  if(creature){label=SPECIES[creature.species].name+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':HOSTILES.has(creature.species)?' · '+Math.ceil(creature.hp)+' ❤':'');selection.visible=false}
+  if(creature){label=(creature.species==='campChild'?childName(creature.id):SPECIES[creature.species].name)+(creature.species==='kindWalker'?' · Y — поговорити':'')+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':HOSTILES.has(creature.species)?' · '+Math.ceil(creature.hp)+' ❤':'');selection.visible=false}
   const canRide=!!creature&&creature.dayExit==null&&animalDistance(creature,eyePoint(),eyeRay(),4.5)<4.5;
   if(ride)label=SPECIES[ride.species].name+' · G — злізти · Ctrl — галоп';
   else if(canRide)label+=' · G — осідлати';
@@ -5290,7 +5321,7 @@ function readCamp(data){
       !Number.isFinite(m.y)||m.y<MIN_Y-.5||m.y>MAX_Y-.5||!Number.isFinite(m.height)||
       (m.spec==='campChild'?(m.height<.4||m.height>1.5):m.height!==1.84)||
       !Number.isInteger(m.look)||m.look<0||m.look>=campLooks.length)throw Error('Пошкоджено мешканця табору');
-    return {id:m.id,spec:m.spec,x:m.x,y:m.y,z:m.z,height:m.height,look:m.look};
+    return {...(childNames.includes(m.name)?{name:m.name}:{}),id:m.id,spec:m.spec,x:m.x,y:m.y,z:m.z,height:m.height,look:m.look};
   });
   return {members,healAt:data.healAt,rallyUntil};
 }
@@ -5363,6 +5394,8 @@ function campSites(count,startIndex=0){
   if(shared)while(sites.length<count)sites.push(shared);
   return sites;
 }
+const childNames=['Аміна','Кофі','Зурі','Кваме','Ада','Імані','Ніа','Амарі','Акін','Сафія','Тайо','Аша','Темі','Сена','Фара','Нала'];
+function childName(id){const i=Number(id.split(':')[1])-1;return state.camp.members[i]?.name||childNames[Math.floor(noise(i,0,905)*childNames.length)]}
 function expandCamp(id){
   if(view!=='dialog'||dialogType!=='camp')return false;
   const gift=campGifts.find(g=>g.id===id),camp=state.camp;
@@ -5375,10 +5408,10 @@ function expandCamp(id){
   const newcomers=sites.map((pos,i)=>{
     const child=i<gift.children;
     return {...pos,id:'camp:'+(camp.members.length+i+1),spec:child?'campChild':'campGuard',
-      height:child?(40+Math.floor(Math.random()*111))/100:1.84,look:Math.floor(Math.random()*campLooks.length)};
+      ...(child?{name:childNames[Math.floor(Math.random()*childNames.length)]}:{}),height:child?(40+Math.floor(Math.random()*111))/100:1.84,look:Math.floor(Math.random()*campLooks.length)};
   });
   if(!state.creative)removeFromBag(String(id),gift.cost);camp.members.push(...newcomers);
-  syncFauna(true);moveAnimals(0);closeSheet();soundFX('craft');
+  syncFauna(true);moveAnimals(0);closeSheet();if(gift.children)gameClip('spawnAF',.65,()=>soundFX('craft'));else soundFX('craft');
   notify('До загону приєдналися · діти '+gift.children+' · захисники '+gift.guards);return true;
 }
 function openCamp(){
@@ -5731,7 +5764,18 @@ const hoofedSpecies=new Set(['stag','giraffe','sheep']);
 // Ctrl gallops the mount you are riding; Shift stays on flight descent. Press W first and then
 // hold Ctrl — Chrome keeps the Ctrl+W chord for itself and closes the tab.
 const galloping=()=>!!ride&&(keys.has('ControlLeft')||keys.has('ControlRight'));
+const missingClips=new Set();
+function gameClip(name,volume,fallback){
+  if(!soundOn||volume<=0)return;
+  if(missingClips.has(name)||!window.Audio){fallback();return}
+  const clip=new window.Audio('voice/'+name+'.mp3');clip.volume=Math.min(1,volume);
+  clip.play().catch(error=>{if(error.name==='NotSupportedError')missingClips.add(name);if(soundOn)fallback()});
+}
 function blastSound(x,y,z){
+  const gain=Math.max(0,1-Math.hypot(x-player.x,y-player.feet,z-player.z)/45);
+  gameClip('boom',gain,()=>synthBlast(x,y,z));
+}
+function synthBlast(x,y,z){
   if(!soundOn)return;
   const volume=.28*Math.max(0,1-Math.hypot(x-player.x,y-player.feet,z-player.z)/33);
   if(volume<=0)return;
@@ -5777,7 +5821,7 @@ let ride=null,resumeRide=null,rideLift=0,lastNight=null;
 const nightTime=(elapsed=state.elapsed)=>{const t=elapsed%360;return t<90||t>=270};
 const seatHeight=a=>(seatHeights[a.species]??1.43)*a.scale;
 function rideSnapshot(a){
-  return {id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,look:a.look||0,hp:a.hp,heading:a.heading||0};
+  return {...(a.species==='kindWalker'?{order:a.order||'stand'}:{}),id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,look:a.look||0,hp:a.hp,heading:a.heading||0};
 }
 function saveTravel(){
   for(const a of animals)if(a.hp>0&&riddenPlaces.has(a.id))riddenPlaces.set(a.id,rideSnapshot(a));
@@ -5791,7 +5835,7 @@ function readTravel(data){
     if(!a||!Object.hasOwn(SPECIES,a.species)||typeof a.id!=='string'||!a.id.length||a.id.length>80||ids.has(a.id)||
       ![a.x,a.y,a.z,a.scale,a.hp,a.heading].every(Number.isFinite)||!safeCoordinate(Math.trunc(a.x))||!safeCoordinate(Math.trunc(a.z))||
       a.y<MIN_Y-1||a.y>MAX_Y+1||a.scale<.39||a.scale>2||a.hp<=0||a.hp>SPECIES[a.species].hp||!Number.isInteger(a.look)||a.look<0||a.look>5)throw Error('Пошкоджено дані їздової істоти');
-    ids.add(a.id);places.push({id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,hp:a.hp,look:a.look,heading:a.heading});
+    ids.add(a.id);places.push({...(a.species==='kindWalker'?{order:['follow','sit','stand','wander'].includes(a.order)?a.order:'stand'}:{}),id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,hp:a.hp,look:a.look,heading:a.heading});
   }
   if(data.active!==null&&!ids.has(data.active))throw Error('Невідома їздова істота');
   return {active:data.active,places};
@@ -5967,6 +6011,17 @@ document.addEventListener('keydown',e=>{
   switch(code){
     case 'Escape':pause();break;case 'Space':jump();break;case 'KeyE':openInventory();break;
     case 'KeyG':toggleMount();break;
+    case 'KeyY':{
+      const a=aimedCreature(4);if(a?.species!=='kindWalker')break;
+      const orders={follow:'Іди за мною',sit:'Сядь',stand:'Стій тут',wander:'Гуляй поруч'};
+      openSheet('walker','Приязна мандрівниця','Розмова','camp',Object.entries(orders).map(([key,label])=>'<button class="ghost" data-order="'+key+'">'+label+'</button>').join(''));
+      for(const button of $('sheetBody').querySelectorAll('[data-order]'))button.onclick=()=>{
+        a.order=button.dataset.order;placeHome(a);riddenPlaces.set(a.id,rideSnapshot(a));closeSheet();notify(orders[a.order]);
+      };break;
+    }
+    case 'KeyL':if(ride?.species==='bird'&&actionDelay<=0&&shots.length<40){
+      launchBolt(54);const bolt=shots[shots.length-1];bolt.guided=true;bolt.damage=0;bolt.ttl=3;bolt.mesh.scale.setScalar(2);actionDelay=1.4;soundFX('spell');
+    }break;
     case 'KeyK':openCamp();break;
     case 'KeyR':if(aimed)redRotate(redAt(aimed.b.x,aimed.b.y,aimed.b.z));break;
     case 'KeyO':openSettings();break;case 'KeyM':openMap();break;case 'KeyJ':openJournal();break;case 'KeyH':openHelp();break;
