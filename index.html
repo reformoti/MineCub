@@ -62,6 +62,7 @@ body:not([data-view=game]) #damageFlash{display:none}
 .camp-count{justify-content:space-between;padding:8px 0 11px;border-bottom:1px solid #596957;color:#e6d39d;font-size:12px}
 .camp-gift{padding:11px 0;border-bottom:1px solid #394d40}.camp-gift img{width:35px;height:35px;image-rendering:pixelated}.camp-gift div{flex:1}.camp-gift b,.camp-gift small,.camp-gift span{display:block}.camp-gift b{color:#f0ebd6;font-size:14px}.camp-gift small{color:#b6c3b2;font-size:12px}.camp-gift span{color:#a1d4b6;font-size:12px}.camp-gift button{min-height:36px;padding:5px 11px}.camp-gift button:disabled{opacity:.57;cursor:default}.camp-panel #campFeedback{margin:8px 0 0;color:#f3d591}.camp-panel #campFeedback:empty{display:none}
 @media(max-width:470px){.camp-panel{padding:11px 12px}.camp-gift{gap:7px}.camp-gift img{width:28px;height:28px}.camp-gift button{max-width:97px;font-size:11px}.camp-count{gap:6px;flex-wrap:wrap}}
+.camp-rally{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:8px 0 13px}.camp-rally button{min-height:36px}.camp-rally button:disabled{opacity:.52}.camp-rally small{color:#b7c6b6;font-size:12px}
 </style>
 </head>
 <body data-view="menu">
@@ -1126,7 +1127,7 @@ function difficultyValue(){
 }
 function changeDifficulty(value){
  if(!['peaceful','normal'].includes(value))return;
- state.difficulty=value;if(value==='peaceful')campThreat=null;try{localStorage.setItem('minecub_difficulty',value)}catch{}
+ state.difficulty=value;if(value==='peaceful'){campThreat=null;clearCampWaves()}try{localStorage.setItem('minecub_difficulty',value)}catch{}
  if(value==='peaceful')for(let i=shots.length-1;i>=0;i--)if(shots[i].enemy){scene.remove(shots[i].mesh);shots.splice(i,1)}
  syncFauna(true);animalBatches();updateHud();if(entered||everSaved)trySave();
 }
@@ -1753,13 +1754,17 @@ class CanvasWorldView{
       s.mesh.updateMatrixWorld(true);
       s.mesh.traverse(node=>{if(node.isMesh)this.box(node.matrixWorld,node.material.color.getHex())});
     }
+    for(let i=0;i<campWaveMesh.count;i++){
+      campWaveMesh.getMatrixAt(i,waveMatrix);waveMatrix.elements[12]+=campWaveMesh.position.x;waveMatrix.elements[14]+=campWaveMesh.position.z;
+      campWaveMesh.getColorAt(i,this.palette);this.box(waveMatrix,this.palette.getHex(),null,1);
+    }
     for(const chip of chips){const p=this.projected(chip.x,chip.y,chip.z);if(p)this.dotAt(p,this.palette.set(chip.color).getHex())}
     for(const d of presentedDrops){
       const p=this.projected(d.x,d.sprite.position.y,d.z);if(!p)continue;
       this.iconAt(groundVisual(d.stack.id).icon,p,.46);
     }
   }
-  box(matrix,color,skin=null){
+  box(matrix,color,skin=null,light=this.ambient){
     const v=this.vertices,e=this.matrix.multiplyMatrices(this.cam.matrixWorldInverse,matrix).elements;
     if(e[14]>3||e[14]<-85)return;
     for(let i=0;i<8;i++){
@@ -1772,7 +1777,7 @@ class CanvasWorldView{
     for(let i=0;i<6;i++){
       const q=quads[i],a=q[0]*3,b=q[1]*3,c=q[2]*3,d=q[3]*3;
       if((v[b]-v[a])*(v[c+1]-v[a+1])-(v[b+1]-v[a+1])*(v[c]-v[a])>=0)continue;
-      const shade=q[4]*this.ambient;
+      const shade=q[4]*light;
       this.triangle(a,b,c,color,shade,skin,0);this.triangle(a,c,d,color,shade,skin,1);
     }
   }
@@ -2079,7 +2084,7 @@ function setCell(c,x,y,z,id){
 }
 function changeBlock(x,y,z,id){
   if(y<MIN_Y||y>MAX_Y)return;
-  const former=idAt(x,y,z);machineChange(x,y,z,id);
+  const former=idAt(x,y,z);if(former!==id)invalidateCampPaths(x,z);machineChange(x,y,z,id);
   const cx=Math.floor(x/16),cz=Math.floor(z/16),ck=chunkId(cx,cz),i=localIndex(x,y,z);
   let changes=edits.get(ck);if(!changes){changes=new Map();edits.set(ck,changes)}changes.set(i,id);
   const c=chunks.get(ck);if(c){setCell(c,x,y,z,id);markChanged(x,z)}
@@ -2200,7 +2205,7 @@ function loadChunk(cx,cz){
     }
   }else generateChunk(c);
   for(const [i,id] of edits.get(c.id)||[]){c.data[i]=id;if(id){c.low=Math.min(c.low,MIN_Y+(i>>8));c.high=Math.max(c.high,MIN_Y+(i>>8))}}
-  let row=chunkRows.get(cx);if(!row){row=new Map();chunkRows.set(cx,row)}row.set(cz,c);chunks.set(id,c);
+  let row=chunkRows.get(cx);if(!row){row=new Map();chunkRows.set(cx,row)}row.set(cz,c);chunks.set(id,c);if(campFields.size)invalidateCampPaths(cx*16+8,cz*16+8,8);
   for(const n of redChunks.get(id)||[])redVisual(n);
   dirtyChunks.add(id);
   for(const [dx,dz]of [[1,0],[-1,0],[0,1],[0,-1]])if(chunks.has(chunkId(cx+dx,cz+dz)))dirtyChunks.add(chunkId(cx+dx,cz+dz));
@@ -2211,7 +2216,7 @@ function syncStream(x,z,initial=false){
   if(cx!==streamCX||cz!==streamCZ){
     streamCX=cx;streamCZ=cz;loadQueue=[];
     for(const [id,c]of chunks)if(Math.abs(c.cx-cx)>VIEW_RADIUS||Math.abs(c.cz-cz)>VIEW_RADIUS){
-      for(const n of redChunks.get(id)||[])redHide(n);removeMeshes(c);chunks.delete(id);dirtyChunks.delete(id);const row=chunkRows.get(c.cx);row.delete(c.cz);if(!row.size)chunkRows.delete(c.cx);
+      for(const n of redChunks.get(id)||[])redHide(n);removeMeshes(c);if(campFields.size)invalidateCampPaths(c.cx*16+8,c.cz*16+8,8);chunks.delete(id);dirtyChunks.delete(id);const row=chunkRows.get(c.cx);row.delete(c.cz);if(!row.size)chunkRows.delete(c.cx);
     }
     for(let dx=-VIEW_RADIUS;dx<=VIEW_RADIUS;dx++)for(let dz=-VIEW_RADIUS;dz<=VIEW_RADIUS;dz++){
       if(!chunks.has(chunkId(cx+dx,cz+dz)))loadQueue.push([cx+dx,cz+dz,dx*dx+dz*dz]);
@@ -2311,7 +2316,7 @@ for(const [name,mat]of Object.entries({plain:skinMaterial,...skins})){
 }
 let animals=[],faunaCell='',faunaCheck=0;
 const absentUntil=new Map();
-function clearEcology(){clearTravel();animals=[];absentUntil.clear();faunaCell='';faunaCheck=0;for(const m of Object.values(skinBatches))m.count=0}
+function clearEcology(){invalidateCampPaths();clearCampWaves();clearTravel();animals=[];absentUntil.clear();faunaCell='';faunaCheck=0;for(const m of Object.values(skinBatches))m.count=0}
 function modelAnimal(spec,variant=0,compact=false){
   const group=new THREE.Group(),parts=[],legs=[],ears=[],wings=[],trunk=[],orbit=[];
   function joint(parent,x,y,z){const n=new THREE.Group();n.position.set(x,y,z);parent.add(n);return n}
@@ -2479,6 +2484,7 @@ function animalBatches(){
 }
 function createAnimals(){faunaCell='';syncFauna(true);moveAnimals(0)}
 function moveAnimals(dt,ambient=false,fuseStep=dt){
+  if(!ambient)beginCampPaths();
   faunaCheck-=dt;if(faunaCheck<=0||lastNight!==nightTime()){syncFauna(true);faunaCheck=2.2}
   for(const a of animals){
     if(a.hp<=0)continue;
@@ -3215,6 +3221,11 @@ function redPass(id,x,y,z){
  if(redDoors.has(id))return redAt(x,y,z)?.open===true;
  return PASSABLE.has(id);
 }
+function redSetOpen(n,open){
+ if(n.open===open)return;
+ n.open=open;invalidateCampPaths(n.x,n.z);redTouch(n);
+ const upper=redAt(n.x,n.y+1,n.z);if(upper?.id===RS.upper)redTouch(upper);
+}
 function redConductor(x,y,z){
  const id=idAt(x,y,z);return !!id&&!redBlocks[id]&&!MACHINES[id]&&!seeThrough(id)&&![16,66,68,87].includes(id);
 }
@@ -3567,7 +3578,7 @@ function redActuate(n){
  if(redDoors.has(id)){
    if(input&&!n.lastInput||!input&&n.lastInput)n.manual=false;
    const open=!!input||n.manual;
-   if(n.open!==open){n.open=open;redTouch(n);const up=redAt(n.x,n.y+1,n.z);if(up?.id===RS.upper)redTouch(up)}
+   redSetOpen(n,open);
  }else if(id===RS.lamp)n.lit=!!input;
  else if(id===RS.bulb&&rising){n.lit=!n.lit;redTouch(n)}
  else if((id===RS.sticky||id===RS.piston)&&!!input!==n.extended)redPiston(n,!!input);
@@ -4615,7 +4626,7 @@ function redUse(n){
  else if(n.id===RS.repeater){n.mode=n.mode%4+1;notify('Затримка · '+n.mode+' т.')}
  else if(n.id===RS.comparator){n.mode=1-n.mode;notify(n.mode?'Режим віднімання':'Режим порівняння')}
  else if(n.id===RS.daylight){n.mode=1-n.mode;notify(n.mode?'Нічний режим':'Денний режим')}
- else if(n.id===RS.gate||n.id===RS.woodDoor){if(!n.power){n.manual=!n.manual;n.open=n.manual}}
+ else if(n.id===RS.gate||n.id===RS.woodDoor){if(!n.power){n.manual=!n.manual;redSetOpen(n,n.manual)}}
  else if(n.id===RS.lectern){n.mode=(n.mode+1)%15;notify('Сторінка '+(n.mode+1)+' / 15')}
  else if(n.id===RS.note){n.mode=(n.mode+1)%25;redNote(n)}
  else if(n.id===RS.bell)redNote(n,true);
@@ -4809,6 +4820,157 @@ function echoRig(P,joint,group,head,wings,orbit){
   return core;
 }
 
+// Companions of similar sizes share a walkable map back to the player or the attacker.
+const campSizes=[{r:.20,h:.98},{r:.30,h:1.5},{r:.395,h:1.84}];
+const campFields=new Map(),campDirections=[[1,0],[-1,0],[0,1],[0,-1]];
+const campRouteRadius=21;
+let campTerrainRevision=0,campRouteFrame=0,campSearchLeft=0,campSearchDeadline=0;
+const campSize=a=>a.scale<=.98?campSizes[0]:a.scale<=1.5?campSizes[1]:campSizes[2];
+const campHazard=id=>id===16||id===65||id===66;
+const campSupport=id=>id&&!campHazard(id)&&!LEAF_IDS.has(id)&&!redDoors.has(id)&&id!==RS.upper;
+function campSpace(x,y,z,shape,bodyClear=false){
+  if(!bodyClear&&bodyHits(x,y+.003,z,shape.r,shape.h-.006))return false;
+  for(let bx=Math.floor(x-shape.r+.5);bx<=Math.floor(x+shape.r+.5);bx++)for(let bz=Math.floor(z-shape.r+.5);bz<=Math.floor(z+shape.r+.5);bz++){
+    if(!chunkAt(bx,bz))return false;
+    for(let by=Math.floor(y+.503);by<=Math.floor(y+shape.h+.497);by++)if(campHazard(idAt(bx,by,bz)))return false;
+  }
+  return true;
+}
+function campStepFloor(x,z,near,shape){
+  const bx=Math.floor(x+.5),bz=Math.floor(z+.5);
+  if(!chunkAt(bx,bz))return null;
+  let best=null,error=1.011;
+  for(let by=Math.ceil(near-1.51);by<=Math.floor(near+1.51);by++){
+    const id=idAt(bx,by,bz);if(!campSupport(id)||!solid(bx,by,bz))continue;
+    for(const box of modelBoxes[id]||cubeParts){
+      if(x-bx<box[0]||x-bx>box[3]||z-bz<box[2]||z-bz>box[5])continue;
+      let floor=by+box[4];
+      if(Math.abs(floor-near)>=error)continue;
+      // The front of the body meets a step before its centre crosses the cell boundary.
+      const contact=bodyHits(x,floor+.003,z,shape.r,shape.h-.006);
+      if(contact){
+        if(!campSupport(contact.id)||contact.top<=floor||contact.top-near>1.01)continue;
+        floor=contact.top;
+      }
+      const diff=Math.abs(floor-near);
+      if(diff<error&&campSpace(x,floor,z,shape,!contact)){best=floor;error=diff;if(diff<.001)return floor}
+    }
+  }
+  return best;
+}
+function stepCampMember(a,x,z,speed,dt,stop){
+  const dx=x-a.x,dz=z-a.z,dist=Math.hypot(dx,dz),travel=Math.min(dist-stop,speed*dt);
+  if(!(travel>.0001))return false;
+  const shape=campSize(a),steps=Math.ceil(travel/.19),mx=dx/dist*travel/steps,mz=dz/dist*travel/steps;
+  let moved=false;
+  for(let i=0;i<steps;i++){
+    const nx=a.x+mx,nz=a.z+mz,floor=campStepFloor(nx,nz,a.y,shape);
+    if(floor===null||(floor>a.y+.01&&!campSpace(a.x,floor,a.z,shape)))break;
+    a.x=nx;a.y=floor;a.z=nz;moved=true;
+  }
+  if(moved)a.heading=Math.atan2(dx,dz);
+  return moved;
+}
+function invalidateCampPaths(x,z,padding=0){
+  campTerrainRevision++;
+  if(x===undefined){campFields.clear();return}
+  for(const [key,f]of campFields)if(Math.abs(f.x-x)<=campRouteRadius+padding&&Math.abs(f.z-z)<=campRouteRadius+padding)campFields.delete(key);
+}
+function beginCampPaths(){
+  campRouteFrame++;campSearchLeft=52;campSearchDeadline=0;
+}
+function campCellKey(x,y,z){return x+','+Math.round(y*64)+','+z}
+function campAnchorFloor(x,z,y,shape){
+  const near=campStepFloor(x,z,y,shape);if(near!==null)return near;
+  const floor=campFloor(x,z,y);
+  if(floor!==null&&campSpace(x,floor,z,shape))return floor;
+  const top=topBlock(x,z);
+  return top?campStepFloor(x,z,top.y+.5,shape):null;
+}
+function campPathField(anchor,shape){
+  const gx=Math.round(anchor.x),gz=Math.round(anchor.z),height=anchor===player?player.feet:anchor.y;
+  const key=(anchor===player?'player':'enemy')+shape.h;
+  let f=campFields.get(key);
+  if(f&&f.target===anchor&&Math.abs(gx-f.x)+Math.abs(gz-f.z)<=1&&Math.abs(height-f.referenceY)<.9)return f;
+  const y=campAnchorFloor(gx,gz,height,shape);if(y===null)return null;
+  const root={x:gx,y,z:gz,parent:null};
+  f={x:gx,z:gz,target:anchor,referenceY:height,queue:[root],head:0,nodes:new Map([[campCellKey(gx,y,gz),root]]),floors:new Map()};
+  campFields.set(key,f);return f;
+}
+function expandCampField(f,wanted,shape){
+  if(!campSearchDeadline)campSearchDeadline=performance.now()+3.1;
+  while(!f.nodes.has(wanted)&&f.head<f.queue.length&&f.nodes.size<1300&&campSearchLeft>0&&performance.now()<campSearchDeadline){
+    const cur=f.queue[f.head++];campSearchLeft--;
+    for(const [dx,dz]of campDirections){
+      const x=cur.x+dx,z=cur.z+dz;
+      if(Math.abs(f.x-x)>campRouteRadius||Math.abs(f.z-z)>campRouteRadius)continue;
+      const query=campCellKey(x,cur.y,z);
+      if(!f.floors.has(query))f.floors.set(query,campStepFloor(x,z,cur.y,shape));
+      const y=f.floors.get(query);if(y===null)continue;
+      const key=campCellKey(x,y,z);
+      if(f.nodes.has(key)||!campSpace(cur.x+dx*.5,Math.max(y,cur.y),cur.z+dz*.5,shape))continue;
+      const next={x,y,z,parent:cur};f.nodes.set(key,next);f.queue.push(next);
+    }
+  }
+  return f.nodes.get(wanted);
+}
+function campCanSee(x,y,z,X,Y,Z){
+  const ray=new THREE.Vector3(X-x,Y-y,Z-z),length=ray.length();
+  return length<.15||clearLine({x,y,z},ray.multiplyScalar(1/length),length);
+}
+function campExitClear(a,goal,shape){
+  // A ray can fit between a shoulder and a doorpost even when the companion cannot.
+  const dx=goal.gx-a.x,dz=goal.gz-a.z,length=Math.hypot(dx,dz);
+  const steps=Math.ceil(Math.min(1.2,length)/.23);
+  let y=a.y;
+  for(let i=1;i<=steps;i++){
+    const k=Math.min(1,i*.23/length),floor=campStepFloor(a.x+k*dx,a.z+k*dz,y,shape);
+    if(floor===null)return false;
+    y=floor;
+  }
+  return true;
+}
+function campStandGoal(a,anchor,offsetX,offsetZ){
+  const height=anchor===player?player.feet:anchor.y,shape=campSize(a),lift=Math.min(.84,shape.h*.64);
+  const choice=a.campGoal;
+  if(choice&&choice.target===anchor&&choice.revision===campTerrainRevision&&choice.frame+10>campRouteFrame&&
+    Math.abs(choice.x-anchor.x)+Math.abs(choice.z-anchor.z)<.55&&Math.abs(choice.height-height)<.55&&
+    Math.abs(choice.dx-offsetX)+Math.abs(choice.dz-offsetZ)<.2)return choice;
+  const goal={x:anchor.x,z:anchor.z,height,target:anchor,dx:offsetX,dz:offsetZ,revision:campTerrainRevision,frame:campRouteFrame,gx:anchor.x,gz:anchor.z};
+  for(const k of [1,.62,.32]){
+    const x=anchor.x+offsetX*k,z=anchor.z+offsetZ*k,y=campStepFloor(x,z,height,shape);
+    if(y!==null&&campCanSee(anchor.x,height+lift,anchor.z,x,y+lift,z)){goal.gx=x;goal.gz=z;break}
+  }
+  a.campGoal=goal;return goal;
+}
+function guideCampMember(a,anchor,offsetX,offsetZ,speed,dt,stop){
+  if(dt<=0)return false;
+  const shape=campSize(a),goal=campStandGoal(a,anchor,offsetX,offsetZ);
+  const eye=Math.min(.84,shape.h*.64),distance=Math.hypot(goal.gx-a.x,goal.gz-a.z);
+  if(distance<=stop&&Math.abs(a.y-goal.height)<1.1){a.campLeg=null;return false}
+  let leg=a.campLeg;
+  if(leg&&(leg.goal!==anchor||leg.revision!==campTerrainRevision))leg=a.campLeg=null;
+  if(!leg&&campCanSee(a.x,a.y+eye,a.z,goal.gx,goal.height+eye,goal.gz)&&stepCampMember(a,goal.gx,goal.gz,speed,dt,stop))return true;
+  const field=campPathField(anchor,shape);if(!field)return false;
+  if(leg?.field!==field)leg=a.campLeg=null;
+  if(!leg){
+    const x=Math.round(a.x),z=Math.round(a.z);
+    let node=expandCampField(field,campCellKey(x,a.y,z),shape);
+    if(!node){const floor=campStepFloor(x,z,a.y,shape);if(floor!==null)node=field.nodes.get(campCellKey(x,floor,z))}
+    if(!node)return false;
+    if(Math.hypot(a.x-node.x,a.z-node.z)<.085)node=node.parent;
+    if(!node)return stepCampMember(a,goal.gx,goal.gz,speed,dt,stop);
+    leg=a.campLeg={node,goal:anchor,field,revision:campTerrainRevision};
+  }
+  const n=leg.node,moved=stepCampMember(a,n.x,n.z,speed,dt,.014);
+  if(!moved||Math.hypot(a.x-n.x,a.z-n.z)<.055){
+    const next=n.parent&&(Math.hypot(anchor.x-a.x,anchor.z-a.z)>2.2||
+      !campCanSee(a.x,a.y+eye,a.z,goal.gx,goal.height+eye,goal.gz)||!campExitClear(a,goal,shape))?n.parent:null;
+    a.campLeg=next&&Math.hypot(a.x-n.x,a.z-n.z)<.085?{...leg,node:next}:null;
+  }
+  return moved;
+}
+
 const campGifts=[
   {id:62,cost:3,title:'Кошик ягід',children:1,guards:0},
   {id:259,cost:3,title:'Теплі ковдри',children:1,guards:1},
@@ -4816,10 +4978,12 @@ const campGifts=[
   {id:29,cost:4,title:'Матеріали для майстерні',children:1,guards:2}
 ];
 const isResident=sp=>sp==='campChild'||sp==='campGuard';
-const emptyCamp=()=>({members:[],healAt:0});
+const emptyCamp=()=>({members:[],healAt:0,rallyUntil:0});
 function readCamp(data){
   if(data===undefined)return emptyCamp();
   if(!data||!Array.isArray(data.members)||!Number.isFinite(data.healAt)||data.healAt<0)throw Error('Пошкоджено дані табору');
+  const rallyUntil=data.rallyUntil===undefined?0:data.rallyUntil;
+  if(!Number.isFinite(rallyUntil)||rallyUntil<0)throw Error('Пошкоджено час збору загону');
   const members=data.members.map((m,index)=>{
     if(!m||m.id!=='camp:'+(index+1)||!isResident(m.spec)||!safeCoordinate(m.x)||!safeCoordinate(m.z)||
       !Number.isFinite(m.y)||m.y<MIN_Y-.5||m.y>MAX_Y-.5||!Number.isFinite(m.height)||
@@ -4827,14 +4991,14 @@ function readCamp(data){
       !Number.isInteger(m.look)||m.look<0||m.look>=campLooks.length)throw Error('Пошкоджено мешканця табору');
     return {id:m.id,spec:m.spec,x:m.x,y:m.y,z:m.z,height:m.height,look:m.look};
   });
-  return {members,healAt:data.healAt};
+  return {members,healAt:data.healAt,rallyUntil};
 }
 function campFloor(x,z,nearY){
   if(!chunkAt(x,z))return null;
   const base=Math.floor(nearY),offsets=[0,1,-1,2,-2,3,-3];
   for(const diff of offsets){
     const y=base+diff;
-    if(y<MIN_Y||y>MAX_Y-2||!solid(x,y,z)||!PASSABLE.has(idAt(x,y+1,z))||!PASSABLE.has(idAt(x,y+2,z)))continue;
+    if(y<MIN_Y||y>MAX_Y-2||!solid(x,y,z)||solid(x,y+1,z)||solid(x,y+2,z))continue;
     const bad=id=>id===16||id===65||id===66;
     const floor=idAt(x,y,z);
     if(!bad(idAt(x,y+1,z))&&!bad(idAt(x,y+2,z))&&!bad(floor)&&!LEAF_IDS.has(floor))return y+(modelBounds[floor]?.[4]??.5);
@@ -4870,10 +5034,11 @@ function campSnapshot(){
     const extra=extraById.get(m.id),at=extra?.visible?extra:g.lead;
     members[Number(m.id.slice(5))-1]={...m,x:Math.round(at.x),y:at.y,z:Math.round(at.z)};
   }
-  return {members,healAt:camp.healAt};
+  return {...camp,members};
 }
+const campRallyActive=()=>state.camp.rallyUntil>state.elapsed;
 function followOffset(index,guard){
-  const angle=index*2.39996323,radius=(guard?3.9:2.3)+Math.sqrt(index%96)*.46;
+  const angle=index*2.39996323,radius=campRallyActive()?1.25+Math.sqrt(index%96)*.19:(guard?3.9:2.3)+Math.sqrt(index%96)*.46;
   return [radius*Math.cos(angle),radius*Math.sin(angle)];
 }
 function campSites(count,startIndex=0){
@@ -4925,8 +5090,14 @@ function openCamp(){
   }).join('');
   const children=people.filter(m=>m.spec==='campChild').length;
   openSheet('camp','Допомога поселенню','Табір савани','camp',
-    '<div class="camp-panel"><p>'+(state.creative?'Обери, кого покликати з поселення.':'Передай припаси зі свого рюкзака дітям африканського поселення.')+' Супутники йдуть за тобою. Коли ворог завдає тобі шкоди, діти гуртом відбивають його захисною хвилею. У спокої вони допомагають відновити здоров’я.</p><div class="camp-count"><b>У загоні '+people.length+'</b><span>Діти '+children+' · Захисники '+(people.length-children)+'</span></div>'+rows+'<p id="campFeedback" role="status"></p></div>');
+    '<div class="camp-panel"><p>'+(state.creative?'Обери, кого покликати з поселення.':'Передай припаси зі свого рюкзака дітям африканського поселення.')+' Супутники йдуть за тобою. Коли ворог завдає тобі шкоди, діти гуртом відбивають його захисною хвилею. У спокої вони допомагають відновити здоров’я.</p><div class="camp-count"><b>У загоні '+people.length+'</b><span>Діти '+children+' · Захисники '+(people.length-children)+'</span></div><div class="camp-rally"><button class="ghost" id="campRally" '+(!people.length?'disabled':'')+'>Зібрати загін</button><small>'+(campRallyActive()?'Загін збирається поруч · '+Math.ceil(state.camp.rallyUntil-state.elapsed)+' с':'Супутники підійдуть і триматимуться ближче 15 с.')+'</small></div>'+rows+'<p id="campFeedback" role="status"></p></div>');
+  $('campRally').onclick=rallyCamp;
   for(const button of $('sheetBody').querySelectorAll('[data-camp-gift]'))button.onclick=()=>expandCamp(Number(button.dataset.campGift));
+}
+function rallyCamp(){
+  if(view!=='dialog'||dialogType!=='camp'||!state.camp.members.length)return false;
+  state.camp.rallyUntil=state.elapsed+15;campThreat=null;invalidateCampPaths();
+  closeSheet();notify('Загін збирається біля тебе');return true;
 }
 function offerCampResidents(offer){
   refreshParty();
@@ -4937,7 +5108,8 @@ function offerCampResidents(offer){
     if(ride?.id===m.id){Object.assign(m,{x:Math.round(ride.x),y:ride.y,z:Math.round(ride.z)});continue}
     if(resumeRide===m.id)continue;
     riddenPlaces.delete(m.id);
-    if(Math.hypot(m.x-player.x,m.z-player.z)>17||Math.abs(m.y-player.feet)>11){
+    const distance=Math.hypot(m.x-player.x,m.z-player.z);
+    if(!chunkAt(m.x,m.z)||distance>30||distance>18&&Math.abs(m.y-player.feet)>11){
       const offset=followOffset(Number(m.id.slice(5)),m.spec==='campGuard');
       const x=Math.round(player.x+offset[0]),z=Math.round(player.z+offset[1]),floor=campFloor(x,z,player.feet);
       if(floor!==null){Object.assign(m,{x,y:floor,z})}
@@ -4972,7 +5144,7 @@ function moveResident(a,dt,ambient){
   const guard=a.species==='campGuard',p=a.phase,dist=Math.hypot(a.x-player.x,a.z-player.z);
   const index=Number(a.id.slice(5)),group=partyByLead.get(a.id);
   let enemy=ambient?null:currentCampAttacker(),walking=false;
-  if(!enemy&&!ambient&&guard&&nightTime()&&state.difficulty!=='peaceful'){
+  if(!enemy&&!ambient&&guard&&!campRallyActive()&&nightTime()&&state.difficulty!=='peaceful'){
     let best=8.5;
     for(const mob of animals){
       if(!HOSTILES.has(mob.species)||mob===ride||mob.hp<=0||mob.dayExit!=null||Math.abs(mob.y-a.y)>3)continue;
@@ -4982,17 +5154,18 @@ function moveResident(a,dt,ambient){
   if(!ambient){
     if(enemy&&(campThreat?.mob===enemy||dist<16)){
       const goal=Math.atan2(a.x-enemy.x,a.z-enemy.z),spacing=guard?.7:1.35;
-      walking=walkToward(a,enemy.x+Math.sin(goal)*spacing,enemy.z+Math.cos(goal)*spacing,guard?4.25:4.65,dt,.17);
+      walking=guideCampMember(a,enemy,Math.sin(goal)*spacing,Math.cos(goal)*spacing,guard?4.25:4.65,dt,.17);
       const from=new THREE.Vector3(a.x,a.y+a.scale*(guard?.64:.72),a.z),to=new THREE.Vector3(enemy.x,enemy.y+SPECIES[enemy.species].h*enemy.scale*.5,enemy.z).sub(from),len=to.length();
       a.heading=Math.atan2(enemy.x-a.x,enemy.z-a.z);
       if(dt>0&&len<(guard?2.15:3.0)&&len>.001&&a.strike<=0&&clearLine(from,to.normalize(),len)){
         a.strike=guard?1.2:1.05;
+        if(guard)burst({x:enemy.x,y:enemy.y+.45,z:enemy.z,id:46});
+        else castCampWave(a,enemy);
         hitAnimal(enemy,(guard?4:1)*(group?.count??1),false,guard?0:.24);
-        burst({x:enemy.x,y:enemy.y+.45,z:enemy.z,id:guard?46:79});
       }
     }else{
       const offset=followOffset(index,guard);
-      walking=walkToward(a,player.x+offset[0],player.z+offset[1],dist>7?6.2:guard?2.8:3.1,dt,.52);
+      walking=guideCampMember(a,player,offset[0],offset[1],dist>7?6.2:guard?2.8:3.1,dt,.43);
       if(!walking)a.heading=Math.atan2(player.x-a.x,player.z-a.z);
       if(!guard&&dist<3.6&&Math.abs(a.y-player.feet)<2.25&&!state.creative&&dt>0&&state.hp<healthMax()&&state.elapsed>=state.camp.healAt){
         const from=new THREE.Vector3(a.x,a.y+a.scale*.72,a.z),to=eyePoint().sub(from),len=to.length();
@@ -5020,8 +5193,57 @@ function movePony(a,dt){
   a.tail.rotation.x=-.35+.16*Math.sin(a.phase*2);return Math.atan2(5*Math.cos(ang),-3.7*Math.sin(ang));
 }
 
+// The same square wavefront is depth-tested against the world in both renderers.
+const campWaves=[],waveLimit=12,waveRim=12;
+const campWaveMesh=new THREE.InstancedMesh(unitCube,new THREE.MeshBasicMaterial({vertexColors:false,toneMapped:false}),waveLimit*(waveRim+3));
+campWaveMesh.count=0;campWaveMesh.frustumCulled=false;campWaveMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(campWaveMesh);
+const waveMatrix=new THREE.Matrix4(),waveColors=[new THREE.Color(0x6cdccb),new THREE.Color(0xc2f4e2),new THREE.Color(0xffda88)];
+const waveDots=Array.from({length:waveRim},(_,i)=>[Math.cos(i*Math.PI*2/waveRim),Math.sin(i*Math.PI*2/waveRim)]);
+function clearCampWaves(){campWaves.length=0;campWaveMesh.count=0}
+function castCampWave(a,mob){
+  if(campWaves.some(w=>w.target===mob.id&&w.age<.14))return;
+  const src=new THREE.Vector3(a.x,a.y+a.scale*.66,a.z);
+  const dest=new THREE.Vector3(mob.x,mob.y+SPECIES[mob.species].h*mob.scale*.48,mob.z);
+  const forward=dest.clone().sub(src);
+  const distance=forward.length();
+  if(forward.lengthSq()<.0001)forward.set(0,0,1);else forward.normalize();
+  dest.addScaledVector(forward,-Math.min(distance*.25,SPECIES[mob.species].r*mob.scale*.88));
+  const side=new THREE.Vector3(forward.z,0,-forward.x);
+  if(side.lengthSq()<.002)side.set(1,0,0);else side.normalize();
+  const up=new THREE.Vector3().crossVectors(forward,side).normalize();
+  if(campWaves.length>=waveLimit)campWaves.shift();
+  campWaves.push({target:mob.id,src,dest,side,up,age:0});
+}
+function tickCampWaves(dt){
+  if(!nightTime()||state.difficulty==='peaceful'){clearCampWaves();return}
+  const originX=Math.floor(player.x/32)*32,originZ=Math.floor(player.z/32)*32;
+  campWaveMesh.position.set(originX,0,originZ);
+  let count=0;
+  function dot(x,y,z,size,color){
+    waveMatrix.makeScale(size,size,size);waveMatrix.setPosition(x-originX,y,z-originZ);
+    campWaveMesh.setMatrixAt(count,waveMatrix);campWaveMesh.setColorAt(count++,waveColors[color]);
+  }
+  for(let i=campWaves.length-1;i>=0;i--){
+    const w=campWaves[i];w.age+=dt;
+    if(w.age>=.54){campWaves.splice(i,1);continue}
+    const t=Math.min(1,w.age/.29),hit=Math.max(0,(w.age-.29)/.25);
+    const x=w.src.x+(w.dest.x-w.src.x)*t,y=w.src.y+(w.dest.y-w.src.y)*t+.12*Math.sin(t*Math.PI),z=w.src.z+(w.dest.z-w.src.z)*t;
+    const radius=.11+.16*t+.22*hit,size=(.066+.013*t)*(1-hit);
+    for(let j=0;j<waveRim;j++){
+      const [cs,sn]=waveDots[j],u=cs*radius,v=sn*radius;
+      dot(x+w.side.x*u+w.up.x*v,y+w.side.y*u+w.up.y*v,z+w.side.z*u+w.up.z*v,size,hit>0?2:j%3===0?1:0);
+    }
+    if(t<1)for(let j=1;j<=3;j++){
+      const q=Math.max(0,t-.075*j);
+      dot(w.src.x+(w.dest.x-w.src.x)*q,w.src.y+(w.dest.y-w.src.y)*q+.12*Math.sin(q*Math.PI),w.src.z+(w.dest.z-w.src.z)*q,.044,1);
+    }
+  }
+  campWaveMesh.count=count;
+  if(count){campWaveMesh.instanceMatrix.needsUpdate=true;campWaveMesh.instanceColor.needsUpdate=true}
+}
+
 // Nearby members of a travelling group keep individual positions and can be mounted.
-let campExtras=[],extraById=new Map(),lastCrowdTime=-1;
+let campExtras=[],extraById=new Map(),lastCrowdTime=-1,crowdCursor=0;
 const crowdIconCache=new Map(),crowdMatrix=new THREE.Matrix4(),crowdFront=new THREE.Vector3();
 const crowdColors=campLooks.map(([skin,hair,cloth,trim])=>[skin,hair,cloth,trim,'#536473'].map(c=>new THREE.Color(c)));
 function rebuildCampExtras(groups,sameWorld){
@@ -5042,26 +5264,35 @@ function rebuildCampExtras(groups,sameWorld){
     }
     if(!more)break;
   }
-  campExtras=rows;extraById=next;lastCrowdTime=-1;
+  campExtras=rows;extraById=next;lastCrowdTime=-1;crowdCursor=0;
 }
 function stepCampExtras(now=performance.now()/1000){
   if(!campExtras.length||lastCrowdTime>=0&&now-lastCrowdTime<.09)return;
-  const dt=lastCrowdTime<0?.1:Math.min(.35,now-lastCrowdTime);lastCrowdTime=now;
-  const leaders=new Map(animals.filter(a=>isResident(a.species)).map(a=>[a.id,a])),target=currentCampAttacker();
-  for(const a of campExtras){
-    const lead=leaders.get(a.lead);
+  lastCrowdTime=now;
+  const leaders=new Map(animals.filter(a=>isResident(a.species)).map(a=>[a.id,a])),target=currentCampAttacker(),rally=campRallyActive();
+  const batch=Math.min(160,campExtras.length);
+  for(let i=0;i<batch;i++){
+    const a=campExtras[(crowdCursor+i)%campExtras.length],lead=leaders.get(a.lead);
     if(!lead){a.visible=false;continue}
-    const tx=target?target.x+a.dx*.42:lead.x+a.dx,tz=target?target.z+a.dz*.42:lead.z+a.dz;
-    const dx=tx-a.x,dz=tz-a.z,dist=Math.hypot(dx,dz),teleport=a.newPosition||dist>20;
-    if(!teleport&&dist<.025&&a.visible){a.defending=!!target;continue}
-    const k=teleport?1:Math.min(1,dt*(target?5.0:5.8)/(dist||1));
-    const x=a.x+dx*k,z=a.z+dz*k,bx=Math.round(x),bz=Math.round(z);
-    a.visible=false;if(Math.hypot(x-player.x,z-player.z)>43||!chunkAt(bx,bz)){a.newPosition=true;continue}
-    let y=campFloor(bx,bz,teleport?lead.y:a.y);
-    if(y===null&&teleport){const ground=topBlock(bx,bz);if(ground)y=campFloor(bx,bz,ground.y)}
-    if(y!==null){a.x=x;a.y=y;a.z=z;a.newPosition=false;a.heading=Math.atan2(dx,dz)}
-    a.visible=!a.newPosition;a.defending=!!target;
+    const dt=a.lastStep===undefined?.1:clamp(now-a.lastStep,0,.45);a.lastStep=now;
+    const compact=rally?Math.min(1,3/(Math.hypot(a.dx,a.dz)||1)):1;
+    const tx=target?target.x+a.dx*.42:lead.x+a.dx*compact,tz=target?target.z+a.dz*.42:lead.z+a.dz*compact;
+    const far=Math.hypot(a.x-player.x,a.z-player.z);
+    if(a.newPosition||far>52||!chunkAt(Math.round(a.x),Math.round(a.z))){
+      const bx=Math.round(tx),bz=Math.round(tz);
+      if(Math.hypot(tx-player.x,tz-player.z)>43||!chunkAt(bx,bz)){a.visible=false;continue}
+      const y=campAnchorFloor(bx,bz,lead.y,campSize(a));
+      if(y===null){a.visible=false;continue}
+      a.x=bx;a.y=y;a.z=bz;a.newPosition=false;a.campLeg=null;
+    }else if(Math.hypot(tx-a.x,tz-a.z)>.15){
+      const anchor=target||player,speed=target?5:5.8;
+      if(far<12||rally||target||!stepCampMember(a,tx,tz,speed,dt,.12)){
+        guideCampMember(a,anchor,tx-anchor.x,tz-anchor.z,speed,dt,.12);
+      }
+    }
+    a.visible=true;a.defending=!!target;
   }
+  crowdCursor=(crowdCursor+batch)%campExtras.length;
 }
 function batchWithRoom(skin){
   const old=skinBatches[skin];if(old.count<old.instanceMatrix.count)return old;
@@ -5347,6 +5578,7 @@ function mountPose(a){
 function phaseChange(night){
   if(lastNight===night)return;
   if(!night){
+    clearCampWaves();
     if(ride&&HOSTILES.has(ride.species))unseat(true);
     for(let i=shots.length-1;i>=0;i--)if(shots[i].enemy){scene.remove(shots[i].mesh);shots.splice(i,1)}
     for(const a of animals)if(HOSTILES.has(a.species)){if(a.species==='echo')cancelEcho(a);a.dayExit??=0}
@@ -5500,7 +5732,7 @@ function frame(now){
   if(view==='game'){
     applyLook(dt);cameraRise*=Math.exp(-dt*16);const prevX=player.x,prevZ=player.z;
     const steps=Math.max(1,Math.ceil(dt/.02));for(let i=0;i<steps;i++)physics(dt/steps);
-    updateCamera();movementSounds(Math.hypot(player.x-prevX,player.z-prevZ),dt);state.elapsed+=dt;networkTick(dt);liveSurvival(dt);if(repeatingFire&&GUNS[selectedItem()?.id]?.auto)useRanged(selectedItem().id);moveAnimals(dt,false,fuseStep);retarget();tickMine(dt);tickShots(dt);tickChips(dt);updateGlow(dt);
+    updateCamera();movementSounds(Math.hypot(player.x-prevX,player.z-prevZ),dt);state.elapsed+=dt;networkTick(dt);liveSurvival(dt);if(repeatingFire&&GUNS[selectedItem()?.id]?.auto)useRanged(selectedItem().id);moveAnimals(dt,false,fuseStep);retarget();tickMine(dt);tickShots(dt);tickChips(dt);tickCampWaves(dt);updateGlow(dt);
     hudClock+=dt;saveClock+=dt;shadowClock+=dt;if(hudClock>.23){hudClock=0;updateHud()}
     if(saveClock>35){saveClock=0;trySave()}
     if(shadowClock>2){shadowClock=0;renderer.shadowMap.needsUpdate=true}
