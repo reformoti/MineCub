@@ -68,7 +68,7 @@ body:not([data-view=game]) #damageFlash{display:none}
 @media(max-width:470px){.camp-panel{padding:11px 12px}.camp-gift{gap:7px}.camp-gift img{width:28px;height:28px}.camp-gift button{max-width:97px;font-size:11px}.camp-count{gap:6px;flex-wrap:wrap}}
 .camp-rally{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:8px 0 13px}.camp-rally button{min-height:36px}.camp-rally button:disabled{opacity:.52}.camp-rally small{color:#b7c6b6;font-size:12px}
 </style>
-</head>
+<style>.toggle-line input{appearance:none;width:42px;height:24px;border:1px solid #8eab98;border-radius:12px;cursor:pointer;background:radial-gradient(circle at 10px 50%,#eef1de 0 7px,transparent 8px),#384a41}.toggle-line input:checked{background:radial-gradient(circle at 30px 50%,#eff9da 0 7px,transparent 8px),#547d49}button[data-order]{margin:5px;min-height:42px}button[data-order][aria-pressed=true]{outline:2px solid #9ad5a0}</style></head>
 <body data-view="menu">
 <canvas id="world" aria-label="Тривимірний блоковий світ"></canvas>
 <div id="menu" class="menu-screen">
@@ -235,11 +235,32 @@ const EXTRA_PALETTE={
  firetip:['#e0ab5d','#f8d077','#9b6f43'],ice:['#a7d2d9','#c7e6e6','#81aebf'],
  tilled:['#785845','#987252','#624c3b'],sprout:['#88a94f','#b8cc67','#5d853e'],wheat:['#d4b466','#efce87','#ad8c4f']
 };
+const meadowPlants=[
+ [356,'Мак','poppy','#ef665c'],[357,'Волошка','cornflower','#819bff'],[358,'Ромашка','daisy','#fff2cb'],
+ [359,'Чорничник','blueBush','#717bc1'],[360,'Шипшина','roseBush','#ec7959'],[361,'Папороть','fern','#85ab68']
+];
+for(const [id,label,tile,color] of meadowPlants){
+ NATURAL_BLOCKS.push([id,label,color,tile]);EXTRA_PALETTE[tile]=['#4f7946','#93af64',color];FLORA.add(id);PASSABLE.add(id);
+}
+Object.assign(COLLECTION,{359:365,360:366});
 function decorateTile(name,g,rand){
   if(drawIndustryTile(name,g,rand)||!EXTRA_PALETTE[name])return;
   const [base,hi,lo]=EXTRA_PALETTE[name];
   const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   if(['tuft','sprout','wheat','berryBush','firetip','pebbles','twig','mushroom'].includes(name))g.clearRect(0,0,16,16);
+  const plant=meadowPlants.find(p=>p[2]===name);
+  if(plant){
+    g.clearRect(0,0,16,16);const id=plant[0];
+    if(id<=358){
+      for(const [x,y] of (id===356?[[6,3],[11,7]]:id===357?[[4,6],[10,2]]:[[5,5],[11,8]])){
+        px(x,y+2,1,15-y,base);px(x-2,y+6,3,1,hi);px(x-2,y,5,2,lo);px(x-1,y-1,3,4,lo);px(x,y,1,1,id===356?'#493b35':'#e6bc54');
+      }
+    }else if(id===361){
+      px(7,3,1,13,base);for(let k=0;k<5;k++){const w=k+1;px(7-w,3+2*k,w,1,hi);px(8,4+2*k,w,1,base);px(7-w,2+2*k,1,2,hi)}
+    }else{
+      px(7,8,2,8,'#78583d');for(const [x,y] of [[1,9],[3,5],[6,3],[9,5],[11,9],[5,10]]){px(x,y,id===359?4:3,4,base);px(x+1,y-1,2,2,hi);px(x+1,y+1,2,2,lo)}
+    }return;
+  }
   if(name.endsWith('Ore')){
     for(const [x,y] of [[2,3],[9,2],[6,7],[11,11],[2,12]]){px(x,y,3,3,lo);px(x+1,y-1,2,2,hi);px(x-1,y+2,2,1,'#566261')}
   }
@@ -588,6 +609,10 @@ function swapBattery(n,g,discharge){
 }
 
 const FIELD_GOODS = {
+  365:['Чорниці','food',['#47487e','#676bb0','#94aa5a'],['  cc  ',' abbab',' abbaa','baabbb','aabbaa',' aa a ']],
+  366:['Шипшина','food',['#ae4c34','#e78944','#738746'],[' c  cc',' ab cb',' ab ab',' bb ab',' aa aa','      ']],
+  367:['Дичина','food',['#95564e','#d88978','#eed1ad'],['   cc ','  cbba',' abbaa','abbbba',' abbba','  aaa ']],
+  368:['Печеня з ягодами','food',['#80523e','#cb8957','#615492'],['      ','  aba ',' abbba','abcbba',' abcca','  aaa ']],
   259:['Вовна','part',['#c2baa4','#f1e7cf','#a89e8b'],['  aa  ',' abbaa','abbbba','aabbba',' aaaac','  cc  ']],
   260:['Перо','part',['#4c7278','#a1d2bf','#e6cf95'],['    ab','   abb','  abba',' abba ','  ca  ',' c    ']],
   261:['Шкіра','part',['#815d43','#c69a66','#a77550'],['ab  ba','aabbba',' cbba ',' abba ','acbbca','a    a']],
@@ -609,7 +634,9 @@ addRecipe(37,[[259]],2,'hand');
 addRecipe(77,[[34],[22],[260]],12,'bench');
 addRecipe(38,[[264,37],[0,22]],1,'hand');
 addRecipe(263,[[262],[11]],1,'kiln');
+addRecipe(368,[[367],[11]],1,'kiln');addRecipe(368,[[263,365]],1,'hand');
 const CREATURE_LOOT={
+  boar:[[367,1,2],[261,1,1]],
   sheep:[[259,1,3],[262,1,1]],bird:[[260,1,3]],hare:[[262,1,1]],
   fox:[[261,1,1]],stag:[[261,1,2],[262,1,2]],giraffe:[[261,1,2]],elephant:[[261,2,3]],
   zombie:[[37,1,3]],skeleton:[[264,1,2],[77,1,3]],raider:[[55,2,4]],wisp:[[51,1,3]]
@@ -959,7 +986,7 @@ function redIntersection(n,ox,oy,oz,dx,dy,dz,min,max){
  }return best;
 }
 
-const isZombie=sp=>sp==='zombie'||sp==='zombieWoman'||sp==='kindWalker';
+const isZombie=sp=>sp==='zombie'||sp==='zombieWoman';
 const isRuinsShooter=sp=>sp==='raider'||sp==='mujahid';
 const isHumanoid=sp=>isZombie(sp)||isRuinsShooter(sp)||sp==='skeleton';
 // Two hands and an item share a pose. Animate the pose, then connect elbows to the hands.
@@ -990,16 +1017,46 @@ function poseCarriedItem(pose,time,stride,kick,aiming){
     fitArmSegment(arm.upper,start,arm.elbow);fitArmSegment(arm.fore,arm.elbow,end);
   }
 }
+function mintWanderer(P,joint,group,head,legs,arms){
+ const mint='#76edbd',light='#a5f3ce',ink='#283b40',teal='#245860',gold='#e9bb69';
+ const torso=P(.46,.40,.31,0,1.25,0,teal);
+ P(.35,.23,.28,0,1.035,0,ink);P(.42,.07,.32,0,.97,0,'#875d48');
+ P(.09,.066,.035,0,.97,.17,gold);
+ P(.46,.21,.33,0,.86,0,teal);P(.55,.20,.38,0,.70,0,'#326c70');P(.56,.045,.39,0,.615,0,gold);
+ P(.32,.055,.34,0,1.45,0,ink);P(.15,.18,.16,0,1.50,0,mint);
+ head.position.set(0,1.71,.015);
+ const H=(w,h,d,x,y,z,c)=>P(w,h,d,x,y,z,c,'plain',head);
+ H(.405,.37,.36,0,0,0,mint);H(.34,.09,.32,0,-.18,.008,light);
+ H(.06,.065,.055,0,-.035,.19,light);H(.095,.021,.018,0,-.115,.193,'#a65b59');
+ for(const side of [-1,1]){
+   H(.105,.057,.016,side*.10,.02,.187,'#fff0bb');H(.051,.055,.017,side*.091,.019,.199,'#edaf3f');
+   H(.021,.046,.013,side*.086,.02,.211,ink);H(.115,.017,.018,side*.10,.06,.194,ink).rotation.z=side*.09;
+   H(.055,.065,.06,side*.221,-.11,.045,gold);
+   const leg=joint(group,side*.12,.80,0);legs.push(leg);
+   P(.16,.48,.19,0,-.23,0,'#384e53','plain',leg);P(.18,.26,.22,0,-.59,.01,ink,'plain',leg);P(.19,.10,.28,0,-.74,.035,'#473f3c','plain',leg);
+   const arm=joint(group,side*.285,1.39,0);arms.push(arm);
+   P(.17,.18,.22,0,-.065,0,teal,'plain',arm);P(.13,.32,.15,0,-.30,0,mint,'plain',arm);
+   P(.143,.055,.16,0,-.46,0,gold,'plain',arm);P(.14,.115,.155,0,-.53,0,light,'plain',arm);
+ }
+ // Layer locks from the crown to the back; each wave has its own stepped outline.
+ H(.48,.15,.41,0,.20,-.012,'#edfff3');H(.46,.35,.16,0,.013,-.166,'#bbebdf');
+ for(const side of [-1,1])for(let i=0;i<5;i++){
+   const x=side*(.20+.056*Math.sin(i*1.7)),y=.15-i*.13;
+   H(.15,.185,.24,x,y,-.10-i*.016,i%2?'#c0f2e6':'#dffcf0').rotation.z=side*.22*Math.cos(i);
+   H(.095,.12,.15,x+side*.037,y+.014,-.05-i*.016,'#effff5');
+ }
+ H(.28,.09,.12,-.072,.155,.157,'#f4fff7').rotation.z=.20;
+ H(.17,.12,.12,.134,.115,.162,'#c3f5e8').rotation.z=-.34;
+ P(.06,.09,.045,0,1.365,.17,gold);
+ return torso;
+}
 function detailedHuman(spec,P,joint,group,head,legs,arms){
- const walker=isZombie(spec),kind=spec==='kindWalker',woman=kind||spec==='zombieWoman',scarf=spec==='mujahid';
+ const walker=isZombie(spec),woman=spec==='zombieWoman',scarf=spec==='mujahid';
  if(!walker&&!scarf)return null;
- const skin=kind?'#b4dba4':walker?(woman?'#82985f':'#729555'):'#b18c68',shadow=walker?'#546c42':'#896b50';
+ const skin=walker?(woman?'#82985f':'#729555'):'#b18c68',shadow=walker?'#546c42':'#896b50';
  const cloth=walker?(woman?'#9a647c':'#498c88'):'#746e51',dark=walker?(woman?'#674b66':'#3b6966'):'#494c42',trouser=walker?(woman?'#57556c':'#4d5e82'):'#68604e';
  const base=woman?P(.38,.24,.28,0,1.055,0,cloth):P(.55,.64,.32,0,1.14,0,cloth);
  if(woman){
-   const skirt=kind?'#348c87':'#764662';
-   P(.55,.19,.39,0,.87,0,skirt);P(.64,.15,.43,0,.72,0,skirt);
-   P(.65,.045,.44,0,.64,0,kind?'#ffe09b':'#b3899c');
    P(.54,.23,.38,0,1.335,.025,cloth);P(.42,.14,.36,0,1.205,.023,cloth);
    P(.46,.125,.31,0,.89,0,cloth);P(.372,.045,.287,0,1.016,0,dark);
  }
@@ -1010,17 +1067,17 @@ function detailedHuman(spec,P,joint,group,head,legs,arms){
    P(.14,.115,.022,.01,-.42,.117,sign<0&&walker?'#82875e':dark,'plain',leg);
    const arm=joint(group,sign*(woman?.312:.35),1.43,.015);arms.push(arm);
    if(!scarf){P(.20,.24,.21,0,-.105,0,cloth,'plain',arm);P(.164,.34,.17,0,-.39,.012,skin,'plain',arm);P(.17,.14,.19,0,-.59,.025,skin,'plain',arm);}
-   if(walker&&!kind)P(.09,.07,.018,.028,-.39,.105,shadow,'plain',arm);
+   if(walker)P(.09,.07,.018,.028,-.39,.105,shadow,'plain',arm);
  }
  head.position.set(0,woman?1.68:1.71,0);P(.48,.47,.445,0,0,0,skin,'plain',head);
  const face=(w,h,x,y,c,z=.227)=>P(w,h,.017,x,y,z,c,'plain',head);
  if(walker){
    P(.49,.055,.45,0,.21,0,woman?'#554333':'#526c40','plain',head);
    for(const s of [-1,1]){face(.135,.044,s*.113,.075,shadow);face(.089,.046,s*.112,.026,'#c2c298');face(.038,.05,s*.109,.018,'#4a5441')}
-   face(.11,.041,0,-.126,'#46543d');if(!kind){face(.065,.05,.15,-.092,'#637b4c');face(.07,.045,-.152,.147,'#92a874')}
+   face(.11,.041,0,-.126,'#46543d');{face(.065,.05,.15,-.092,'#637b4c');face(.07,.045,-.152,.147,'#92a874')}
    P(.105,.10,.051,0,-.045,.236,shadow,'plain',head);
    if(woman){
-     const hair=kind?'#664229':'#483238',light=kind?'#926746':'#754a53';
+     const hair='#483238',light='#754a53';
      P(.49,.14,.47,0,.18,-.015,hair,'plain',head);P(.49,.38,.09,0,.005,-.212,hair,'plain',head);
      P(.09,.30,.21,-.213,.02,.115,hair,'plain',head);P(.085,.37,.16,.212,-.028,.089,light,'plain',head);
      P(.14,.32,.14,.19,-.20,-.18,hair,'plain',head);P(.10,.16,.12,.17,-.41,-.15,light,'plain',head);
@@ -2212,6 +2269,10 @@ function generateChunk(c){
     if(roll<.039)loose=33;else if(roll<.081)loose=35;else if(roll<.22&&b!=='desert')loose=36;
     else if(roll>.964&&b==='forest')loose=63;else if(roll>.958&&b!=='desert'&&b!=='snow')loose=61;
     else if(roll>.924&&b==='plains')loose=15;
+    if(!loose&&dist>=8&&b!=='desert'&&roll>.62&&roll<.82){
+      const patch=field(x,z,12,965),v=noise(x,z,966);
+      loose=b==='forest'?(patch>.56?359:361):b==='snow'?(v<.22?360:0):patch>.64?360:356+Math.floor(v*3);
+    }
     if(dist<8)loose=starterScatter.get(x+','+z)||0;
     if(loose)setCell(c,x,h+1,z,loose);
   }
@@ -2316,6 +2377,7 @@ function updateHorizon(cx,cz){
 }
 
 const SPECIES={
+ boar:{name:'Дикий кабан',hp:14,h:1.15,r:.48,speed:.75},
  campChild:{name:'Дитина з поселення',hp:10,h:1,r:.25,speed:.65},
  campGuard:{name:'Захисник поселення',hp:24,h:1,r:.30,speed:3.6},
  skyPony:{name:'Крилатий поні',hp:12,h:1.64,r:.57,speed:2.4},
@@ -2377,6 +2439,7 @@ function modelAnimal(spec,variant=0,compact=false){
   const eyes=(p,x,y,z,s)=>{for(const a of [-1,1])P(s*.7,s,s,a*x,y,z,'#393b30','plain',p)};
   let bodyNode=null;
   if(isResident(spec)){bodyNode=(compact?compactResidentRig:residentRig)(spec,variant,P,joint,group,head,legs,ears)}
+  else if(spec==='kindWalker'){bodyNode=mintWanderer(P,joint,group,head,legs,ears)}
   else if(spec==='skyPony'){bodyNode=ponyRig(variant,P,joint,group,head,tail,legs,wings)}
   else if(spec==='echo'){bodyNode=echoRig(P,joint,group,head,wings,orbit)}
   else if(isHumanoid(spec)){bodyNode=hostileRig(spec,P,joint,group,head,legs,ears)}else if(spec==='giraffe'){
@@ -2407,6 +2470,13 @@ function modelAnimal(spec,variant=0,compact=false){
     head.position.set(0,.16,.22);P(.24,.23,.22,0,0,0,'#5b8c97','plain',head);P(.08,.07,.20,0,-.03,.17,'#dcb56a','plain',head);eyes(head,.115,.04,.072,.039);
     for(const a of [-1,1]){const wing=joint(group,a*.1,.08,0);P(.40,.075,.32,a*.15,0,0,'#528f9c','plain',wing);P(.28,.055,.21,a*.42,-.025,-.06,'#426c89','plain',wing);wings.push(wing)}
     tail.position.set(0,.025,-.20);P(.19,.06,.32,0,0,-.13,'#557c91','plain',tail);
+  }else if(spec==='boar'){
+    bodyNode=P(.76,.68,1.16,0,.72,0,'#715248');legsFor(.23,.49,.35,.16,'#65483a','#453a35');
+    head.position.set(0,.77,.51);P(.48,.45,.49,0,0,.12,'#825f4e','plain',head);
+    P(.34,.22,.25,0,-.09,.42,'#a67962','plain',head);eyes(head,.238,.075,.24,.066);
+    for(const side of [-1,1]){const ear=joint(head,.17*side,.21,.03);ears.push(ear);P(.105,.16,.10,0,.05,0,'#60493f','plain',ear);
+      P(.065,.15,.075,.18*side,-.04,.39,'#ebdbb5','plain',head)}
+    for(let i=0;i<5;i++)P(.22,.095,.16,0,1.07+i*.011,-.42+.18*i,'#59443c');
   }else if(spec==='wisp'){
     bodyNode=P(.43,.56,.43,0,.64,0,'#b6a4ef');bodyNode.rotation.z=.64;head.position.set(0,.6,0);
     P(.23,.20,.12,0,.06,.27,'#e4eabd','plain',head);
@@ -2442,7 +2512,7 @@ function syncFauna(force=false){
   for(const a of animals)if(a.species==='kindWalker'&&riddenPlaces.has(a.id)&&a.hp>0)riddenPlaces.set(a.id,rideSnapshot(a));
   const candidates=[];
   function offer(id,species,x,z,scale=1,look=0,foot=null,travel=false){
-    if(!travel&&species==='zombieWoman'&&noise(x,z,912)<.25)species='kindWalker';
+    if(!travel&&species==='zombieWoman'&&noise(x,z,912)<.015)species='kindWalker';
     if(!travel&&riddenPlaces.has(id)||!night&&HOSTILES.has(species))return;
     if(state.difficulty==='peaceful'&&HOSTILES.has(species)||absentUntil.has(id)||Math.abs(x-player.x)>39||Math.abs(z-player.z)>39)return;
     const distance=Math.hypot(x-player.x,z-player.z);
@@ -2458,7 +2528,7 @@ function syncFauna(force=false){
     if(!chunks.has(chunkId(cx,cz)))continue;
     for(let i=0;i<2;i++){
       const x=cx*16+2+Math.floor(noise(cx,cz,120+i)*12),z=cz*16+2+Math.floor(noise(cx,cz,125+i)*12),b=biome(x,z);
-      const types={savanna:['giraffe','elephant','bird','hare','stag'],plains:['sheep','hare','stag','bird'],forest:['fox','stag','bird','hare'],desert:['hare','bird','fox'],snow:['fox','hare','sheep']}[b];
+      const types={savanna:['giraffe','elephant','bird','hare','stag'],plains:['sheep','hare','stag','bird'],forest:['fox','stag','bird','hare','boar'],desert:['hare','bird','fox'],snow:['fox','hare','sheep']}[b];
       if(Math.hypot(x,z)>17)offer(chunkId(cx,cz)+'/'+i,types[Math.floor(noise(cx,cz,140+i)*types.length)],x,z,.82+noise(cx,cz,151+i)*.29);
     }
     const zone=chunkId(cx,cz);
@@ -2485,6 +2555,9 @@ function syncFauna(force=false){
   offerCampResidents(offer);
   for(const rec of riddenPlaces.values()){
     const a=ride?.id===rec.id?ride:rec;
+    if(rec.species==='kindWalker'&&rec.order==='follow'&&ride?.id!==rec.id&&Math.hypot(a.x-player.x,a.z-player.z)>30){
+      const site=campSites(1,0)[0];if(site)Object.assign(a,site);
+    }
     offer(rec.id,rec.species,a.x,a.z,rec.scale,rec.look,a.y,true);
   }
   for(const s of redSummons.values())offer(s.key,s.spec,s.x,s.z,1);
@@ -2542,7 +2615,7 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
     else if(isResident(sp)){yaw=moveResident(a,dt,ambient)}
     else if(sp==='kindWalker'){
       const follow=a.order==='follow',wander=(a.order||'wander')==='wander';
-      const walking=!ambient&&(follow||wander)&&walkToward(a,follow?player.x:a.homeX+3*Math.sin(t*.18),follow?player.z:a.homeZ+3*Math.cos(t*.18),follow?3.6:.8,dt,follow?1.8:.3);
+      const walking=!ambient&&(follow?guideCampMember(a,player,1.4,1,dist>7?5:3.2,dt,.35):wander&&walkToward(a,a.homeX+3*Math.sin(t*.18),a.homeZ+3*Math.cos(t*.18),.95,dt,.25));
       yaw=a.heading;a.peekLift=a.order==='sit'?-.48:0;
       a.legs.forEach((leg,i)=>leg.rotation.x=a.order==='sit'?-1.4:walking?(i?1:-1)*.45*Math.sin(t*7):0);
       a.ears.forEach((arm,i)=>arm.rotation.x=walking?(i?-1:1)*.25*Math.sin(t*7):-.12);
@@ -2796,7 +2869,7 @@ function growCrops(){for(const [k,when]of crops)if(when<=state.elapsed){
   const [x,y,z]=k.split(',').map(Number);put(x,y,z,83);crops.delete(k);
 }}
 function eat(id){
-  const food={62:[3,0],75:[2,0],64:[8,3],86:[6,1],262:[2,0],263:[8,2]}[id];if(!food)return false;
+  const food={365:[3,0],366:[2,1],367:[3,0],368:[9,3],62:[3,0],75:[2,0],64:[8,3],86:[6,1],262:[2,0],263:[8,2]}[id];if(!food)return false;
   if(state.hunger>=20&&(!food[1]||state.hp>=healthMax())){notify('Ти ситий');return true}
   consumeSelected();state.hunger=Math.min(20,state.hunger+food[0]);state.hp=Math.min(healthMax(),state.hp+food[1]);swing=.7;soundFX('tap');drawBelt();updateHud();notify('Ситість +'+food[0]);return true;
 }
@@ -4420,6 +4493,13 @@ function useWorld(){
   if(view!=='game')return;retarget();
   const s=selectedItem(),id=s?.id,b=aimed?.b,building=keys.has('ShiftLeft')||keys.has('ShiftRight');
   if(redRide&&!building){redDismount();return}
+  if(!building&&[365,366,85].includes(id)){
+    const a=aimedCreature(4);
+    if(a&&['boar','hare','stag','sheep','bird'].includes(a.species)){
+      if(a.hp>=SPECIES[a.species].hp){notify('Тварина здорова');return}
+      consumeSelected();a.hp=Math.min(SPECIES[a.species].hp,a.hp+4);a.panic=0;drawBelt();soundFX('tap');notify('Тварина поїла · +4 здоров’я');return;
+    }
+  }
   if(!building&&redCartInteraction())return;
   if(redEggs[id]){redSummon(redEggs[id],b);return}
   if(id===RS.cart&&b&&redRails.has(b.id)){if(redSpawnCart(b.x,b.y,b.z,redFacing(RS.rail))){consumeSelected();drawBelt()}return}
@@ -4525,7 +4605,7 @@ function closeSheet(){
 function openInventory(station='hand',box=null){
   activeChest=box;settleGrid();state.station=station;state.grid=blankSlots(STATIONS[station].w*STATIONS[station].h);
   invUI.category=state.creative&&station==='hand'?'catalog':'recipes';invUI.page='pack';invUI.query='';invUI.touchOne=false;
-  invUI.recipe=null;
+  invUI.recipe=null;invUI.lookup=null;
   openSheet('inventory',activeChest?'Скриня':station==='hand'?'Польовий рюкзак':STATIONS[station].name,state.creative?'Творчий режим':'Виживання',STATIONS[station].icon,`
     <nav class="mobile-tabs"><button data-page="pack">Рюкзак</button><button data-page="guide">Довідник</button></nav>
     <div class="inventory-layout" id="invLayout" data-page="pack">
@@ -4538,12 +4618,14 @@ function openInventory(station='hand',box=null){
         <div class="footer-help"><span class="desktop-hint"><kbd>ЛКМ</kbd> перенести</span><span class="desktop-hint"><kbd>ПКМ</kbd> поділити / по одному</span><span class="desktop-hint"><kbd>Shift</kbd> + клік · швидко</span><span class="touch-hint">Торкнися стопки, потім потрібної клітинки. <button class="small-btn" id="touchSplit">По одному</button></span></div>
         <div id="equipment" class="equipment"></div><div id="heldLine" class="held-info"></div><button id="reserve" class="reserve" hidden></button>
       </div><aside class="guide-pane">
-        <div class="tabs"><button id="recipesTab">Книга рецептів</button>${state.creative?'<button id="catalogTab">Каталог</button>':''}</div>
+        <div class="tabs"><button id="recipesTab">Книга рецептів</button>${state.creative||fullGuide?'<button id="catalogTab">Каталог</button>':''}</div>
         <div class="field"><label>${glyph('search')}<input id="search" type="search" autocomplete="off" placeholder="Знайти предмет" aria-label="Знайти предмет"></label></div>
+        ${fullGuide?'<div class="book-note">Наведи на предмет: R — використання · T — виготовлення. <button id="guideAll" class="ghost">Усі рецепти</button></div>':''}
         <div id="recipeList" class="recipe-list"></div><div id="recipeDetail" class="recipe-detail"></div>
       </aside>
     </div>`);
-  $('search').oninput=e=>{invUI.query=e.target.value;drawBook()};
+  if($('guideAll'))$('guideAll').onclick=()=>{invUI.lookup=null;invUI.query='';$('search').value='';invUI.category='recipes';drawBook()};
+  $('search').oninput=e=>{invUI.lookup=null;invUI.query=e.target.value;drawBook()};
   $('recipesTab').onclick=()=>{invUI.category='recipes';drawBook()};
   if($('catalogTab'))$('catalogTab').onclick=()=>{invUI.category='catalog';drawBook()};
   $('reserve').onclick=()=>{reclaimReserve();if(reserve().length)notify('Звільни ще кілька комірок');drawInventory()};
@@ -4572,6 +4654,8 @@ function drawGhost(){
   const node=$('handGhost'),s=state.hand;node.hidden=!s;
   if(s){node.innerHTML=slotContents(s);node.style.left=pointerXY.x+'px';node.style.top=pointerXY.y+'px'}
 }
+const machineBook=Object.entries(PROCESS).flatMap(([machine,rows])=>rows.map(([a,out,b])=>({out:out[0],n:out[1],machine:Number(machine),needs:Object.fromEntries([a,b].filter(Boolean)),ingredients:[a,b].filter(Boolean)})));
+const referenceBook=[...RECIPES,...machineBook];machineBook.forEach((r,i)=>r.index=RECIPES.length+i);
 function drawBook(){
   const catalog=invUI.category==='catalog',list=$('recipeList'),detail=$('recipeDetail'),q=invUI.query.toLocaleLowerCase('uk').trim();
   $('recipesTab').classList.toggle('on',!catalog);$('catalogTab')?.classList.toggle('on',catalog);
@@ -4579,7 +4663,19 @@ function drawBook(){
   if(catalog){
     const items=Object.values(ITEMS).filter(it=>it.id!==87&&!redNoCreative.has(it.id)&&(it.name.toLocaleLowerCase('uk').includes(q)||(redParts.has(it.id)||it.id===RS.cart)&&['редстоун','редстоуновий','redstone'].includes(q)));
     list.innerHTML=items.length?'<div class="catalog-grid">'+items.map(it=>'<button class="catalog-row" data-catalog="'+it.id+'">'+iconHTML(it.id)+'<b>'+it.name+'</b></button>').join('')+'</div>':'<p class="no-results">Предметів не знайдено</p>';
-    detail.textContent='Вибери предмет для активної комірки швидкої панелі. Будівельні блоки в цьому режимі безлімітні.';return;
+    if(!state.creative){detail.textContent='Вибери предмет або наведи на нього і натисни R чи T.';return}detail.textContent='Вибери предмет для активної комірки швидкої панелі. Будівельні блоки в цьому режимі безлімітні.';return;
+  }
+  if(fullGuide){
+    const lookup=invUI.lookup;
+    const rows=referenceBook.filter(row=>(!lookup||(lookup.uses?Object.keys(row.needs).some(t=>accepts(t,lookup.id)):row.out===lookup.id))&&ITEMS[row.out].name.toLocaleLowerCase('uk').includes(q));
+    const selected=rows.find(row=>row.index===invUI.recipe)||rows[0];invUI.recipe=selected?.index;
+    list.innerHTML=rows.map(row=>'<button class="recipe-row" data-reference="'+row.index+'" data-tip="'+row.out+'">'+iconHTML(row.out)+'<b>'+ITEMS[row.out].name+'</b><em>×'+row.n+'</em></button>').join('')||'<p>Рецептів не знайдено</p>';
+    if(!selected){detail.textContent=lookup?ITEMS[lookup.id].name+' · рецептів немає':'';return}
+    const station=selected.machine?ITEMS[selected.machine].name:STATIONS[selected.station].name;
+    const pattern=selected.machine?'':('<div class="pattern" style="--cols:'+selected.w+'">'+selected.p.flat().map(t=>'<span '+(t?'data-tip="'+tokenId(t)+'"':'')+'>'+(t?iconHTML(tokenId(t)):'')+'</span>').join('')+'</div>');
+    detail.innerHTML='<b>'+ITEMS[selected.out].name+' ×'+selected.n+'</b><p>'+station+'</p>'+pattern+Object.entries(selected.needs).map(([t,n])=>(t==='board'?'Будь-які дошки':t==='log'?'Будь-яка колода':ITEMS[tokenId(t)].name)+' ×'+n).join(' · ');
+    if(!selected.machine&&permitted(selected,state.station)&&fillRecipe(selected,false,true)==='')detail.innerHTML+='<button class="ghost" data-recipe="'+selected.index+'">Викласти складники</button>';
+    return;
   }
   const ready=RECIPES.filter(r=>permitted(r,state.station)&&ITEMS[r.out].name.toLocaleLowerCase('uk').includes(q)&&fillRecipe(r,false,true)==='');
   const r=ready.find(r=>r.index===invUI.recipe)||ready[0];invUI.recipe=r?.index??null;
@@ -4594,6 +4690,9 @@ function drawBook(){
   detail.innerHTML='<div class="recipe-detail-title"><b>'+ITEMS[r.out].name+'</b><span>×'+r.n+'</span></div><div class="detail-body"><div class="pattern" style="--cols:'+r.w+'">'+pattern+'</div><div class="ingredient-list">'+needs+'</div></div><div class="book-note">'+hint+'</div>'+(ITEM_HINTS[r.out]?'<div class="item-note">'+ITEM_HINTS[r.out]+'</div>':'');
 }
 function handleBookChoice(button,shift){
+  if(button.dataset.catalog!==undefined&&!state.creative){
+    invUI.lookup={id:Number(button.dataset.catalog),uses:false};invUI.category='recipes';invUI.query='';$('search').value='';drawBook();return
+  }
   if(button.dataset.catalog!==undefined){creativeSelect(Number(button.dataset.catalog));drawInventory();return}
   const r=RECIPES[Number(button.dataset.recipe)];invUI.recipe=r.index;
   const problem=fillRecipe(r,shift);
@@ -4632,6 +4731,7 @@ document.addEventListener('pointerup',e=>{
 });
 $('sheetBody').addEventListener('click',e=>{
   if(dialogType!=='inventory')return;
+  const ref=e.target.closest('[data-reference]');if(ref){invUI.recipe=Number(ref.dataset.reference);drawBook();return}
   const gear=e.target.closest('[data-unequip]');if(gear){removeGear(gear.dataset.unequip);return}
   const button=e.target.closest('[data-recipe],[data-catalog]');if(button){handleBookChoice(button,e.shiftKey);return}
   if(e.detail===0){const slot=e.target.closest('[data-area],#output');if(slot&&!slot.disabled)onSlot(slot,false,e.shiftKey)}
@@ -4651,6 +4751,10 @@ function openHelp(){
   updateMenu();
 }
 
+let music=null,musicOn=false,musicVolume=.32,fullGuide=false;
+try{const v=localStorage.getItem('minecub_music_volume');if(v!==null&&Number.isFinite(+v))musicVolume=clamp(+v,0,1);
+ fullGuide=localStorage.getItem('minecub_full_guide')==='1'}catch{}
+function preference(k,v){try{localStorage.setItem(k,String(v))}catch{}}
 function openSettings(){
   openSheet('settings','Налаштування','Блоковий світ 3D','gear',`<div class="settings-body">
     <div class="section-title"><h3>Роздільність текстур</h3><output id="texReadout"></output></div>
@@ -4676,8 +4780,18 @@ function openSettings(){
     <p>Додаткова обробка кадру, як у шейдер-паках: сяйво яскравих ділянок, теплі світанки й прохолодна ніч, віньєтка по краях. «М’яке сяйво» майже не вантажить відеокарту, «Повні шейдери» додають розмиття та насиченість.</p>
     <div class="diff-line"><b>Тіні</b><div class="diff-tabs" role="group" aria-label="Тіні"><button data-shadow="on">Увімкнено</button><button data-shadow="off">Вимкнено</button></div></div><p id="shadowHint"></p>
     <div class="diff-line"><b>Складність світу</b><div class="diff-tabs" role="group" aria-label="Складність"><button data-diff="peaceful">Мирна</button><button data-diff="normal">Нормальна</button></div></div><p id="diffHint"></p>
+    <label class="settings-sound toggle-line">Повний довідник рецептів <input type="checkbox" role="switch" id="fullGuide" ${fullGuide?'checked':''}></label>
+    <label class="settings-sound toggle-line">Фонова музика <input type="checkbox" role="switch" id="musicSwitch" ${musicOn?'checked':''}></label>
+    <label class="settings-sound">Гучність музики <input type="range" id="musicVolume" min="0" max="100" value="${Math.round(musicVolume*100)}"><output id="musicPercent">${Math.round(musicVolume*100)}%</output></label>
     <div class="settings-sound"><span>Звуки гри</span><button class="ghost sound"></button></div>
     <details class="mod-pack"><summary>Повні моди для Minecraft Java</summary><p>Профіль CurseForge для Minecraft Java 1.12.2 містить Applied Energistics 2 та IndustrialCraft 2. Імпортуй ZIP як профіль у CurseForge. Браузерний світ і світ Java зберігаються окремо.</p><a class="mod-download" download="MineCub-Forge.zip" href="data:application/zip;base64,UEsDBBQAAAAIAAAAfF22a1TxIQEAABQCAAANAAAAbWFuaWZlc3QuanNvboVQQUrEMBTdzylC1jW0SW2rW90Izk7cyCxik45R29RMKwxDQQXxAuIBPIIg6GLukF7Bk/gnnakdBN38kPf+e7z3FyOEcK4KmRqeVXgfLQAA6FaamdIFADggASUUex2Ra3GsuQAauDOHobXI8UqsNJk2U7kThIQysktoEvlrvdspjcq5mcNiZWq5xhv3TmA2ngvFC5XJWXUyL+XKsg851qLk6RXe2jrt8wYOL3juVGNQHdTn6OvuGdlX+94+2mX70j7Zpf2wn6i9t2/wfejMtkr7pMuMeV1daDMw6+BMXcufG2wuAN30pUyro0OgKGXxXrgp7hQdHoexH7GeMPKmVkaK4UEa7w/fkEYs+e3LEpbEwT++MCeugIa6RglXYvAZNd9QSwMEFAAAAAgAAAB8XUwPmqUNAAAACwAAABUAAABvdmVycmlkZXMvb3B0aW9ucy50eHTLScxLtyrNji9N5AIAUEsBAhQDFAAAAAgAAAB8XbZrVPEhAQAAFAIAAA0AAAAAAAAAAAAAAIABAAAAAG1hbmlmZXN0Lmpzb25QSwECFAMUAAAACAAAAHxdTA+apQ0AAAALAAAAFQAAAAAAAAAAAAAAgAFMAQAAb3ZlcnJpZGVzL29wdGlvbnMudHh0UEsFBgAAAAACAAIAfgAAAIwBAAAAAA==">Завантажити профіль для Java</a></details></div>`);
+  $('fullGuide').onchange=e=>{fullGuide=e.target.checked;preference('minecub_full_guide',fullGuide?1:0)};
+  $('musicVolume').oninput=e=>{musicVolume=Number(e.target.value)/100;if(music)music.volume=musicVolume;preference('minecub_music_volume',musicVolume);$('musicPercent').textContent=e.target.value+'%'};
+  $('musicSwitch').onchange=async e=>{
+    musicOn=e.target.checked;if(!musicOn){music?.pause();return}
+    try{music||=new window.Audio('MS/background.mp3');music.loop=true;music.volume=musicVolume;await music.play()}
+    catch{musicOn=false;if($('musicSwitch'))$('musicSwitch').checked=false;notify('Не вдалося відтворити музику')}
+  };
   function refresh(){
     document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',String(state.difficulty===b.dataset.diff)));
     $('diffHint').textContent=state.difficulty==='peaceful'?'Ворожі істоти зникають. Тварини залишаються.':'Уночі виходять зомбі, скелети, вогники та плащі-лунники. Нічні патрулі трапляються по всьому світу. На світанку нежить згорає, а решта ворогів тікає.';
@@ -5157,7 +5271,7 @@ const campSizes=[{r:.20,h:.98},{r:.30,h:1.5},{r:.395,h:1.84}];
 const campFields=new Map(),campDirections=[[1,0],[-1,0],[0,1],[0,-1]];
 const campRouteRadius=21;
 let campTerrainRevision=0,campRouteFrame=0,campSearchLeft=0,campSearchDeadline=0;
-const campSize=a=>a.scale<=.98?campSizes[0]:a.scale<=1.5?campSizes[1]:campSizes[2];
+const campSize=a=>a.species==='kindWalker'?campSizes[2]:a.scale<=.98?campSizes[0]:a.scale<=1.5?campSizes[1]:campSizes[2];
 const campHazard=id=>id===16||id===65||id===66;
 const campSupport=id=>id&&!campHazard(id)&&!LEAF_IDS.has(id)&&!redDoors.has(id)&&id!==RS.upper;
 function campSpace(x,y,z,shape,bodyClear=false){
@@ -5809,6 +5923,7 @@ function movementSounds(distance,dt){
     wingBeat-=dt;if(wingBeat<=0){soundFX('wing');wingBeat=ride.species==='bird'?.82:1.36}
   }else wingBeat=0;
   ambientCountdown-=dt;if(ambientCountdown>0)return;ambientCountdown=5+Math.random()*4;
+  if(player.feet+3<heightAt(Math.round(player.x),Math.round(player.z))){gameClip('caveDrip',.26,()=>{});return}
   const a=animals.filter(b=>b!==ride&&b.dayExit==null&&['bird','skyPony','zombie','zombieWoman','skeleton'].includes(b.species))
     .filter(b=>Math.hypot(b.x-player.x,b.z-player.z,b.y-player.feet)<9).sort((l,r)=>Math.hypot(l.x-player.x,l.z-player.z)-Math.hypot(r.x-player.x,r.z-player.z))[0];
   if(a)soundFX(a.species==='bird'?'chirp':a.species==='skyPony'?'wing':a.species==='skeleton'?'rattle':'growl');
@@ -5990,6 +6105,11 @@ document.addEventListener('keydown',e=>{
   if(view==='dialog'){
     if(code==='Escape'){e.preventDefault();closeSheet();return}
     if(e.target.tagName==='INPUT'||e.repeat)return;
+    if(dialogType==='inventory'&&fullGuide&&(code==='KeyR'||code==='KeyT')){
+      const selector='[data-tip],[data-catalog]';
+      const n=document.elementFromPoint(pointerXY.x,pointerXY.y)?.closest(selector)||document.activeElement?.closest(selector);
+      const id=Number(n?.dataset.tip||n?.dataset.catalog);if(ITEMS[id]){e.preventDefault();invUI.lookup={id,uses:code==='KeyR'};invUI.query='';$('search').value='';invUI.category='recipes';invUI.recipe=null;setInvPage('guide');drawBook()}return;
+    }
     if((code==='KeyK'&&dialogType==='camp')||['KeyE','KeyM','KeyH','KeyJ'].includes(code)){e.preventDefault();closeSheet();return}
     if(dialogType==='inventory'&&/^Digit[1-9]$/.test(code)){
       const node=document.elementFromPoint(pointerXY.x,pointerXY.y)?.closest('[data-area="bag"]'),i=Number(code.slice(-1))-1;
@@ -6014,13 +6134,13 @@ document.addEventListener('keydown',e=>{
     case 'KeyY':{
       const a=aimedCreature(4);if(a?.species!=='kindWalker')break;
       const orders={follow:'Іди за мною',sit:'Сядь',stand:'Стій тут',wander:'Гуляй поруч'};
-      openSheet('walker','Приязна мандрівниця','Розмова','camp',Object.entries(orders).map(([key,label])=>'<button class="ghost" data-order="'+key+'">'+label+'</button>').join(''));
+      openSheet('walker','Приязна мандрівниця','Розмова','camp',Object.entries(orders).map(([key,label])=>'<button type="button" class="ghost" aria-pressed="'+((a.order||'wander')===key)+'" data-order="'+key+'">'+label+'</button>').join(''));
       for(const button of $('sheetBody').querySelectorAll('[data-order]'))button.onclick=()=>{
-        a.order=button.dataset.order;placeHome(a);riddenPlaces.set(a.id,rideSnapshot(a));closeSheet();notify(orders[a.order]);
+        a.order=button.dataset.order;a.campLeg=null;a.campGoal=null;placeHome(a);riddenPlaces.set(a.id,rideSnapshot(a));closeSheet();notify(orders[a.order]);
       };break;
     }
     case 'KeyL':if(ride?.species==='bird'&&actionDelay<=0&&shots.length<40){
-      launchBolt(54);const bolt=shots[shots.length-1];bolt.guided=true;bolt.damage=0;bolt.ttl=3;bolt.mesh.scale.setScalar(2);actionDelay=1.4;soundFX('spell');
+      launchBolt(54);const bolt=shots[shots.length-1];bolt.guided=true;bolt.damage=0;bolt.ttl=3;bolt.mesh.scale.setScalar(2);actionDelay=1.4;gameClip('birdLaunch',.7,()=>soundFX('spell'));
     }break;
     case 'KeyK':openCamp();break;
     case 'KeyR':if(aimed)redRotate(redAt(aimed.b.x,aimed.b.y,aimed.b.z));break;
