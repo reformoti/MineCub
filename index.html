@@ -92,7 +92,7 @@ body:not([data-view=game]) #damageFlash{display:none}
   <div id="hudStatus" class="hudplate"><i data-icon="sun"></i><span id="time"></span><b>·</b><span id="mode"></span><b>·</b><span id="fps"></span></div>
   <div id="hudButtons"><button id="touchRotate" title="Повернути механізм" aria-label="Повернути механізм" hidden>↻</button><button id="touchRide" aria-label="Осідлати істоту або злізти" hidden>Осідлати</button><button id="hudSettings" class="gear-button" title="Налаштування (O)" aria-label="Налаштування"><i data-icon="gear"></i></button><button id="campButton" title="Допомога поселенню (K)" aria-label="Допомога поселенню (K)"><i data-icon="camp"></i><kbd>K</kbd></button><button id="openBag" title="Рюкзак (E)"><i data-icon="bag"></i><kbd>E</kbd></button><button id="openMap" title="Карта (M)"><i data-icon="map"></i><kbd>M</kbd></button><button id="pauseButton" title="Меню (Esc)"><i data-icon="pause"></i></button></div>
   <div id="touchMove"><button data-move="KeyW">▲</button><button data-move="KeyA">◀</button><button data-move="KeyS">▼</button><button data-move="KeyD">▶</button></div>
-  <div id="touchActions"><button data-move="Space" aria-label="Стрибнути">↑</button><button data-move="ShiftLeft" id="rideLower" aria-label="Знизитися верхи" hidden>↓</button><button id="touchMine" aria-label="Добувати"><i data-icon="pick"></i></button><button id="touchUse" aria-label="Використати"><i data-icon="use"></i></button></div>
+  <div id="touchActions"><button data-move="Space" aria-label="Стрибнути">↑</button><button data-move="ControlLeft" id="rideGallop" aria-label="Галоп верхи" hidden>»</button><button data-move="ShiftLeft" id="rideLower" aria-label="Знизитися верхи" hidden>↓</button><button id="touchMine" aria-label="Добувати"><i data-icon="pick"></i></button><button id="touchUse" aria-label="Використати"><i data-icon="use"></i></button></div>
 </div>
 <div id="dialog" hidden>
   <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -215,11 +215,13 @@ const NEW_GOALS=[
 const TEXTURE_SIZES=[1,4,16,32,64,128];
 let quality=16;
 try{const n=Number(localStorage.getItem('bw_texels'));if(TEXTURE_SIZES.includes(n))quality=n}catch{}
-const FPS_SIZES=[30,60,90,120,240],RADIUS_SIZES=[1,2,3,4];
-let fpsCap=240,fpsInterval=1000/240,viewRadius=2,shadowsOn=true;
+const FPS_SIZES=[30,60,90,120,240],RADIUS_SIZES=[1,2,3,4],SHADER_MODES=['off','soft','vivid'];
+const SHADER_LABELS={off:'Вимкнено',soft:'М’яке сяйво',vivid:'Повні шейдери'};
+let fpsCap=240,fpsInterval=1000/240,viewRadius=2,shadowsOn=true,shaderMode='soft';
 try{const n=Number(localStorage.getItem('bw_fps'));if(FPS_SIZES.includes(n)){fpsCap=n;fpsInterval=1000/n}}catch{}
 try{const n=Number(localStorage.getItem('bw_radius'));if(RADIUS_SIZES.includes(n))viewRadius=n}catch{}
 try{shadowsOn=localStorage.getItem('bw_shadows')!=='off'}catch{}
+try{const v=localStorage.getItem('bw_shader');if(SHADER_MODES.includes(v))shaderMode=v}catch{}
 const EXTRA_PALETTE={
  pebbles:['#9a9b8c','#c7c4ac','#6b736e'],twig:['#96744d','#bc965e','#6a563c'],tuft:['#8f9a49','#bdba64','#677d3e'],
  lashTop:['#bca377','#dac38b','#877553'],lashSide:['#927f5d','#b19d70','#6c634c'],
@@ -1975,6 +1977,13 @@ function setViewRadius(size){
 function setShadows(on){
   shadowsOn=!!on;renderer.shadowMap.enabled=shadowsOn;renderer.shadowMap.needsUpdate=true;
   try{localStorage.setItem('bw_shadows',shadowsOn?'on':'off')}catch{}
+}
+function setShaderMode(mode){
+  if(!SHADER_MODES.includes(mode)||mode===shaderMode||renderer.software)return;
+  shaderMode=mode;
+  // Release the off-screen buffers as soon as nothing samples them anymore.
+  if(mode==='off'&&sceneTarget){sceneTarget.dispose();sceneTarget=glowA=glowB=null}
+  try{localStorage.setItem('bw_shader',mode)}catch{}
 }
 const textureUV={};
 for(const [name,i] of Object.entries(tileIndex)){
@@ -4099,6 +4108,94 @@ function renderHeld(dt){
   handPivot.rotation.set(-.05+.4*arc,.1,-.10+.22*arc);
   renderer.clearDepth();renderer.render(handScene,handCam);
 }
+// Shader-pack look: the world renders into an off-screen target, a bright pass plus a separable
+// blur build the glow, and a final pass tone-maps and grades the image. Render targets stay in
+// three's linear working space, so the last shader ends with <colorspace_fragment> to encode
+// what the screen expects.
+const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+const postQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial());
+postQuad.frustumCulled=false;postScene.add(postQuad);
+const postVertex='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const brightMaterial=new THREE.ShaderMaterial({
+  uniforms:{tSrc:{value:null},threshold:{value:.78},knee:{value:.3}},
+  vertexShader:postVertex,
+  fragmentShader:`varying vec2 vUv;uniform sampler2D tSrc;uniform float threshold,knee;
+    void main(){vec3 c=texture2D(tSrc,vUv).rgb;float l=max(max(c.r,c.g),c.b);
+    gl_FragColor=vec4(c*smoothstep(threshold,threshold+knee,l),1.);}`
+});
+const blurMaterial=new THREE.ShaderMaterial({
+  uniforms:{tSrc:{value:null},dir:{value:new THREE.Vector2()}},
+  vertexShader:postVertex,
+  fragmentShader:`varying vec2 vUv;uniform sampler2D tSrc;uniform vec2 dir;
+    void main(){vec3 s=texture2D(tSrc,vUv).rgb*.227027;
+    s+=(texture2D(tSrc,vUv+dir*1.3846154).rgb+texture2D(tSrc,vUv-dir*1.3846154).rgb)*.3162162;
+    s+=(texture2D(tSrc,vUv+dir*3.2307692).rgb+texture2D(tSrc,vUv-dir*3.2307692).rgb)*.0702703;
+    gl_FragColor=vec4(s,1.);}`
+});
+const gradeMaterial=new THREE.ShaderMaterial({
+  uniforms:{tScene:{value:null},tGlow:{value:null},tint:{value:new THREE.Color()},
+    grade:{value:new THREE.Vector4(1.06,1.12,0,.34)},time:{value:0},grain:{value:0}},
+  vertexShader:postVertex,
+  fragmentShader:`varying vec2 vUv;uniform sampler2D tScene,tGlow;uniform vec3 tint;uniform vec4 grade;
+    uniform float time,grain;
+    vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+    void main(){vec3 c=texture2D(tScene,vUv).rgb+texture2D(tGlow,vUv).rgb*grade.z;
+    c=aces(c*grade.x*tint);
+    c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,grade.y);
+    vec2 q=vUv-.5;c*=1.-dot(q,q)*grade.w;
+    c+=fract(sin(dot(vUv*vec2(1024.,768.)+time,vec2(12.9898,78.233)))*43758.5453)*grain-grain*.5;
+    gl_FragColor=vec4(c,1.);
+    #include <colorspace_fragment>
+    }`
+});
+const postSize=new THREE.Vector2(),gradeTint=new THREE.Color();
+let sceneTarget=null,glowA=null,glowB=null;
+const floatTargets=(()=>{try{return !!renderer.capabilities.isWebGL2&&!!renderer.extensions.has('EXT_color_buffer_half_float')}catch{return false}})();
+function sizePost(){
+  renderer.getDrawingBufferSize(postSize);
+  const w=Math.max(2,Math.floor(postSize.x)),h=Math.max(2,Math.floor(postSize.y));
+  if(sceneTarget&&sceneTarget.width===w&&sceneTarget.height===h)return;
+  const type=floatTargets?THREE.HalfFloatType:THREE.UnsignedByteType;
+  if(sceneTarget){sceneTarget.dispose();glowA.dispose();glowB.dispose()}
+  sceneTarget=new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,type});
+  const soft={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,type};
+  glowA=new THREE.WebGLRenderTarget(Math.max(2,w>>1),Math.max(2,h>>1),soft);
+  glowB=new THREE.WebGLRenderTarget(Math.max(2,w>>1),Math.max(2,h>>1),soft);
+}
+function gradeFor(light,vivid){
+  // Golden hour warms the frame, night pushes it cool — what shader packs do to give the day a mood.
+  const dusk=clamp(1-Math.abs(light-.3)*3.2,0,1),dark=clamp(1-light*1.9,0,1);
+  gradeTint.setRGB((1+.18*dusk)*(1-.16*dark),(1+.03*dusk)*(1-.01*dark),(1-.16*dusk)*(1+.24*dark));
+  gradeMaterial.uniforms.tint.value.copy(gradeTint);
+  gradeMaterial.uniforms.grade.value.set(vivid?1.12:1.06,vivid?1.2:1.1,vivid?(floatTargets?.85:.62):0,vivid?.46:.34);
+  gradeMaterial.uniforms.grain.value=floatTargets?0:.022;
+  // Near-white faces (sun, snow, fire) are what should bleed light, so the knee sits just below 1.
+  brightMaterial.uniforms.threshold.value=.78;
+  brightMaterial.uniforms.knee.value=.3;
+}
+function paintWorld(dt){
+  if(renderer.software||shaderMode==='off'){renderer.clear();renderer.render(scene,camera);if(view==='game')renderHeld(dt);return}
+  sizePost();
+  const vivid=shaderMode==='vivid',u=gradeMaterial.uniforms;
+  gradeFor(skyUniforms.light.value,vivid);u.time.value=(u.time.value+dt)%1000;
+  renderer.setRenderTarget(sceneTarget);renderer.clear();renderer.render(scene,camera);
+  if(view==='game')renderHeld(dt);
+  if(vivid){
+    postQuad.material=brightMaterial;brightMaterial.uniforms.tSrc.value=sceneTarget.texture;
+    renderer.setRenderTarget(glowA);renderer.render(postScene,postCam);
+    postQuad.material=blurMaterial;
+    // Three widening taps per axis: a cheap approximation of the wide glow shader packs use.
+    for(const axis of [[1,0],[0,1]])for(const spread of [1,2.5,5.5]){
+      blurMaterial.uniforms.tSrc.value=glowA.texture;
+      blurMaterial.uniforms.dir.value.set(axis[0]*spread/glowA.width,axis[1]*spread/glowA.height);
+      renderer.setRenderTarget(glowB);renderer.render(postScene,postCam);
+      const keep=glowA;glowA=glowB;glowB=keep;
+    }
+    u.tGlow.value=glowA.texture;
+  }else u.tGlow.value=sceneTarget.texture;
+  postQuad.material=gradeMaterial;u.tScene.value=sceneTarget.texture;
+  renderer.setRenderTarget(null);renderer.render(postScene,postCam);
+}
 const chipMesh=new THREE.InstancedMesh(unitCube,new THREE.MeshLambertMaterial({color:0xffffff}),48);
 chipMesh.count=0;chipMesh.frustumCulled=false;scene.add(chipMesh);
 const chips=[],chipDummy=new THREE.Object3D(),chipColor=new THREE.Color();
@@ -4145,6 +4242,8 @@ function applyLook(dt){
 }
 function updateCamera(){
   camera.position.set(player.x,player.feet+eye-cameraRise,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
+  const kick=galloping()?4:0;
+  if(Math.abs(camera.fov-70-kick)>.02){camera.fov+=(kick-(camera.fov-70))*.12;camera.updateProjectionMatrix()}
 }
 function menuCamera(dt){
   menuAngle+=dt*.025;
@@ -4246,9 +4345,10 @@ function retarget(){
   const creature=aimedCreature(aimed?Math.min(aimed.dist,10):10);
   if(creature){label=SPECIES[creature.species].name+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':HOSTILES.has(creature.species)?' · '+Math.ceil(creature.hp)+' ❤':'');selection.visible=false}
   const canRide=!!creature&&creature.dayExit==null&&animalDistance(creature,eyePoint(),eyeRay(),4.5)<4.5;
-  if(ride)label=SPECIES[ride.species].name+' · G — злізти';
+  if(ride)label=SPECIES[ride.species].name+' · G — злізти · Ctrl — галоп';
   else if(canRide)label+=' · G — осідлати';
   const rideButton=$('touchRide');rideButton.hidden=!coarse||!(ride||canRide);rideButton.textContent=ride?'Злізти':'Осідлати';
+  $('rideGallop').hidden=!coarse||!ride;
   $('rideLower').hidden=!coarse||!ride||!airborneSpecies.has(ride.species);
   const rotate=$('touchRotate');if(rotate){rotate.hidden=!coarse||!aimed||!redDirected.has(aimed.b.id)}
   if($('lookInfo').textContent!==label)$('lookInfo').textContent=label;
@@ -4512,7 +4612,7 @@ function openJournal(){
   openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+factoryHelp+content+'</div>');$('journalRed').onclick=openRedGuide;
 }
 function openHelp(){
-  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['G','Осідлати істоту / злізти'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ПКМ','Їжа, спорядження, магія']];
+  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ПКМ','Їжа, спорядження, магія']];
   openSheet('help','Керування','Блоковий світ 3D','keys','<div class="info-body"><div class="key-grid">'+bindings.map(([k,t])=>'<div class="key-row"><kbd>'+k+'</kbd><span>'+t+'</span></div>').join('')+'</div><p style="margin-top:12px">У рюкзаку ЛКМ переносить стопку, ПКМ бере половину або кладе один предмет. Shift + клік переносить між рюкзаком і панеллю. Натисни рецепт, а потім забери результат. Верстак і піч відкриваються правою кнопкою.</p><div class="settings-row"><button class="sound"></button></div></div>');
   if(dialogType==='help'){
     const p=document.createElement('p');p.className='expedition-note';p.textContent='Після видобутку чи зустрічі з істотами підійди до предметів на землі, щоб їх підібрати. Якщо рюкзак повний, речі залишаться на місці. Імпланти встановлюють і знімають на станції імплантації. Промислові машини з’єднуються гранями й кабелями. Вода гасить полум’я. Падіння з висоти понад три блоки завдає шкоди. Після відродження шукай мітку свого рюкзака. Увімкнути політ можна у творчому режимі.';$('sheetBody').querySelector('.info-body').appendChild(p);
@@ -4538,6 +4638,11 @@ function openSettings(){
       ${RADIUS_SIZES.map(n=>'<button type="button" data-radius="'+n+'" aria-pressed="false">'+n*16+'</button>').join('')}
     </div>
     <p>Скільки блоків світу тримати навколо тебе. Коротша дальність швидше генерує чанки й економить пам’ять.</p>
+    <div class="section-title"><h3>Шейдери</h3><output id="shaderReadout"></output></div>
+    <div class="quality-tabs perf-tabs" role="group" aria-label="Шейдери">
+      ${SHADER_MODES.map(m=>'<button type="button" data-shader="'+m+'" aria-pressed="false">'+SHADER_LABELS[m]+'</button>').join('')}
+    </div>
+    <p>Додаткова обробка кадру, як у шейдер-паках: сяйво яскравих ділянок, теплі світанки й прохолодна ніч, віньєтка по краях. «М’яке сяйво» майже не вантажить відеокарту, «Повні шейдери» додають розмиття та насиченість.</p>
     <div class="diff-line"><b>Тіні</b><div class="diff-tabs" role="group" aria-label="Тіні"><button data-shadow="on">Увімкнено</button><button data-shadow="off">Вимкнено</button></div></div><p id="shadowHint"></p>
     <div class="diff-line"><b>Складність світу</b><div class="diff-tabs" role="group" aria-label="Складність"><button data-diff="peaceful">Мирна</button><button data-diff="normal">Нормальна</button></div></div><p id="diffHint"></p>
     <div class="settings-sound"><span>Звуки гри</span><button class="ghost sound"></button></div>
@@ -4552,6 +4657,12 @@ function openSettings(){
     $('radiusReadout').textContent=viewRadius*16+' блоків';
     document.querySelectorAll('[data-radius]').forEach(b=>{const on=Number(b.dataset.radius)===viewRadius;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
     document.querySelectorAll('[data-shadow]').forEach(b=>{const on=(b.dataset.shadow==='on')===shadowsOn;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+    const noGL=!!renderer.software;
+    $('shaderReadout').textContent=noGL?'потрібен WebGL':SHADER_LABELS[shaderMode];
+    document.querySelectorAll('[data-shader]').forEach(b=>{
+      const on=!noGL&&b.dataset.shader===shaderMode;
+      b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.disabled=noGL;
+    });
     $('shadowHint').textContent=shadowsOn?'Сонце й місяць відкидають тіні рельєфу. Вимкнення дає помітний приріст швидкодії на слабких пристроях.':'Тіні вимкнено — сцена малюється простіше й швидше. Освітлення денного часу лишається.';
     const samples=[['savanna','Дерен'],['bark','Кора'],['copperOre','Мідна руда']];
     $('qualityExamples').innerHTML=samples.map(([t,label])=>'<figure><img src="'+sampleTexture(tiles[t],quality,t,tileIndex[t]).toDataURL()+'" alt=""><figcaption>'+label+'</figcaption></figure>').join('');
@@ -4560,6 +4671,7 @@ function openSettings(){
   document.querySelectorAll('[data-fps]').forEach(b=>b.onclick=()=>{setFpsCap(Number(b.dataset.fps));refresh()});
   document.querySelectorAll('[data-radius]').forEach(b=>b.onclick=()=>{setViewRadius(Number(b.dataset.radius));refresh()});
   document.querySelectorAll('[data-shadow]').forEach(b=>b.onclick=()=>{setShadows(b.dataset.shadow==='on');refresh()});
+  document.querySelectorAll('[data-shader]').forEach(b=>b.onclick=()=>{setShaderMode(b.dataset.shader);refresh()});
   document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{changeDifficulty(b.dataset.diff);refresh()});
   refresh();updateMenu();
 }
@@ -5616,6 +5728,9 @@ function moveEcho(a,dt,ambient,fuseStep=dt){
 
 let footDistance=0,wingBeat=0,ambientCountdown=3,explosionNoise=null;
 const hoofedSpecies=new Set(['stag','giraffe','sheep']);
+// Ctrl gallops the mount you are riding; Shift stays on flight descent. Press W first and then
+// hold Ctrl — Chrome keeps the Ctrl+W chord for itself and closes the tab.
+const galloping=()=>!!ride&&(keys.has('ControlLeft')||keys.has('ControlRight'));
 function blastSound(x,y,z){
   if(!soundOn)return;
   const volume=.28*Math.max(0,1-Math.hypot(x-player.x,y-player.feet,z-player.z)/33);
@@ -5641,7 +5756,7 @@ function blastSound(x,y,z){
 function movementSounds(distance,dt){
   if(!soundOn)return;
   const walking=ride?ride.moving&&!airborneSpecies.has(ride.species):player.onGround&&!state.flying&&!redRide;
-  if(walking&&distance<1){footDistance+=distance;if(footDistance>(ride?1.42:1.9)){
+  if(walking&&distance<1){footDistance+=distance;if(footDistance>(ride?(galloping()?1.02:1.42):1.9)){
     footDistance=0;const id=idAt(Math.round(player.x),Math.floor((ride?.y??player.feet)+.49),Math.round(player.z));
     const material=slabTypes[id]?.block??id;
     soundFX(ride&&hoofedSpecies.has(ride.species)?'hoof':BOARD_IDS.has(material)||LOG_IDS.has(material)||material===39?'woodstep':stoneIds.has(material)?'rockstep':'grassstep');
@@ -5723,12 +5838,12 @@ function toggleMount(){
   }
   if(a.species==='echo')cancelEcho(a);
   ride=a;rideLift=0;cameraRise=0;ride.strike=0;placeHome(a);state.flying=false;riddenPlaces.set(a.id,rideSnapshot(a));
-  keys.delete('Space');mountAlign();updateCamera();soundFX('mount');notify(SPECIES[a.species].name+' · G — злізти');return true;
+  keys.delete('Space');mountAlign();updateCamera();soundFX('mount');notify(SPECIES[a.species].name+' · Ctrl — галоп · G — злізти');return true;
 }
 function driveMount(dt){
   const a=ride;if(!a)return;const d=SPECIES[a.species],fly=airborneSpecies.has(a.species);
   const forward=Number(keys.has('KeyW'))-Number(keys.has('KeyS')),side=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
-  const norm=Math.hypot(forward,side)||1,speed=fly?5.6:clamp(2.8+d.speed,3.2,5.4),angle=player.yaw;
+  const gallop=galloping(),norm=Math.hypot(forward,side)||1,speed=(fly?5.6:clamp(2.8+d.speed,3.2,5.4))*(gallop?(fly?1.42:1.55):1),angle=player.yaw;
   const dx=(Math.cos(angle)*side-Math.sin(angle)*forward)*speed*dt/norm,dz=(-Math.sin(angle)*side-Math.cos(angle)*forward)*speed*dt/norm;
   const r=clamp(d.r*a.scale,.16,.9),h=(a.species==='bird'?.43:d.h)*a.scale;
   const free=(x,y,z)=>!!chunkAt(x,z)&&!bodyHits(x,y+.002,z,r,h)&&!collides(x,y+seatHeight(a),z);
@@ -5757,7 +5872,7 @@ function driveMount(dt){
   mountAlign();
 }
 function mountPose(a){
-  const stride=Math.sin(a.phase*7)*.48*a.moving;
+  const stride=Math.sin(a.phase*(galloping()?9.6:7))*.48*a.moving;
   poseCarriedItem(a.bodyNode?.userData.carry,a.phase,stride,0,false);
   a.legs.forEach((p,i)=>p.rotation.x=(i%2?1:-1)*stride);
   a.wings.forEach((p,i)=>p.rotation.z=(i?1:-1)*(.22+.54*Math.sin(a.phase*6)));
@@ -5845,6 +5960,8 @@ document.addEventListener('keydown',e=>{
   }
   if(view!=='game')return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab','Escape'].includes(code))e.preventDefault();
+  // Ctrl+S/D/J/P… would open browser dialogs mid-gallop; the game still reads the key.
+  if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&/^Key[WASDFGJMP]$/.test(code))e.preventDefault();
   keys.add(code);if(e.repeat)return;
   if(/^Digit[1-9]$/.test(code)||/^Numpad[1-9]$/.test(code)){selectSlot(Number(code.slice(-1))-1);return}
   switch(code){
@@ -5938,7 +6055,7 @@ function frame(now){
     const [x,z]=cloud.userData.anchor,wind=Math.sin(windClock.value*.015)*4;
     cloud.position.x=x+wind+160*Math.round((camera.position.x-x-wind)/160);cloud.position.z=z+160*Math.round((camera.position.z-z)/160);
   }
-  lightWorld();renderer.clear();renderer.render(scene,camera);if(view==='game')renderHeld(dt);
+  lightWorld();paintWorld(dt);
 }
 boot().catch(err=>{$('bootError').hidden=false;$('bootError').textContent='Не вдалося завантажити світ · '+err.message;console.error(err)});
 })();

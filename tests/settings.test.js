@@ -56,4 +56,44 @@ test('the settings sheet builds one control per option and applies it on click',
   assert.match(game,/document\.querySelectorAll\('\[data-fps\]'\)\.forEach\(b=>b\.onclick=\(\)=>\{setFpsCap\(Number\(b\.dataset\.fps\)\);refresh\(\)\}\)/);
   assert.match(game,/document\.querySelectorAll\('\[data-radius\]'\)\.forEach\(b=>b\.onclick=\(\)=>\{setViewRadius\(Number\(b\.dataset\.radius\)\);refresh\(\)\}\)/);
   assert.match(game,/document\.querySelectorAll\('\[data-shadow\]'\)\.forEach\(b=>b\.onclick=\(\)=>\{setShadows\(b\.dataset\.shadow==='on'\);refresh\(\)\}\)/);
+  assert.match(game,/document\.querySelectorAll\('\[data-shader\]'\)\.forEach\(b=>b\.onclick=\(\)=>\{setShaderMode\(b\.dataset\.shader\);refresh\(\)\}\)/);
+});
+
+test('shader presets are validated, persisted and never applied to the software renderer',()=>{
+  assert.match(game,/SHADER_MODES=\['off','soft','vivid'\]/);
+  assert.match(game,/const v=localStorage\.getItem\('bw_shader'\);if\(SHADER_MODES\.includes\(v\)\)shaderMode=v/);
+  const setter=/function setShaderMode\(mode\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(setter,/if\(!SHADER_MODES\.includes\(mode\)\|\|mode===shaderMode\|\|renderer\.software\)return;/);
+  assert.match(setter,/localStorage\.setItem\('bw_shader',mode\)/);
+  assert.match(setter,/sceneTarget\.dispose\(\);sceneTarget=glowA=glowB=null/,'switching off must free the buffers');
+  assert.match(game,/\$\('shaderReadout'\)\.textContent=noGL\?'потрібен WebGL':SHADER_LABELS\[shaderMode\]/);
+});
+
+test('only the composite pass turns the linear buffer into screen colour',()=>{
+  const grade=/const gradeMaterial=new THREE\.ShaderMaterial\(\{[\s\S]*?\n\}\);/.exec(game)[0];
+  assert.match(grade,/#include <colorspace_fragment>/,'three hands render targets linear data, so the last pass encodes');
+  assert.match(grade,/vec3 aces\(vec3 x\)/,'tone mapping keeps the sky from clipping');
+  for(const name of ['brightMaterial','blurMaterial']){
+    const pass=new RegExp('const '+name+'=new THREE\\.ShaderMaterial\\(\\{[\\s\\S]*?\\n\\}\\);').exec(game)[0];
+    assert.ok(!pass.includes('colorspace_fragment'),name+' has to stay in the working space');
+  }
+});
+
+test('the post pipeline runs through paintWorld and skips the canvas fallback',()=>{
+  const paint=/function paintWorld\(dt\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.equal(paint.indexOf("if(renderer.software||shaderMode==='off')"),paint.indexOf('if(renderer.software'),
+    'the plain path must be the first thing paintWorld checks');
+  assert.match(paint,/renderer\.setRenderTarget\(sceneTarget\);renderer\.clear\(\);renderer\.render\(scene,camera\)/);
+  assert.match(paint,/renderer\.setRenderTarget\(null\);renderer\.render\(postScene,postCam\)/);
+  const frame=/function frame\(now\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(frame,/lightWorld\(\);paintWorld\(dt\);/);
+  assert.ok(!frame.includes('renderer.render(scene,camera)'),'the world is drawn in exactly one place');
+});
+
+test('render targets follow the drawing buffer so pixel ratio changes resize them',()=>{
+  const sizing=/function sizePost\(\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(sizing,/renderer\.getDrawingBufferSize\(postSize\)/);
+  assert.match(sizing,/if\(sceneTarget&&sceneTarget\.width===w&&sceneTarget\.height===h\)return;/);
+  assert.match(sizing,/if\(sceneTarget\)\{sceneTarget\.dispose\(\);glowA\.dispose\(\);glowB\.dispose\(\)\}/);
+  assert.match(game,/const type=floatTargets\?THREE\.HalfFloatType:THREE\.UnsignedByteType/,'8-bit fallback stays drawable');
 });

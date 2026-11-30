@@ -54,3 +54,28 @@ test('the active world survives reloads and keeps its own name',()=>{
   assert.match(game,/worldName=next\.name\|\|\('Світ '\+next\.seed\)/);
   assert.match(game,/worldName='Імпортований світ'/);
 });
+
+test('Ctrl gallops every mount without a per-species switch',()=>{
+  assert.match(game,/const galloping=\(\)=>!!ride&&\(keys\.has\('ControlLeft'\)\|\|keys\.has\('ControlRight'\)\)/,
+    'the gallop flag must depend only on riding and the key, never on SPECIES');
+  const drive=/function driveMount\(dt\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(drive,/const gallop=galloping\(\)/);
+  assert.match(drive,/\*\(gallop\?\(fly\?1\.42:1\.55\):1\)/,'ground mounts gallop harder than fliers');
+  assert.match(drive,/const a=ride;if\(!a\)return;const d=SPECIES\[a\.species\],fly=airborneSpecies\.has\(a\.species\)/);
+});
+
+test('galloping shows up in the legs, the hooves and the lens',()=>{
+  assert.match(game,/Math\.sin\(a\.phase\*\(galloping\(\)\?9\.6:7\)\)/,'the ridden animal strides faster');
+  assert.match(game,/footDistance>\(ride\?\(galloping\(\)\?1\.02:1\.42\):1\.9\)/,'hoof steps come thicker at a gallop');
+  const camera=/function updateCamera\(\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(camera,/const kick=galloping\(\)\?4:0/);
+  assert.match(camera,/camera\.fov\+=\(kick-\(camera\.fov-70\)\)\*\.12;camera\.updateProjectionMatrix\(\)/,'the lens eases back to 70');
+});
+
+test('the gallop is announced on the mount and documented in the help sheet',()=>{
+  assert.match(game,/notify\(SPECIES\[a\.species\]\.name\+' · Ctrl — галоп · G — злізти'\)/);
+  assert.match(game,/label=SPECIES\[ride\.species\]\.name\+' · G — злізти · Ctrl — галоп'/);
+  assert.match(game,/\['Ctrl','Галоп верхи · спочатку W, потім Ctrl'\]/);
+  assert.match(html,/data-move="ControlLeft" id="rideGallop"/,'touch players need a gallop button too');
+  assert.match(game,/\$\('rideGallop'\)\.hidden=!coarse\|\|!ride;/);
+});
