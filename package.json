@@ -1,0 +1,12 @@
+{
+  "name": "minecub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Блоковий світ 3D · Дикі землі — односторінкова воксельна гра-виживання",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
