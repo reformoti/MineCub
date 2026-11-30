@@ -5123,7 +5123,9 @@ function playEchoSound(x,y,z){
   if(!window.Audio||performance.now()<echoRetryAt){soundFX('unfold');return}
   let clip;
   try{
-    clip=primeEchoSound.sample?.cloneNode?primeEchoSound.sample.cloneNode(true):new window.Audio('voice/crip.mp3');clip.volume=volume;clip.loop=false;echoSounds.add(clip);
+    clip=primeEchoSound.sample?.cloneNode?primeEchoSound.sample.cloneNode(true):new window.Audio('voice/crip.mp3');clip.volume=volume;clip.loop=false;
+    // The bundled recording begins with 0.30 seconds of silence.
+    clip.currentTime=.29;echoSounds.add(clip);
     const failed=()=>{
       if(!echoSounds.delete(clip))return;
       clip.onended=clip.onerror=null;echoRetryAt=performance.now()+15000;if(soundOn)soundFX('unfold');
