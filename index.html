@@ -1017,14 +1017,14 @@ function poseCarriedItem(pose,time,stride,kick,aiming){
     fitArmSegment(arm.upper,start,arm.elbow);fitArmSegment(arm.fore,arm.elbow,end);
   }
 }
-const walkerOutfits=['Звичайний','Клубний','Пляжний'];
+const walkerOutfits=['Звичайний','Клубний','Пляжний','Лісова мандрівниця','Зоряна чарівниця'];
 function mintWanderer(P,joint,group,head,legs,arms,look){
- const club=look===1,beach=look===2,classic=!club&&!beach;
- const mint='#76edbd',light='#a5f3ce',ink='#283b40',teal='#245860',gold='#e9bb69';
+ const club=look===1,beach=look===2,classic=look!==1&&look!==2,forest=look===3,star=look===4;
+ const mint='#76edbd',light='#a5f3ce',ink='#283b40',teal=forest?'#526a41':star?'#38395f':'#245860',gold=star?'#d3e2f5':'#e9bb69';
  const plum='#653d81',silver='#c5d8e2',coral='#df6a60',cream='#fff1bb';
  const torso=P(.46,.40,.31,0,1.25,0,classic?teal:mint);
  const fabric=club?plum:beach?coral:teal;
- const highlight=club?'#764a91':beach?'#e57569':'#2d6267';
+ const highlight=club?'#764a91':beach?'#e57569':forest?'#6a8055':star?'#535780':'#2d6267';
  for(const side of [-1,1]){
    P(.245,.21,.23,side*.109,1.30,.126,fabric).rotation.z=side*.085;
    P(.205,.14,.15,side*.108,1.30,.202,highlight);
@@ -1033,7 +1033,7 @@ function mintWanderer(P,joint,group,head,legs,arms,look){
  if(classic){
  P(.35,.23,.28,0,1.035,0,ink);P(.42,.07,.32,0,.97,0,'#875d48');
  P(.09,.066,.035,0,.97,.17,gold);
- P(.46,.21,.33,0,.86,0,teal);P(.55,.20,.38,0,.70,0,'#326c70');P(.56,.045,.39,0,.615,0,gold);
+ P(.46,.21,.33,0,.86,0,teal);P(.55,.20,.38,0,.70,0,forest?'#72543d':star?'#42446e':'#326c70');P(.56,.045,.39,0,.615,0,gold);
  P(.32,.055,.34,0,1.45,0,ink);
  }else{
    P(.35,.23,.28,0,1.035,0,mint);
@@ -1084,6 +1084,17 @@ function mintWanderer(P,joint,group,head,legs,arms,look){
  }
  H(.28,.09,.12,-.072,.155,.157,'#f4fff7').rotation.z=.20;
  H(.17,.12,.12,.134,.115,.162,'#c3f5e8').rotation.z=-.34;
+ if(forest){
+   P(.33,.38,.19,0,1.19,-.225,'#805937');P(.34,.09,.21,0,1.37,-.23,'#ad8254');
+   P(.11,.14,.11,-.19,.93,.145,'#956942');
+   for(const side of [-1,1])P(.055,.39,.04,side*.16,1.23,.165,'#b49c6c');
+   H(.54,.075,.55,0,.234,0,'#6e7751');H(.39,.11,.40,0,.293,-.02,'#889365');
+ }else if(star){
+   H(.57,.066,.55,0,.242,0,teal);H(.36,.14,.33,0,.337,0,'#55517b');
+   H(.23,.13,.22,.042,.46,0,'#686998');H(.115,.12,.12,.095,.575,0,gold);
+   P(.52,.62,.07,0,1.12,-.21,'#4d4773');
+   for(const side of [-1,1])P(.047,.047,.02,side*.16,.72,.2,gold).rotation.z=.78;
+ }
  if(classic)P(.06,.09,.045,0,1.365,.17,gold);
  return torso;
 }
@@ -2611,7 +2622,7 @@ function syncFauna(force=false){
     const phase=noise(Math.floor(s.x),Math.floor(s.z),53)*6.28,rig=modelAnimal(s.species,s.look,resident&&!partyByLead.get(s.id)?.detail);
     next.push({...s,...rig,hp:SPECIES[s.species].hp,homeX:s.x,homeZ:s.z,y:land??heightAt(s.x,s.z)+1,
       phase,heading:phase,clock:0,panic:0,chill:0,flash:0,strike:0,moving:0});
-    const record=riddenPlaces.get(s.id);if(record){const a=next[next.length-1];a.order=record.order;a.hp=record.hp;a.heading=record.heading;placeHome(a)}
+    const record=riddenPlaces.get(s.id);if(record){const a=next[next.length-1];a.order=record.order;a.partner=record.partner===true;a.hp=record.hp;a.heading=record.heading;placeHome(a)}
   }
   for(const a of next){
     if(a.id===resumeRide&&!ride){ride=a;resumeRide=null;mountAlign()}
@@ -3839,7 +3850,7 @@ function redSpawnCart(x,y,z,dir=0){
  redCarts.push({x,y,z,ax:x,ay:y,az:z,dir:dir%4,at:0,speed:0,body:null});return true;
 }
 function redDismount(){
- const c=redRide;if(!c)return;redRide=null;
+ const c=redRide;if(!c)return;c.volley=0;redRide=null;
  for(const [dx,dz]of [[1,0],[-1,0],[0,1],[0,-1],[0,0]]){
    const h=campFloor(Math.round(c.x+dx),Math.round(c.z+dz),c.y)??c.y+.5;
    if(!collides(c.x+dx,h,c.z+dz)){player.x=c.x+dx;player.feet=h;player.z=c.z+dz;break}
@@ -3861,6 +3872,10 @@ function redCartInteraction(remove=false){
  return true;
 }
 function driveTank(c,dt){
+ if(redRide===c&&c.volley){
+   c.shotWait-=dt;
+   if(c.shotWait<=0){launchBolt(108);gameClip('piy',.65,()=>soundFX('shot'));c.volley--;c.shotWait=.10}
+ }
  const driven=redRide===c,forward=driven?(Number(keys.has('KeyW'))-Number(keys.has('KeyS'))):0;
  const side=driven?(Number(keys.has('KeyD'))-Number(keys.has('KeyA'))):0;
  const yaw=player.yaw,norm=Math.hypot(forward,side)||1;
@@ -4822,7 +4837,7 @@ function openJournal(){
   openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+guides+factoryHelp+content+'</div>');$('journalRed').onclick=openRedGuide;
 }
 function openHelp(){
-  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ПКМ','Їжа, спорядження, магія']];
+  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['L','Мінітанк: черга з трьох пострілів'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ПКМ','Їжа, спорядження, магія']];
   openSheet('help','Керування','Блоковий світ 3D','keys','<div class="info-body"><div class="key-grid">'+bindings.map(([k,t])=>'<div class="key-row"><kbd>'+k+'</kbd><span>'+t+'</span></div>').join('')+'</div><p style="margin-top:12px">У рюкзаку ЛКМ переносить стопку, ПКМ бере половину або кладе один предмет. Shift + клік переносить між рюкзаком і панеллю. Натисни рецепт, а потім забери результат. Верстак і піч відкриваються правою кнопкою.</p><div class="settings-row"><button class="sound"></button></div></div>');
   if(dialogType==='help'){
     const p=document.createElement('p');p.className='expedition-note';p.textContent='Після видобутку чи зустрічі з істотами підійди до предметів на землі, щоб їх підібрати. Якщо рюкзак повний, речі залишаться на місці. Імпланти встановлюють і знімають на станції імплантації. Промислові машини з’єднуються гранями й кабелями. Вода гасить полум’я. Падіння з висоти понад три блоки завдає шкоди. Після відродження шукай мітку свого рюкзака. Увімкнути політ можна у творчому режимі.';$('sheetBody').querySelector('.info-body').appendChild(p);
@@ -5514,12 +5529,16 @@ function readCamp(data){
   if(!data||!Array.isArray(data.members)||!Number.isFinite(data.healAt)||data.healAt<0)throw Error('Пошкоджено дані табору');
   const rallyUntil=data.rallyUntil===undefined?0:data.rallyUntil;
   if(!Number.isFinite(rallyUntil)||rallyUntil<0)throw Error('Пошкоджено час збору загону');
-  const members=data.members.map((m,index)=>{
-    if(!m||m.id!=='camp:'+(index+1)||!isResident(m.spec)||!safeCoordinate(m.x)||!safeCoordinate(m.z)||
+  let lastId=0;
+  const members=data.members.map(m=>{
+    const seq=Number(String(m?.id).slice(5));
+    if(!m||!Number.isSafeInteger(seq)||seq<=lastId||m.id!=='camp:'+seq||!isResident(m.spec)||!safeCoordinate(m.x)||!safeCoordinate(m.z)||
       !Number.isFinite(m.y)||m.y<MIN_Y-.5||m.y>MAX_Y-.5||!Number.isFinite(m.height)||
       (m.spec==='campChild'?(m.height<.4||m.height>1.5):m.height!==1.84)||
       !Number.isInteger(m.look)||m.look<0||m.look>=campLooks.length)throw Error('Пошкоджено мешканця табору');
-    return {...(childNames.includes(m.name)?{name:m.name}:{}),id:m.id,spec:m.spec,x:m.x,y:m.y,z:m.z,height:m.height,look:m.look};
+    lastId=seq;
+    const gift=m.spec==='campChild'&&campGifts.find(g=>g.id===m.paidGift);
+    return {...(gift?{paidGift:gift.id}:{}),...(childNames.includes(m.name)?{name:m.name}:{}),id:m.id,spec:m.spec,x:m.x,y:m.y,z:m.z,height:m.height,look:m.look};
   });
   return {members,healAt:data.healAt,rallyUntil,childMode:data.childMode==='wander'?'wander':'follow'};
 }
@@ -5537,11 +5556,13 @@ function campFloor(x,z,nearY){
 }
 // A large party travels in groups. Its roster, appearances and strength remain individual.
 let partyRoster=null,partyLength=-1,partyPin=null,partyGroups=[],partyByLead=new Map(),campThreat=null;
+let partyIndex=new Map();
 function refreshParty(){
   const members=state.camp.members,pin=ride?.id??resumeRide??null;
   if(members===partyRoster&&members.length===partyLength&&pin===partyPin)return;
   const sameWorld=members===partyRoster;if(!sameWorld)campThreat=null;
   partyRoster=members;partyLength=members.length;partyPin=pin;partyGroups=[];partyByLead=new Map();
+  partyIndex=new Map(members.map((m,i)=>[m.id,i]));
   const children=[],guards=[];
   for(const m of members)(m.spec==='campChild'?children:guards).push(m);
   for(const list of [children,guards]){
@@ -5562,7 +5583,7 @@ function campSnapshot(){
   for(const g of partyGroups)for(let j=g.start;j<g.end;j++){
     const m=g.members[j];if(m===g.lead)continue;
     const extra=extraById.get(m.id),at=extra?.visible?extra:g.lead;
-    members[Number(m.id.slice(5))-1]={...m,x:Math.round(at.x),y:at.y,z:Math.round(at.z)};
+    members[partyIndex.get(m.id)]={...m,x:Math.round(at.x),y:at.y,z:Math.round(at.z)};
   }
   return {...camp,members};
 }
@@ -5593,7 +5614,7 @@ function campSites(count,startIndex=0){
   return sites;
 }
 const childNames=['Аміна','Кофі','Зурі','Кваме','Ада','Імані','Ніа','Амарі','Акін','Сафія','Тайо','Аша','Темі','Сена','Фара','Нала'];
-function childName(id){const i=Number(id.split(':')[1])-1;return state.camp.members[i]?.name||childNames[Math.floor(noise(i,0,905)*childNames.length)]}
+function childName(id){const i=Number(id.split(':')[1])-1;return state.camp.members[partyIndex.get(id)]?.name||childNames[Math.floor(noise(i,0,905)*childNames.length)]}
 function expandCamp(id){
   if(view!=='dialog'||dialogType!=='camp')return false;
   const gift=campGifts.find(g=>g.id===id),camp=state.camp;
@@ -5603,14 +5624,35 @@ function expandCamp(id){
   if(!state.creative&&(bagStock()[id]||0)<gift.cost){status.textContent='У рюкзаку бракує припасів.';return false}
   const sites=campSites(total,camp.members.length);
   if(sites.length<total){status.textContent='Вийди на рівну ділянку, щоб поруч було місце для всіх.';return false}
+  const lastId=Number(camp.members.at(-1)?.id.slice(5)||0);
   const newcomers=sites.map((pos,i)=>{
     const child=i<gift.children;
-    return {...pos,id:'camp:'+(camp.members.length+i+1),spec:child?'campChild':'campGuard',
+    return {...pos,id:'camp:'+(lastId+i+1),...(i===0&&!state.creative?{paidGift:id}:{}),spec:child?'campChild':'campGuard',
       ...(child?{name:childNames[Math.floor(Math.random()*childNames.length)]}:{}),height:child?(40+Math.floor(Math.random()*111))/100:1.84,look:Math.floor(Math.random()*campLooks.length)};
   });
   if(!state.creative)removeFromBag(String(id),gift.cost);camp.members.push(...newcomers);
   syncFauna(true);moveAnimals(0);closeSheet();if(gift.children)gameClip('spawnAF',.65,()=>soundFX('craft'));else soundFX('craft');
   notify('До загону приєдналися · діти '+gift.children+' · захисники '+gift.guards);return true;
+}
+function departurePlan(count){
+  const chosen=new Set(),refund=new Map();
+  for(let i=state.camp.members.length-1;i>=0&&chosen.size<count;i--){
+    const m=state.camp.members[i];if(m.spec!=='campChild'||m.id===ride?.id)continue;
+    chosen.add(m.id);const gift=campGifts.find(g=>g.id===m.paidGift);
+    if(gift)refund.set(gift.id,(refund.get(gift.id)||0)+Math.floor(gift.cost/2));
+  }
+  return {chosen,refund};
+}
+function returnCampMembers(count){
+  if(view!=='dialog'||dialogType!=='camp')return;
+  const {chosen,refund}=departurePlan(count);if(!chosen.size)return;
+  state.camp.members=state.camp.members.filter(m=>!chosen.has(m.id));
+  for(const id of chosen)riddenPlaces.delete(id);
+  for(const [id,n] of refund){
+    const stack=newStack(id,n),left=insertStack(state.bag,stack);
+    if(left)keepInReserve(state.reserve,copyStack(stack,left));
+  }
+  syncFauna(true);moveAnimals(0);drawBelt();closeSheet();notify('До поселення повернулося: '+chosen.size);
 }
 function openCamp(){
   if(view!=='game')return;
@@ -5626,6 +5668,18 @@ function openCamp(){
   const controls=document.createElement('div');controls.className='camp-rally';
   controls.innerHTML='<b>Діти поселення</b>'+[['follow','Ходіть за мною'],['wander','Гуляйте тут']].map(([mode,label])=>'<button class="ghost" data-child-mode="'+mode+'" aria-pressed="'+(state.camp.childMode===mode)+'">'+label+'</button>').join('');
   $('campRally').parentNode.after(controls);
+  const available=children-Number(ride?.species==='campChild');
+  if(available>0){
+    const section=document.createElement('fieldset');section.className='walker-wardrobe';
+    section.innerHTML='<legend>Повернення до поселення</legend><label>Скільки дітей повернеться <input type="number" min="1" max="'+available+'" value="1"></label><p aria-live="polite"></p><button class="ghost">Відпустити до поселення</button>';
+    controls.after(section);const input=section.querySelector('input'),button=section.querySelector('button');
+    const preview=()=>{
+      const n=Number(input.value);button.disabled=!Number.isInteger(n)||n<1||n>available;
+      const refund=button.disabled?[]:[...departurePlan(n).refund];
+      section.querySelector('p').textContent=button.disabled?'Введи кількість від 1 до '+available:'Повернення припасів: '+(refund.map(([id,q])=>ITEMS[id].name+' ×'+q).join(', ')||'0');
+    };
+    input.oninput=preview;preview();button.onclick=()=>{preview();if(!button.disabled)returnCampMembers(Number(input.value))};
+  }
   for(const button of controls.querySelectorAll('button'))button.onclick=()=>{
     state.camp.childMode=button.dataset.childMode;
     for(const a of animals)if(a.species==='campChild'){placeHome(a);a.campLeg=null;a.campGoal=null}
@@ -5718,7 +5772,7 @@ function moveResident(a,dt,ambient){
         }
       }
     }
-    const m=state.camp.members[index-1];if(m){m.x=Math.round(a.x);m.y=a.y;m.z=Math.round(a.z)}
+    const m=state.camp.members[partyIndex.get(a.id)];if(m){m.x=Math.round(a.x);m.y=a.y;m.z=Math.round(a.z)}
   }
   const step=(walking?.50:.04)*Math.sin(p*(guard?7.5:5.4));
   a.legs.forEach((leg,i)=>leg.rotation.x=(i?1:-1)*step);
@@ -6040,7 +6094,7 @@ function worldPhase(elapsed=state.elapsed){return (elapsed+(state.skyOffset||0))
 const nightTime=(elapsed=state.elapsed)=>{const t=worldPhase(elapsed);return t<90||t>=270};
 const seatHeight=a=>(seatHeights[a.species]??1.43)*a.scale;
 function rideSnapshot(a){
-  return {...(a.species==='kindWalker'?{order:a.order||'stand'}:{}),id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,look:a.look||0,hp:a.hp,heading:a.heading||0};
+  return {...(a.species==='kindWalker'?{order:a.order||'stand',partner:a.partner===true}:{}),id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,look:a.look||0,hp:a.hp,heading:a.heading||0};
 }
 function saveTravel(){
   for(const a of animals)if(a.hp>0&&riddenPlaces.has(a.id))riddenPlaces.set(a.id,rideSnapshot(a));
@@ -6054,7 +6108,7 @@ function readTravel(data){
     if(!a||!Object.hasOwn(SPECIES,a.species)||typeof a.id!=='string'||!a.id.length||a.id.length>80||ids.has(a.id)||
       ![a.x,a.y,a.z,a.scale,a.hp,a.heading].every(Number.isFinite)||!safeCoordinate(Math.trunc(a.x))||!safeCoordinate(Math.trunc(a.z))||
       a.y<MIN_Y-1||a.y>MAX_Y+1||a.scale<.39||a.scale>2||a.hp<=0||a.hp>SPECIES[a.species].hp||!Number.isInteger(a.look)||a.look<0||a.look>5)throw Error('Пошкоджено дані їздової істоти');
-    ids.add(a.id);places.push({...(a.species==='kindWalker'?{order:['follow','sit','stand','wander'].includes(a.order)?a.order:'stand'}:{}),id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,hp:a.hp,look:a.look,heading:a.heading});
+    ids.add(a.id);places.push({...(a.species==='kindWalker'?{partner:a.partner===true,order:['follow','sit','stand','wander'].includes(a.order)?a.order:'stand'}:{}),id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,hp:a.hp,look:a.look,heading:a.heading});
   }
   if(data.active!==null&&!ids.has(data.active))throw Error('Невідома їздова істота');
   return {active:data.active,places};
@@ -6074,7 +6128,7 @@ function mountAlign(){
 }
 function unseat(quiet=false){
   const a=ride;if(!a)return;
-  ride=null;resumeRide=null;rideLift=0;cameraRise=0;placeHome(a);if(a.hp>0)riddenPlaces.set(a.id,rideSnapshot(a));
+  delete a.jumpPeak;ride=null;resumeRide=null;rideLift=0;cameraRise=0;placeHome(a);if(a.hp>0)riddenPlaces.set(a.id,rideSnapshot(a));
   const camp=state.camp.members.find(m=>m.id===a.id);
   if(camp)Object.assign(camp,{x:Math.round(a.x),y:a.y,z:Math.round(a.z)});
   for(const ang of [1.57,-1.57,3.14,0]){
@@ -6114,6 +6168,12 @@ function driveMount(dt){
     const axis=Number(keys.has('Space'))-Number(keys.has('ShiftLeft')||keys.has('ShiftRight'));
     const ny=clamp(a.y+axis*3.8*dt,MIN_Y+1,MAX_Y-body-seatHeight(a)-.5);
     if(free(a.x,ny,a.z))a.y=ny;
+  }else if(Number.isFinite(a.jumpPeak)){
+    const goal=Math.min(a.jumpPeak,a.y+32*dt);
+    while(a.y<goal){
+      const y=Math.min(goal,a.y+.16);if(!free(a.x,y,a.z)){delete a.jumpPeak;break}a.y=y;
+    }
+    if(a.y>=goal&&goal===a.jumpPeak)delete a.jumpPeak;
   }else{
     rideLift=Math.max(-14,rideLift-19*dt);const ny=a.y+rideLift*dt;
     if(free(a.x,ny,a.z))a.y=ny;
@@ -6240,6 +6300,25 @@ document.addEventListener('keydown',e=>{
       const orders={follow:'Іди за мною',sit:'Сядь',stand:'Стій тут',wander:'Гуляй поруч'};
       openSheet('walker','Приязна мандрівниця','Розмова','camp',Object.entries(orders).map(([key,label])=>'<button type="button" class="ghost" aria-pressed="'+((a.order||'wander')===key)+'" data-order="'+key+'">'+label+'</button>').join('')+
         '<fieldset class="walker-wardrobe"><legend>Вбрання</legend>'+walkerOutfits.map((label,i)=>'<button type="button" class="ghost" data-outfit="'+i+'" aria-pressed="'+((a.look||0)===i)+'">'+label+'</button>').join('')+'</fieldset>');
+      const social=document.createElement('fieldset');social.className='walker-wardrobe';
+      social.innerHTML='<legend>Разом</legend><button class="ghost" data-social="talk">Поговорити</button><button class="ghost" data-social="pair">'+(a.partner?'Залишитися друзями':'Запропонувати зустрічатися')+'</button><button class="ghost" data-social="walk">Запросити на прогулянку</button><p aria-live="polite"></p>';
+      $('sheetBody').appendChild(social);
+      social.onclick=e=>{
+        const button=e.target.closest('[data-social]');if(!button)return;
+        const say=social.querySelector('p');
+        if(button.dataset.social==='talk'){
+          const lines=a.partner?['Мені подобаються наші прогулянки.','Зустрінемо світанок разом?','Я рада тебе бачити.']:['У лісі ростуть чорниці.','Біля води гарно на світанку.','Як минула твоя подорож?'];
+          a.chatLine=((a.chatLine??-1)+1)%lines.length;say.textContent=lines[a.chatLine];return;
+        }
+        if(button.dataset.social==='pair'){
+          a.partner=!a.partner;say.textContent=a.partner?'Так! Ходімо разом.':'Гаразд, залишимося друзями.';
+          button.textContent=a.partner?'Залишитися друзями':'Запропонувати зустрічатися';
+        }else{
+          a.order='follow';a.campLeg=null;a.campGoal=null;placeHome(a);
+        }
+        a.order||='wander';riddenPlaces.set(a.id,rideSnapshot(a));trySave();
+        if(button.dataset.social==='walk'){closeSheet();notify('Ви вирушили на прогулянку')}
+      };
       for(const button of $('sheetBody').querySelectorAll('[data-outfit]'))button.onclick=()=>{
         const look=Number(button.dataset.outfit);
         if(look!==a.look){
@@ -6252,12 +6331,17 @@ document.addEventListener('keydown',e=>{
         a.order=button.dataset.order;a.campLeg=null;a.campGoal=null;placeHome(a);riddenPlaces.set(a.id,rideSnapshot(a));closeSheet();notify(orders[a.order]);
       };break;
     }
-    case 'KeyL':if(ride?.species==='bird'&&actionDelay<=0&&shots.length<40){
+    case 'KeyL':if(redRide){
+      if(actionDelay<=0&&!redRide.volley){redRide.volley=3;redRide.shotWait=0;actionDelay=.55}break;
+    }if(ride?.species==='bird'&&actionDelay<=0&&shots.length<40){
       launchBolt(54);const bolt=shots[shots.length-1];bolt.guided=true;bolt.damage=0;bolt.ttl=3;bolt.mesh.scale.setScalar(2);actionDelay=1.4;gameClip('birdLaunch',.7,()=>soundFX('spell'));
     }break;
     case 'KeyK':openCamp();break;
     case 'KeyR':if(aimed)redRotate(redAt(aimed.b.x,aimed.b.y,aimed.b.z));break;
-    case 'KeyO':openSettings();break;case 'KeyM':openMap();break;case 'KeyJ':openJournal();break;case 'KeyH':if(redRide){redRide.flight=!redRide.flight;notify(redRide.flight?'Гвинти розгорнуто':'Гвинти складено')}else openHelp();break;
+    case 'KeyO':openSettings();break;case 'KeyM':openMap();break;case 'KeyJ':if(ride?.species==='giraffe'){
+      ride.jumpPeak=Math.min(ride.y+50,MAX_Y-Math.max(SPECIES.giraffe.h*ride.scale,body+seatHeight(ride))-1);
+      rideLift=0;soundFX('jump');
+    }else openJournal();break;case 'KeyH':if(redRide){redRide.flight=!redRide.flight;notify(redRide.flight?'Гвинти розгорнуто':'Гвинти складено')}else openHelp();break;
     case 'KeyC':state.creative=!state.creative;state.flying=false;player.peak=player.feet;state.burn=0;drawBelt();updateHud();notify(state.creative?'Творчість · каталог у рюкзаку':'Виживання · твій рюкзак відновлено');break;
     case 'KeyF':if(!state.creative){notify('Політ доступний у творчому режимі (C)');break}state.flying=!state.flying;player.peak=player.feet;player.vy=0;updateHud();notify(state.flying?'Політ · Пробіл вгору, Shift вниз':'Політ вимкнено');break;
     case 'KeyP':trySave().then(ok=>{if(ok)notify('Світ збережено')});break;
