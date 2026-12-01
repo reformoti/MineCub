@@ -1023,13 +1023,14 @@ function mintWanderer(P,joint,group,head,legs,arms,look){
  const mint='#76edbd',light='#a5f3ce',ink='#283b40',teal='#245860',gold='#e9bb69';
  const plum='#653d81',silver='#c5d8e2',coral='#df6a60',cream='#fff1bb';
  const torso=P(.46,.40,.31,0,1.25,0,classic?teal:mint);
- if(classic){
- // Fitted bodice panels step forward under the collar and taper into the belt.
+ const fabric=club?plum:beach?coral:teal;
+ const highlight=club?'#764a91':beach?'#e57569':'#2d6267';
  for(const side of [-1,1]){
-   P(.245,.21,.23,side*.109,1.30,.126,teal).rotation.z=side*.085;
-   P(.205,.14,.15,side*.108,1.30,.202,'#2d6267');
-   P(.18,.075,.125,side*.102,1.205,.148,teal);
+   P(.245,.21,.23,side*.109,1.30,.126,fabric).rotation.z=side*.085;
+   P(.205,.14,.15,side*.108,1.30,.202,highlight);
+   P(.18,.075,.125,side*.102,1.205,.148,fabric);
  }
+ if(classic){
  P(.35,.23,.28,0,1.035,0,ink);P(.42,.07,.32,0,.97,0,'#875d48');
  P(.09,.066,.035,0,.97,.17,gold);
  P(.46,.21,.33,0,.86,0,teal);P(.55,.20,.38,0,.70,0,'#326c70');P(.56,.045,.39,0,.615,0,gold);
@@ -1039,8 +1040,8 @@ function mintWanderer(P,joint,group,head,legs,arms,look){
    if(club){
      P(.48,.26,.335,0,1.31,0,plum);P(.46,.04,.345,0,1.19,0,'#ac75bd');
      P(.46,.22,.32,0,.89,0,'#252334');P(.47,.04,.325,0,.98,0,silver);
-     for(let i=0;i<5;i++)P(.032,.036,.024,-.105+i*.051,1.365+.018*Math.abs(i-2),.18,silver);
-     P(.055,.082,.025,0,1.322,.18,'#83d6dd');
+     for(let i=0;i<5;i++)P(.032,.036,.024,-.105+i*.051,1.365+.018*Math.abs(i-2),.255,silver);
+     P(.055,.082,.025,0,1.322,.277,'#83d6dd');
    }else{
      P(.47,.15,.33,0,1.30,0,coral);P(.47,.036,.34,0,1.223,0,cream);
      for(const side of [-1,1])P(.053,.18,.327,side*.149,1.392,0,coral);
