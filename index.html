@@ -68,7 +68,7 @@ body:not([data-view=game]) #damageFlash{display:none}
 @media(max-width:470px){.camp-panel{padding:11px 12px}.camp-gift{gap:7px}.camp-gift img{width:28px;height:28px}.camp-gift button{max-width:97px;font-size:11px}.camp-count{gap:6px;flex-wrap:wrap}}
 .camp-rally{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:8px 0 13px}.camp-rally button{min-height:36px}.camp-rally button:disabled{opacity:.52}.camp-rally small{color:#b7c6b6;font-size:12px}
 </style>
-<style>.toggle-line input{appearance:none;width:42px;height:24px;border:1px solid #8eab98;border-radius:12px;cursor:pointer;background:radial-gradient(circle at 10px 50%,#eef1de 0 7px,transparent 8px),#384a41}.toggle-line input:checked{background:radial-gradient(circle at 30px 50%,#eff9da 0 7px,transparent 8px),#547d49}button[data-order]{margin:5px;min-height:42px}button[data-order][aria-pressed=true]{outline:2px solid #9ad5a0}</style></head>
+<style>.toggle-line input{appearance:none;width:42px;height:24px;border:1px solid #8eab98;border-radius:12px;cursor:pointer;background:radial-gradient(circle at 10px 50%,#eef1de 0 7px,transparent 8px),#384a41}.toggle-line input:checked{background:radial-gradient(circle at 30px 50%,#eff9da 0 7px,transparent 8px),#547d49}button[data-order]{margin:5px;min-height:42px}button[data-order][aria-pressed=true]{outline:2px solid #9ad5a0}</style><style>.walker-wardrobe{margin:16px 0 4px;border:1px solid #68786b;border-radius:8px;padding:9px}.walker-wardrobe legend{padding:0 6px}.walker-wardrobe button{min-height:42px;margin:3px}.walker-wardrobe [aria-pressed=true]{outline:2px solid #a5d8ad}</style></head>
 <body data-view="menu">
 <canvas id="world" aria-label="Тривимірний блоковий світ"></canvas>
 <div id="menu" class="menu-screen">
@@ -1017,9 +1017,13 @@ function poseCarriedItem(pose,time,stride,kick,aiming){
     fitArmSegment(arm.upper,start,arm.elbow);fitArmSegment(arm.fore,arm.elbow,end);
   }
 }
-function mintWanderer(P,joint,group,head,legs,arms){
+const walkerOutfits=['Звичайний','Клубний','Пляжний'];
+function mintWanderer(P,joint,group,head,legs,arms,look){
+ const club=look===1,beach=look===2,classic=!club&&!beach;
  const mint='#76edbd',light='#a5f3ce',ink='#283b40',teal='#245860',gold='#e9bb69';
- const torso=P(.46,.40,.31,0,1.25,0,teal);
+ const plum='#653d81',silver='#c5d8e2',coral='#df6a60',cream='#fff1bb';
+ const torso=P(.46,.40,.31,0,1.25,0,classic?teal:mint);
+ if(classic){
  // Fitted bodice panels step forward under the collar and taper into the belt.
  for(const side of [-1,1]){
    P(.245,.21,.23,side*.109,1.30,.126,teal).rotation.z=side*.085;
@@ -1029,7 +1033,21 @@ function mintWanderer(P,joint,group,head,legs,arms){
  P(.35,.23,.28,0,1.035,0,ink);P(.42,.07,.32,0,.97,0,'#875d48');
  P(.09,.066,.035,0,.97,.17,gold);
  P(.46,.21,.33,0,.86,0,teal);P(.55,.20,.38,0,.70,0,'#326c70');P(.56,.045,.39,0,.615,0,gold);
- P(.32,.055,.34,0,1.45,0,ink);P(.15,.18,.16,0,1.50,0,mint);
+ P(.32,.055,.34,0,1.45,0,ink);
+ }else{
+   P(.35,.23,.28,0,1.035,0,mint);
+   if(club){
+     P(.48,.26,.335,0,1.31,0,plum);P(.46,.04,.345,0,1.19,0,'#ac75bd');
+     P(.46,.22,.32,0,.89,0,'#252334');P(.47,.04,.325,0,.98,0,silver);
+     for(let i=0;i<5;i++)P(.032,.036,.024,-.105+i*.051,1.365+.018*Math.abs(i-2),.18,silver);
+     P(.055,.082,.025,0,1.322,.18,'#83d6dd');
+   }else{
+     P(.47,.15,.33,0,1.30,0,coral);P(.47,.036,.34,0,1.223,0,cream);
+     for(const side of [-1,1])P(.053,.18,.327,side*.149,1.392,0,coral);
+     P(.43,.13,.31,0,.91,0,coral);P(.34,.075,.29,0,.822,0,coral);P(.43,.035,.32,0,.975,0,cream);
+   }
+ }
+ P(.15,.18,.16,0,1.50,0,mint);
  head.position.set(0,1.71,.015);
  const H=(w,h,d,x,y,z,c)=>P(w,h,d,x,y,z,c,'plain',head);
  H(.405,.37,.36,0,0,0,mint);H(.34,.09,.32,0,-.18,.008,light);
@@ -1038,11 +1056,22 @@ function mintWanderer(P,joint,group,head,legs,arms){
    H(.105,.057,.016,side*.10,.02,.187,'#fff0bb');H(.051,.055,.017,side*.091,.019,.199,'#edaf3f');
    H(.021,.046,.013,side*.086,.02,.211,ink);H(.115,.017,.018,side*.10,.06,.194,ink).rotation.z=side*.09;
    H(.055,.065,.06,side*.221,-.11,.045,gold);
+   if(club){H(.025,.09,.03,side*.221,-.176,.045,silver);H(.049,.053,.04,side*.221,-.226,.045,'#c195ed')}
+   if(beach&&side===1){H(.10,.04,.05,.193,.154,.138,cream);H(.041,.09,.055,.193,.155,.145,cream);H(.033,.031,.06,.193,.155,.15,coral)}
    const leg=joint(group,side*.12,.80,0);legs.push(leg);
+   if(club){
+     P(.18,.73,.20,0,-.35,0,'#514653','plain',leg);
+     P(.194,.51,.23,0,-.50,0,'#292938','plain',leg);P(.203,.052,.24,0,-.265,0,plum,'plain',leg);
+     P(.20,.12,.29,0,-.74,.034,'#252832','plain',leg);P(.064,.040,.023,0,-.56,.122,silver,'plain',leg);
+   }else if(beach){
+     P(.174,.73,.195,0,-.35,0,mint,'plain',leg);P(.19,.09,.25,0,-.735,.03,light,'plain',leg);
+     P(.20,.04,.26,0,-.78,.03,'#ba925a','plain',leg);P(.195,.036,.073,0,-.706,.105,coral,'plain',leg);
+   }else
    P(.16,.48,.19,0,-.23,0,'#384e53','plain',leg);P(.18,.26,.22,0,-.59,.01,ink,'plain',leg);P(.19,.10,.28,0,-.74,.035,'#473f3c','plain',leg);
    const arm=joint(group,side*.285,1.39,0);arms.push(arm);
-   P(.17,.18,.22,0,-.065,0,teal,'plain',arm);P(.13,.32,.15,0,-.30,0,mint,'plain',arm);
-   P(.143,.055,.16,0,-.46,0,gold,'plain',arm);P(.14,.115,.155,0,-.53,0,light,'plain',arm);
+   P(.17,.18,.22,0,-.065,0,classic?teal:mint,'plain',arm);P(.13,.32,.15,0,-.30,0,mint,'plain',arm);
+   if(club)P(.147,.034,.166,0,-.40,0,'#ad8ad8','plain',arm);
+   P(.143,.055,.16,0,-.46,0,club?silver:gold,'plain',arm);P(.14,.115,.155,0,-.53,0,light,'plain',arm);
  }
  // Layer locks from the crown to the back; each wave has its own stepped outline.
  H(.48,.15,.41,0,.20,-.012,'#edfff3');H(.46,.35,.16,0,.013,-.166,'#bbebdf');
@@ -1053,7 +1082,7 @@ function mintWanderer(P,joint,group,head,legs,arms){
  }
  H(.28,.09,.12,-.072,.155,.157,'#f4fff7').rotation.z=.20;
  H(.17,.12,.12,.134,.115,.162,'#c3f5e8').rotation.z=-.34;
- P(.06,.09,.045,0,1.365,.17,gold);
+ if(classic)P(.06,.09,.045,0,1.365,.17,gold);
  return torso;
 }
 function detailedHuman(spec,P,joint,group,head,legs,arms){
@@ -2445,7 +2474,7 @@ function modelAnimal(spec,variant=0,compact=false){
   const eyes=(p,x,y,z,s)=>{for(const a of [-1,1])P(s*.7,s,s,a*x,y,z,'#393b30','plain',p)};
   let bodyNode=null;
   if(isResident(spec)){bodyNode=(compact?compactResidentRig:residentRig)(spec,variant,P,joint,group,head,legs,ears)}
-  else if(spec==='kindWalker'){bodyNode=mintWanderer(P,joint,group,head,legs,ears)}
+  else if(spec==='kindWalker'){bodyNode=mintWanderer(P,joint,group,head,legs,ears,variant)}
   else if(spec==='skyPony'){bodyNode=ponyRig(variant,P,joint,group,head,tail,legs,wings)}
   else if(spec==='echo'){bodyNode=echoRig(P,joint,group,head,wings,orbit)}
   else if(isHumanoid(spec)){bodyNode=hostileRig(spec,P,joint,group,head,legs,ears)}else if(spec==='giraffe'){
@@ -6207,7 +6236,16 @@ document.addEventListener('keydown',e=>{
     case 'KeyY':{
       const a=aimedCreature(4);if(a?.species!=='kindWalker')break;
       const orders={follow:'Іди за мною',sit:'Сядь',stand:'Стій тут',wander:'Гуляй поруч'};
-      openSheet('walker','Приязна мандрівниця','Розмова','camp',Object.entries(orders).map(([key,label])=>'<button type="button" class="ghost" aria-pressed="'+((a.order||'wander')===key)+'" data-order="'+key+'">'+label+'</button>').join(''));
+      openSheet('walker','Приязна мандрівниця','Розмова','camp',Object.entries(orders).map(([key,label])=>'<button type="button" class="ghost" aria-pressed="'+((a.order||'wander')===key)+'" data-order="'+key+'">'+label+'</button>').join('')+
+        '<fieldset class="walker-wardrobe"><legend>Вбрання</legend>'+walkerOutfits.map((label,i)=>'<button type="button" class="ghost" data-outfit="'+i+'" aria-pressed="'+((a.look||0)===i)+'">'+label+'</button>').join('')+'</fieldset>');
+      for(const button of $('sheetBody').querySelectorAll('[data-outfit]'))button.onclick=()=>{
+        const look=Number(button.dataset.outfit);
+        if(look!==a.look){
+          Object.assign(a,modelAnimal('kindWalker',look),{look});a.order||='wander';
+          moveAnimals(0);riddenPlaces.set(a.id,rideSnapshot(a));trySave();dialogRendered=false;
+        }
+        for(const b of $('sheetBody').querySelectorAll('[data-outfit]'))b.setAttribute('aria-pressed',String(Number(b.dataset.outfit)===look));
+      };
       for(const button of $('sheetBody').querySelectorAll('[data-order]'))button.onclick=()=>{
         a.order=button.dataset.order;a.campLeg=null;a.campGoal=null;placeHome(a);riddenPlaces.set(a.id,rideSnapshot(a));closeSheet();notify(orders[a.order]);
       };break;
