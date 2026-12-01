@@ -1066,8 +1066,9 @@ function mintWanderer(P,joint,group,head,legs,arms,look){
    }else if(beach){
      P(.174,.73,.195,0,-.35,0,mint,'plain',leg);P(.19,.09,.25,0,-.735,.03,light,'plain',leg);
      P(.20,.04,.26,0,-.78,.03,'#ba925a','plain',leg);P(.195,.036,.073,0,-.706,.105,coral,'plain',leg);
-   }else
+   }else{
    P(.16,.48,.19,0,-.23,0,'#384e53','plain',leg);P(.18,.26,.22,0,-.59,.01,ink,'plain',leg);P(.19,.10,.28,0,-.74,.035,'#473f3c','plain',leg);
+   }
    const arm=joint(group,side*.285,1.39,0);arms.push(arm);
    P(.17,.18,.22,0,-.065,0,classic?teal:mint,'plain',arm);P(.13,.32,.15,0,-.30,0,mint,'plain',arm);
    if(club)P(.147,.034,.166,0,-.40,0,'#ad8ad8','plain',arm);
