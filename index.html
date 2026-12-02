@@ -68,7 +68,17 @@ body:not([data-view=game]) #damageFlash{display:none}
 @media(max-width:470px){.camp-panel{padding:11px 12px}.camp-gift{gap:7px}.camp-gift img{width:28px;height:28px}.camp-gift button{max-width:97px;font-size:11px}.camp-count{gap:6px;flex-wrap:wrap}}
 .camp-rally{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:8px 0 13px}.camp-rally button{min-height:36px}.camp-rally button:disabled{opacity:.52}.camp-rally small{color:#b7c6b6;font-size:12px}
 </style>
-<style>.toggle-line input{appearance:none;width:42px;height:24px;border:1px solid #8eab98;border-radius:12px;cursor:pointer;background:radial-gradient(circle at 10px 50%,#eef1de 0 7px,transparent 8px),#384a41}.toggle-line input:checked{background:radial-gradient(circle at 30px 50%,#eff9da 0 7px,transparent 8px),#547d49}button[data-order]{margin:5px;min-height:42px}button[data-order][aria-pressed=true]{outline:2px solid #9ad5a0}</style><style>.walker-wardrobe{margin:16px 0 4px;border:1px solid #68786b;border-radius:8px;padding:9px}.walker-wardrobe legend{padding:0 6px}.walker-wardrobe button{min-height:42px;margin:3px}.walker-wardrobe [aria-pressed=true]{outline:2px solid #a5d8ad}</style></head>
+<style>.toggle-line input{appearance:none;width:42px;height:24px;border:1px solid #8eab98;border-radius:12px;cursor:pointer;background:radial-gradient(circle at 10px 50%,#eef1de 0 7px,transparent 8px),#384a41}.toggle-line input:checked{background:radial-gradient(circle at 30px 50%,#eff9da 0 7px,transparent 8px),#547d49}button[data-order]{margin:5px;min-height:42px}button[data-order][aria-pressed=true]{outline:2px solid #9ad5a0}</style><style>.walker-wardrobe{margin:16px 0 4px;border:1px solid #68786b;border-radius:8px;padding:9px}.walker-wardrobe legend{padding:0 6px}.walker-wardrobe button{min-height:42px;margin:3px}.walker-wardrobe [aria-pressed=true]{outline:2px solid #a5d8ad}</style><style>
+.walker-panel .walker-vitals{margin:0 0 10px;color:#cad4c4;font-size:13px}
+.walker-reply{position:sticky;top:0;z-index:1;padding:10px 14px;margin:0;background:#29463a;border-left:3px solid #a9d9a7;border-radius:4px;color:#f3f3df}
+.walker-reply:empty{display:none}
+.walker-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px;margin:10px 0;padding:9px 10px 12px;border:1px solid #647869;border-radius:7px;min-width:0}
+.walker-controls legend{padding:0 6px;color:#d8dfc8}.walker-controls button{min-height:40px;margin:0;line-height:1.2;text-wrap:balance}
+.walker-controls [aria-pressed=true]{background:#355344;outline:2px solid #a5d8ad;outline-offset:-2px}
+.walker-controls [data-social=gather][aria-pressed=true]::before,.walker-controls [data-outfit][aria-pressed=true]::before{content:'✓ ';color:#c1e9ac}
+.walker-closet>summary{cursor:pointer;padding:10px 0;font-weight:600}.walker-closet [data-outfit] i{display:inline-block;width:.75em;height:.75em;margin-right:.45em;border:1px solid #eee8;vertical-align:baseline}
+.walker-topics{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid #526b58;padding-top:8px}.walker-topics[hidden]{display:none}
+</style></head>
 <body data-view="menu">
 <canvas id="world" aria-label="Тривимірний блоковий світ"></canvas>
 <div id="menu" class="menu-screen">
@@ -90,7 +100,7 @@ body:not([data-view=game]) #damageFlash{display:none}
   <div id="reticle"></div><div id="lookInfo"></div><div id="miningProgress"><b></b></div>
   <div id="belt"><div id="selectedName"></div><div id="vitals"><div id="hpMeter" class="meter" role="meter" aria-label="Здоров’я" aria-valuemin="0"><span>Здоров’я</span><b></b></div><div id="foodMeter" class="meter" role="meter" aria-label="Ситість" aria-valuemin="0"><span>Ситість</span><b></b></div><div id="manaMeter" class="meter" role="meter" aria-label="Мана" aria-valuemin="0"><span>Мана</span><b></b></div></div><div id="hotbar" class="slot-grid"></div></div>
   <div id="hudStatus" class="hudplate"><i data-icon="sun"></i><span id="time"></span><b>·</b><span id="mode"></span><b>·</b><span id="fps"></span></div>
-  <div id="hudButtons"><button id="touchRotate" title="Повернути механізм" aria-label="Повернути механізм" hidden>↻</button><button id="touchRide" aria-label="Осідлати істоту або злізти" hidden>Осідлати</button><button id="hudSettings" class="gear-button" title="Налаштування (O)" aria-label="Налаштування"><i data-icon="gear"></i></button><button id="campButton" title="Допомога поселенню (K)" aria-label="Допомога поселенню (K)"><i data-icon="camp"></i><kbd>K</kbd></button><button id="openBag" title="Рюкзак (E)"><i data-icon="bag"></i><kbd>E</kbd></button><button id="openMap" title="Карта (M)"><i data-icon="map"></i><kbd>M</kbd></button><button id="pauseButton" title="Меню (Esc)"><i data-icon="pause"></i></button></div>
+  <div id="hudButtons"><button id="touchRotate" title="Повернути механізм" aria-label="Повернути механізм" hidden>↻</button><button id="touchWalker" hidden>Поговорити</button><button id="touchRide" aria-label="Осідлати істоту або злізти" hidden>Осідлати</button><button id="hudSettings" class="gear-button" title="Налаштування (O)" aria-label="Налаштування"><i data-icon="gear"></i></button><button id="campButton" title="Допомога поселенню (K)" aria-label="Допомога поселенню (K)"><i data-icon="camp"></i><kbd>K</kbd></button><button id="openBag" title="Рюкзак (E)"><i data-icon="bag"></i><kbd>E</kbd></button><button id="openMap" title="Карта (M)"><i data-icon="map"></i><kbd>M</kbd></button><button id="pauseButton" title="Меню (Esc)"><i data-icon="pause"></i></button></div>
   <div id="touchMove"><button data-move="KeyW">▲</button><button data-move="KeyA">◀</button><button data-move="KeyS">▼</button><button data-move="KeyD">▶</button></div>
   <div id="touchActions"><button data-move="Space" aria-label="Стрибнути">↑</button><button data-move="ControlLeft" id="rideGallop" aria-label="Галоп верхи" hidden>»</button><button data-move="ShiftLeft" id="rideLower" aria-label="Знизитися верхи" hidden>↓</button><button id="touchMine" aria-label="Добувати"><i data-icon="pick"></i></button><button id="touchUse" aria-label="Використати"><i data-icon="use"></i></button></div>
 </div>
@@ -1017,25 +1027,44 @@ function poseCarriedItem(pose,time,stride,kick,aiming){
     fitArmSegment(arm.upper,start,arm.elbow);fitArmSegment(arm.fore,arm.elbow,end);
   }
 }
-const walkerOutfits=['Звичайний','Клубний','Пляжний','Лісова мандрівниця','Зоряна чарівниця'];
-function mintWanderer(P,joint,group,head,legs,arms,look){
- const club=look===1,beach=look===2,classic=look!==1&&look!==2,forest=look===3,star=look===4;
- const mint='#76edbd',light='#a5f3ce',ink='#283b40',teal=forest?'#526a41':star?'#38395f':'#245860',gold=star?'#d3e2f5':'#e9bb69';
+// The array index is the wardrobe ID stored in old and new worlds.
+const walkerOutfits=[
+ {name:'Звичайний',cloth:'#245860',light:'#2d6267',bottom:'#326c70'},
+ {name:'Клубний',cloth:'#653d81',light:'#764a91',bottom:'#252334'},
+ {name:'Кораловий пляж',cloth:'#df6a60',light:'#e57569',bottom:'#df6a60',beach:true},
+ {name:'Лісова мандрівниця',cloth:'#526a41',light:'#6a8055',bottom:'#72543d'},
+ {name:'Зоряна чарівниця',cloth:'#38395f',light:'#535780',bottom:'#42446e'},
+ {name:'Морська хвиля',cloth:'#137b92',light:'#27a4ae',bottom:'#233f64',beach:true},
+ {name:'Сонячний берег',cloth:'#e8ab45',light:'#f5c967',bottom:'#efe0a6',beach:true},
+ {name:'Гірська провідниця',cloth:'#c36532',light:'#dc8343',bottom:'#465668'},
+ {name:'Механікиня',cloth:'#385d80',light:'#517e9d',bottom:'#344e68'},
+ {name:'Зимова мандрівниця',cloth:'#883e56',light:'#a95165',bottom:'#4f485b'}
+];
+const walkerFlowers=[15,356,357,358];
+function mintWanderer(P,joint,group,head,legs,arms,look,flower){
+ const outfit=walkerOutfits[look]||walkerOutfits[0],club=look===1,beach=look===2,forest=look===3,star=look===4;
+ const classic=look===0||forest||star,surf=look===5,coast=look===6,alpine=look===7,work=look===8,winter=look===9;
+ const mint='#76edbd',light='#a5f3ce',ink='#283b40',teal=outfit.cloth,gold=star?'#d3e2f5':'#e9bb69';
  const plum='#653d81',silver='#c5d8e2',coral='#df6a60',cream='#fff1bb';
- const torso=P(.46,.40,.31,0,1.25,0,classic?teal:mint);
- const fabric=club?plum:beach?coral:teal;
- const highlight=club?'#764a91':beach?'#e57569':forest?'#6a8055':star?'#535780':'#2d6267';
+ const fabric=outfit.cloth,highlight=outfit.light,bottom=outfit.bottom;
+ const torso=P(.46,.40,.31,0,1.25,0,club||beach?mint:fabric);
+ P(.40,.10,.28,0,1.427,-.008,club||beach?mint:fabric);
  for(const side of [-1,1]){
-   P(.245,.21,.23,side*.109,1.30,.126,fabric).rotation.z=side*.085;
-   P(.205,.14,.15,side*.108,1.30,.202,highlight);
-   P(.18,.075,.125,side*.102,1.205,.148,fabric);
+   P(.235,.18,.24,side*.11,1.30,.124,fabric).rotation.z=side*.07;
+   P(.183,.132,.14,side*.105,1.292,.203,highlight);
+   P(.168,.082,.13,side*.10,1.211,.15,fabric);
+   P(.136,.065,.16,side*.17,1.356,.108,fabric);
  }
+ // A stepped waistband and back seam keep the silhouette continuous when the legs pivot.
+ P(.40,.10,.31,0,.945,-.008,bottom);
+ P(.46,.14,.342,0,.855,-.019,bottom);
+ P(.382,.10,.17,0,.836,-.126,bottom);
  if(classic){
  P(.35,.23,.28,0,1.035,0,ink);P(.42,.07,.32,0,.97,0,'#875d48');
  P(.09,.066,.035,0,.97,.17,gold);
  P(.46,.21,.33,0,.86,0,teal);P(.55,.20,.38,0,.70,0,forest?'#72543d':star?'#42446e':'#326c70');P(.56,.045,.39,0,.615,0,gold);
  P(.32,.055,.34,0,1.45,0,ink);
- }else{
+ }else if(club||beach){
    P(.35,.23,.28,0,1.035,0,mint);
    if(club){
      P(.48,.26,.335,0,1.31,0,plum);P(.46,.04,.345,0,1.19,0,'#ac75bd');
@@ -1046,6 +1075,14 @@ function mintWanderer(P,joint,group,head,legs,arms,look){
      P(.47,.15,.33,0,1.30,0,coral);P(.47,.036,.34,0,1.223,0,cream);
      for(const side of [-1,1])P(.053,.18,.327,side*.149,1.392,0,coral);
      P(.43,.13,.31,0,.91,0,coral);P(.34,.075,.29,0,.822,0,coral);P(.43,.035,.32,0,.975,0,cream);
+   }
+ }else{
+   P(.37,.24,.29,0,1.055,0,coast?highlight:fabric);
+   P(.46,.045,.344,0,.965,-.01,coast?'#85a79c':surf?'#e9df9b':'#49484b');
+   if(coast||winter){
+     P(.49,.20,.36,0,.855,0,coast?fabric:highlight);
+     P(.53,.12,.38,0,.73,0,coast?bottom:fabric);
+     P(.53,.035,.386,0,.674,0,coast?'#70a69c':'#e9decb');
    }
  }
  P(.15,.18,.16,0,1.50,0,mint);
@@ -1069,13 +1106,28 @@ function mintWanderer(P,joint,group,head,legs,arms,look){
    }else if(beach){
      P(.174,.73,.195,0,-.35,0,mint,'plain',leg);P(.19,.09,.25,0,-.735,.03,light,'plain',leg);
      P(.20,.04,.26,0,-.78,.03,'#ba925a','plain',leg);P(.195,.036,.073,0,-.706,.105,coral,'plain',leg);
+   }else if(surf||coast||alpine||work||winter){
+     const openLeg=surf||coast,boot=winter?'#695454':alpine?'#543e35':'#333e48';
+     P(.177,.70,.20,0,-.35,0,openLeg?mint:bottom,'plain',leg);
+     if(surf||work||alpine)P(.205,surf?.31:.21,.235,0,surf?-.12:-.065,-.005,bottom,'plain',leg);
+     if(surf)P(.04,.25,.238,side*.086,-.11,-.005,'#36b5bc','plain',leg);
+     if(openLeg){
+       P(.19,.067,.265,0,-.751,.028,surf?'#235266':'#986447','plain',leg);
+       P(.19,.043,.088,0,-.706,.082,coast?cream:'#65d0c1','plain',leg);
+     }else{
+       P(.20,.28,.234,0,-.60,0,boot,'plain',leg);P(.205,.104,.293,0,-.736,.034,boot,'plain',leg);
+       P(.206,.048,.24,0,-.476,0,winter?'#ecdcc7':alpine?'#d59d57':'#7a8992','plain',leg);
+     }
    }else{
    P(.16,.48,.19,0,-.23,0,'#384e53','plain',leg);P(.18,.26,.22,0,-.59,.01,ink,'plain',leg);P(.19,.10,.28,0,-.74,.035,'#473f3c','plain',leg);
    }
    const arm=joint(group,side*.285,1.39,0);arms.push(arm);
-   P(.17,.18,.22,0,-.065,0,classic?teal:mint,'plain',arm);P(.13,.32,.15,0,-.30,0,mint,'plain',arm);
+   const sleeve=work?'#e5b665':club||beach?mint:fabric;
+   P(.17,.18,.22,0,-.065,0,sleeve,'plain',arm);
+   P(.13,.32,.15,0,-.30,0,surf||alpine||winter?sleeve:mint,'plain',arm);
+   if(surf||alpine||winter)P(.154,.055,.17,0,-.39,0,winter?'#f4ddc6':surf?'#c7f4c7':'#565f6a','plain',arm);
    if(club)P(.147,.034,.166,0,-.40,0,'#ad8ad8','plain',arm);
-   P(.143,.055,.16,0,-.46,0,club?silver:gold,'plain',arm);P(.14,.115,.155,0,-.53,0,light,'plain',arm);
+   P(.143,.055,.16,0,-.46,0,club?silver:gold,'plain',arm);P(.14,.115,.155,0,-.53,0,winter?bottom:light,'plain',arm);
  }
  // Layer locks from the crown to the back; each wave has its own stepped outline.
  H(.48,.15,.41,0,.20,-.012,'#edfff3');H(.46,.35,.16,0,.013,-.166,'#bbebdf');
@@ -1117,8 +1169,38 @@ function mintWanderer(P,joint,group,head,legs,arms,look){
    for(const [x,y,size] of [[-.16,1.34,.048],[.075,1.19,.065],[.16,.96,.04],[-.08,1.02,.04]]){
      P(size*.39,size*1.6,.024,x,y,-.252,'#d9d8ff');P(size*1.35,size*.38,.026,x,y,-.252,'#d9d8ff');
    }
+ }else if(surf){
+   H(.50,.065,.43,0,.202,-.01,'#183f58');
+   for(const s of [-1,1])H(.152,.087,.037,s*.087,.197,.217,'#90ded6');
+   for(let i=0;i<4;i++)P(.085,.032,.019,-.15+i*.077,1.284+.025*i,.275,'#d6edb0');
+   P(.062,.13,.027,.16,.79,.13,'#e9d77b');
+ }else if(coast){
+   H(.68,.045,.58,0,.228,0,'#f3dfa0');H(.41,.137,.38,0,.309,-.02,'#f4e8b8');
+   H(.421,.041,.394,0,.270,-.02,'#588f89');
+   for(let i=0;i<5;i++)P(.047,.083,.024,.15-i*.070,1.389-i*.083,.252,'#a16e4c');
+   P(.18,.175,.10,-.197,.912,.122,'#ae7749');P(.19,.055,.113,-.197,.971,.128,'#ead091');
+ }else if(alpine){
+   P(.35,.38,.22,0,1.17,-.232,'#596273');P(.36,.09,.232,0,1.35,-.232,'#e1a85b');
+   for(const s of [-1,1])P(.048,.35,.031,s*.143,1.218,.275,'#4a535e');
+   for(let i=0;i<3;i++)P(.055,.164-i*.031,.105,.216-i*.022,.932,.078,'#ebb65f');
+   H(.46,.074,.41,0,.214,-.008,'#4d6370');H(.30,.071,.072,0,.214,.207,'#665a4f');H(.116,.082,.088,0,.216,.238,'#ffe6a4');
+ }else if(work){
+   H(.49,.106,.42,0,.228,-.015,'#38526b');H(.43,.032,.19,0,.19,.194,'#57778a');
+   P(.198,.107,.026,0,1.24,.278,'#294962');
+   for(const s of [-1,1]){P(.055,.20,.035,s*.14,1.369,.217,'#6d91a7');P(.037,.038,.024,s*.14,1.321,.273,'#edc578')}
+   P(.117,.15,.092,.204,.91,.122,'#9e663d');P(.049,.116,.055,.215,.998,.135,'#9aa9aa');
+ }else if(winter){
+   H(.51,.108,.46,0,.224,-.015,'#762f4b');H(.39,.094,.38,0,.319,-.016,'#a75068');
+   H(.115,.111,.117,0,.416,-.021,'#f4e8d2');
+   P(.46,.111,.35,0,1.455,.032,'#eee0c4');P(.116,.25,.042,-.134,1.313,.275,'#eee0c4');
+   for(const y of [1.284,1.216])P(.12,.028,.045,-.134,y,.278,'#9f5968');
  }
  if(classic)P(.06,.09,.045,0,1.365,.17,gold);
+ if(walkerFlowers.includes(flower)){
+   const petals=ITEMS[flower].color;
+   H(.072,.033,.04,-.218,.104,.182,petals);H(.033,.079,.041,-.218,.104,.183,petals);
+   H(.032,.034,.049,-.218,.104,.188,'#f6bf54');H(.031,.063,.035,-.24,.063,.171,'#588459').rotation.z=-.46;
+ }
  return torso;
 }
 function detailedHuman(spec,P,joint,group,head,legs,arms){
@@ -2503,7 +2585,7 @@ for(const [name,mat]of Object.entries({plain:skinMaterial,...skins})){
 let animals=[],faunaCell='',faunaCheck=0;
 const absentUntil=new Map();
 function clearEcology(){invalidateCampPaths();clearCampWaves();clearTravel();animals=[];absentUntil.clear();faunaCell='';faunaCheck=0;for(const m of Object.values(skinBatches))m.count=0}
-function modelAnimal(spec,variant=0,compact=false){
+function modelAnimal(spec,variant=0,compact=false,flower=0){
   const group=new THREE.Group(),parts=[],legs=[],ears=[],wings=[],trunk=[],orbit=[];
   function joint(parent,x,y,z){const n=new THREE.Group();n.position.set(x,y,z);parent.add(n);return n}
   function box(parent,size,pos,color,skin='plain'){
@@ -2519,7 +2601,7 @@ function modelAnimal(spec,variant=0,compact=false){
   const eyes=(p,x,y,z,s)=>{for(const a of [-1,1])P(s*.7,s,s,a*x,y,z,'#393b30','plain',p)};
   let bodyNode=null;
   if(isResident(spec)){bodyNode=(compact?compactResidentRig:residentRig)(spec,variant,P,joint,group,head,legs,ears)}
-  else if(spec==='kindWalker'){bodyNode=mintWanderer(P,joint,group,head,legs,ears,variant)}
+  else if(spec==='kindWalker'){bodyNode=mintWanderer(P,joint,group,head,legs,ears,variant,flower)}
   else if(spec==='skyPony'){bodyNode=ponyRig(variant,P,joint,group,head,tail,legs,wings)}
   else if(spec==='echo'){bodyNode=echoRig(P,joint,group,head,wings,orbit)}
   else if(isHumanoid(spec)){bodyNode=hostileRig(spec,P,joint,group,head,legs,ears)}else if(spec==='giraffe'){
@@ -2651,10 +2733,11 @@ function syncFauna(force=false){
     const land=s.foot??redSummons.get(s.id)?.y??groundForAnimal(s.x,s.z),flying=['bird','wisp','skyPony'].includes(s.species);
     if(land===null&&!flying)continue;
     if(!resident)wildCount++;
-    const phase=noise(Math.floor(s.x),Math.floor(s.z),53)*6.28,rig=modelAnimal(s.species,s.look,resident&&!partyByLead.get(s.id)?.detail);
+    const record=riddenPlaces.get(s.id);
+    const phase=noise(Math.floor(s.x),Math.floor(s.z),53)*6.28,rig=modelAnimal(s.species,s.look,resident&&!partyByLead.get(s.id)?.detail,record?.flower);
     next.push({...s,...rig,hp:SPECIES[s.species].hp,homeX:s.x,homeZ:s.z,y:land??heightAt(s.x,s.z)+1,
       phase,heading:phase,clock:0,panic:0,chill:0,flash:0,strike:0,moving:0});
-    const record=riddenPlaces.get(s.id);if(record){const a=next[next.length-1];a.order=record.order;a.partner=record.partner===true;a.hp=record.hp;a.heading=record.heading;placeHome(a)}
+    if(record){const a=next[next.length-1];a.order=record.order;a.partner=record.partner===true;a.gather=record.gather===true;a.fire=record.fire;a.flower=record.flower;a.hp=record.hp;a.heading=record.heading;placeHome(a)}
   }
   for(const a of next){
     if(a.id===resumeRide&&!ride){ride=a;resumeRide=null;mountAlign()}
@@ -2694,22 +2777,31 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
     else if(a===ride){yaw=mountPose(a)}
     else if(isResident(sp)){yaw=moveResident(a,dt,ambient)}
     else if(sp==='kindWalker'){
-      const follow=a.order==='follow',wander=(a.order||'wander')==='wander';
-      const walking=!ambient&&(follow?guideCampMember(a,player,1.4,1,dist>7?5:3.2,dt,.35):wander&&walkToward(a,a.homeX+3*Math.sin(t*.18),a.homeZ+3*Math.cos(t*.18),.95,dt,.25));
+      const dancing=state.elapsed<(a.danceUntil||0),five=state.elapsed<(a.fiveUntil||0);
+      const walking=!ambient&&!dancing&&!five&&moveWalker(a,dt,dist);
+      if((five||dancing||state.elapsed<(a.waveUntil||0))&&dist>.1){
+        const turn=Math.atan2(player.x-a.x,player.z-a.z)-a.heading;
+        a.heading+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*12);
+      }
       yaw=a.heading;
-      const sit=a.order==='sit'?1:0;
+      const sit=a.order==='sit'&&!dancing&&!five?1:0;
       a.seated??=sit;a.seated+=(sit-a.seated)*Math.min(1,dt*9);
-      a.peekLift=-.48*a.seated;
+      const beat=Math.sin(t*7.5);
+      a.peekLift=-.48*a.seated+(dancing?.06*Math.abs(beat):0);
+      a.group.rotation.z=dancing?.085*beat:0;
       const gaze=dist<6?Math.atan2(player.x-a.x,player.z-a.z)-yaw:0;
       a.head.rotation.y+=(clamp(Math.atan2(Math.sin(gaze),Math.cos(gaze)),-.64,.64)-a.head.rotation.y)*Math.min(1,dt*8);
       a.head.rotation.z=.029*Math.sin(t*1.4);a.head.rotation.x=.035*Math.sin(t*(walking?7:1.7));
       const blink=clamp(Math.abs((t%4.2)-2.1)*11,.07,1);
       for(const eye of a.head.userData.blinkEyes)eye.scale.y=blink;
       const wave=state.elapsed<(a.waveUntil||0);
-      a.legs.forEach((leg,i)=>leg.rotation.x=-1.4*a.seated+(walking?(i?1:-1)*.45*Math.sin(t*7):0));
+      a.legs.forEach((leg,i)=>leg.rotation.x=-1.4*a.seated+(dancing?(i?1:-1)*.32*beat:walking?(i?1:-1)*.45*Math.sin(t*7):0));
       a.ears.forEach((arm,i)=>{
-        arm.rotation.x=wave&&i===1?-.65:walking?(i?-1:1)*.25*Math.sin(t*7):-.12;
-        arm.rotation.z=wave&&i===1?2.25+.24*Math.sin(t*12):0;
+        if(five||wave||dancing){
+          const side=i?1:-1;
+          arm.rotation.x=dancing?-.52+side*.28*beat:i?(five?-2.08:-.65):-.12;
+          arm.rotation.z=dancing?side*(.71+.38*beat):i?(five?.34:2.25+.24*Math.sin(t*12)):0;
+        }else{arm.rotation.x=walking?(i?-1:1)*.25*Math.sin(t*7):-.12;arm.rotation.z=0}
       });
     }
     else if(sp==='skyPony'){yaw=movePony(a,dt)}
@@ -2835,9 +2927,10 @@ function moveDrop(d,dt){
   indexDrop(d);
 }
 const pickupDirection=new THREE.Vector3();
-function canReachDrop(d){
-  const target=Math.min(player.feet+body-.1,Math.max(player.feet+.18,d.y+.2));
-  const dx=player.x-d.x,dy=target-d.y-.2,dz=player.z-d.z;
+function canReachDrop(d,collector=player){
+  const feet=collector===player?player.feet:collector.y;
+  const target=Math.min(feet+body-.1,Math.max(feet+.18,d.y+.2));
+  const dx=collector.x-d.x,dy=target-d.y-.2,dz=collector.z-d.z;
   const length=Math.hypot(dx,dy,dz);if(length>DROP_GRAB)return false;
   pickupDirection.set(dx,dy,dz).multiplyScalar(1/(length||1));
   return clearLine({x:d.x,y:d.y+.2,z:d.z},pickupDirection,length);
@@ -2858,7 +2951,8 @@ function tickGround(dt,collect=true){
     const set=groundByChunk.get(c.id);if(set)for(const d of set)active.push(d);
   }
   for(const d of presentedDrops)if(!chunks.has(d.bucket))hideDrop(d);
-  const picked=new Map();let changed=false;
+  const helpers=collect&&!state.creative&&active.length?animals.filter(walkerCanGather):[];
+  const picked=new Map();let changed=false,assisted=false;
   for(const d of active){
     if(!d.stack.n)continue;
     if(collect){
@@ -2866,9 +2960,12 @@ function tickGround(dt,collect=true){
       const rested=d.rest;
       moveDrop(d,dt);
       if(!rested&&d.rest){d.delay=Math.max(d.delay,.12);mergeGround(d)}
-      if(d.rest&&d.delay===0&&!state.creative&&canReachDrop(d)){
+      if(d.rest&&d.delay===0&&!state.creative){
+        const direct=canReachDrop(d);
+        if(!direct&&!helpers.some(a=>canReachDrop(d,a))){showDrop(d);continue}
         const before=d.stack.n,id=d.stack.id;d.stack.n=insertStack(slots(),d.stack);
         if(before>d.stack.n){
+          if(!direct)assisted=true;
           picked.set(id,(picked.get(id)||0)+before-d.stack.n);changed=true;
           const goal={34:'pebbles',37:'fiber',22:'stick',11:'coal'}[id];if(goal)markGoal(goal);
         }
@@ -2877,7 +2974,7 @@ function tickGround(dt,collect=true){
     }
     showDrop(d);
   }
-  if(changed){drawBelt();updateHud();soundFX('tap');notify('Підібрано · '+[...picked].map(([id,n])=>ITEMS[id].name+' ×'+n).join(' · '))}
+  if(changed){drawBelt();updateHud();soundFX('tap');notify((assisted?'Разом підібрали':'Підібрано')+' · '+[...picked].map(([id,n])=>ITEMS[id].name+' ×'+n).join(' · '))}
 }
 function encodeGround(){
   const rows=[];for(const set of groundByChunk.values())for(const d of set)
@@ -4578,10 +4675,14 @@ function retarget(){
   }
   if(aimed&&redBlocks[aimed.b.id])label+=redInfo(redAt(aimed.b.x,aimed.b.y,aimed.b.z));
   const creature=aimedCreature(aimed?Math.min(aimed.dist,10):10);
-  if(creature){label=(creature.species==='campChild'?childName(creature.id):SPECIES[creature.species].name)+(creature.species==='kindWalker'?' · Y — поговорити':'')+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':HOSTILES.has(creature.species)?' · '+Math.ceil(creature.hp)+' ❤':'');selection.visible=false}
+  const canTalk=creature?.species==='kindWalker'&&animalDistance(creature,eyePoint(),eyeRay(),4)<4;
+  if(creature){label=(creature.species==='campChild'?childName(creature.id):SPECIES[creature.species].name)+(creature.species==='kindWalker'?(canTalk?(coarse?' · Поговорити':' · Y — поговорити'):' · підійди ближче'):'')+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':HOSTILES.has(creature.species)?' · '+Math.ceil(creature.hp)+' ❤':'');selection.visible=false}
   const canRide=!!creature&&creature.dayExit==null&&animalDistance(creature,eyePoint(),eyeRay(),4.5)<4.5;
   if(ride)label=SPECIES[ride.species].name+' · G — злізти · Ctrl — галоп';
   else if(canRide)label+=' · G — осідлати';
+  if(coarse){
+    const button=$('touchWalker');button.hidden=!canTalk&&!nearestKnownWalker();button.textContent=canTalk?'Поговорити':'Покликати';
+  }
   const rideButton=$('touchRide');rideButton.hidden=!coarse||!(ride||canRide);rideButton.textContent=ride?'Злізти':'Осідлати';
   $('rideGallop').hidden=!coarse||!ride;
   $('rideLower').hidden=!coarse||!ride||!airborneSpecies.has(ride.species);
@@ -4881,7 +4982,7 @@ function openJournal(){
   openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+guides+factoryHelp+content+'</div>');$('journalRed').onclick=openRedGuide;
 }
 function openHelp(){
-  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['L','Мінітанк: черга з трьох пострілів'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ПКМ','Їжа, спорядження, магія']];
+  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ПКМ','Їжа, спорядження, магія']];
   openSheet('help','Керування','Блоковий світ 3D','keys','<div class="info-body"><div class="key-grid">'+bindings.map(([k,t])=>'<div class="key-row"><kbd>'+k+'</kbd><span>'+t+'</span></div>').join('')+'</div><p style="margin-top:12px">У рюкзаку ЛКМ переносить стопку, ПКМ бере половину або кладе один предмет. Shift + клік переносить між рюкзаком і панеллю. Натисни рецепт, а потім забери результат. Верстак і піч відкриваються правою кнопкою.</p><div class="settings-row"><button class="sound"></button></div></div>');
   if(dialogType==='help'){
     const p=document.createElement('p');p.className='expedition-note';p.textContent='Після видобутку чи зустрічі з істотами підійди до предметів на землі, щоб їх підібрати. Якщо рюкзак повний, речі залишаться на місці. Імпланти встановлюють і знімають на станції імплантації. Промислові машини з’єднуються гранями й кабелями. Вода гасить полум’я. Падіння з висоти понад три блоки завдає шкоди. Після відродження шукай мітку свого рюкзака. Увімкнути політ можна у творчому режимі.';$('sheetBody').querySelector('.info-body').appendChild(p);
@@ -6138,7 +6239,9 @@ function worldPhase(elapsed=state.elapsed){return (elapsed+(state.skyOffset||0))
 const nightTime=(elapsed=state.elapsed)=>{const t=worldPhase(elapsed);return t<90||t>=270};
 const seatHeight=a=>(seatHeights[a.species]??1.43)*a.scale;
 function rideSnapshot(a){
-  return {...(a.species==='kindWalker'?{order:a.order||'stand',partner:a.partner===true}:{}),id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,look:a.look||0,hp:a.hp,heading:a.heading||0};
+  const walker=a.species==='kindWalker'?{order:a.order||'stand',partner:a.partner===true,gather:a.gather===true,flower:a.flower||0}:{};
+  if(a.order==='campfire'&&a.fire)walker.fire={x:a.fire.x,y:a.fire.y,z:a.fire.z};
+  return {...walker,id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,look:a.look||0,hp:a.hp,heading:a.heading||0};
 }
 function saveTravel(){
   for(const a of animals)if(a.hp>0&&riddenPlaces.has(a.id))riddenPlaces.set(a.id,rideSnapshot(a));
@@ -6151,8 +6254,17 @@ function readTravel(data){
   for(const a of data.places){
     if(!a||!Object.hasOwn(SPECIES,a.species)||typeof a.id!=='string'||!a.id.length||a.id.length>80||ids.has(a.id)||
       ![a.x,a.y,a.z,a.scale,a.hp,a.heading].every(Number.isFinite)||!safeCoordinate(Math.trunc(a.x))||!safeCoordinate(Math.trunc(a.z))||
-      a.y<MIN_Y-1||a.y>MAX_Y+1||a.scale<.39||a.scale>2||a.hp<=0||a.hp>SPECIES[a.species].hp||!Number.isInteger(a.look)||a.look<0||a.look>5)throw Error('Пошкоджено дані їздової істоти');
-    ids.add(a.id);places.push({...(a.species==='kindWalker'?{partner:a.partner===true,order:['follow','sit','stand','wander'].includes(a.order)?a.order:'stand'}:{}),id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,hp:a.hp,look:a.look,heading:a.heading});
+      a.y<MIN_Y-1||a.y>MAX_Y+1||a.scale<.39||a.scale>2||a.hp<=0||a.hp>SPECIES[a.species].hp||!Number.isInteger(a.look)||a.look<0||a.look>=(a.species==='kindWalker'?walkerOutfits.length:6))throw Error('Пошкоджено дані їздової істоти');
+    const walker={};
+    if(a.species==='kindWalker'){
+      walker.partner=a.partner===true;walker.gather=a.gather===true;walker.flower=walkerFlowers.includes(a.flower)?a.flower:0;
+      walker.order=['follow','sit','stand','wander'].includes(a.order)?a.order:'stand';
+      const f=a.fire;
+      if(a.order==='campfire'&&f&&Number.isInteger(f.x)&&Number.isInteger(f.z)&&safeCoordinate(f.x)&&safeCoordinate(f.z)&&Number.isInteger(f.y)&&f.y>=MIN_Y&&f.y<=MAX_Y){
+        walker.fire={x:f.x,y:f.y,z:f.z};walker.order='campfire';
+      }
+    }
+    ids.add(a.id);places.push({...walker,id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,hp:a.hp,look:a.look,heading:a.heading});
   }
   if(data.active!==null&&!ids.has(data.active))throw Error('Невідома їздова істота');
   return {active:data.active,places};
@@ -6165,6 +6277,219 @@ function placeHome(a){
     a.homeX-=Math.sin(angle)*(pony?5:3.8);a.homeZ-=Math.cos(angle)*(pony?3.7:3.2);
     a.airborne=true;
   }
+}
+function setWalkerOrder(a,order){
+  a.order=order;a.campGoal=null;a.campLeg=null;a.fire=null;a.fireSeat=null;a.fireStalled=0;
+  a.lootTarget=null;a.lootScan=0;a.danceUntil=0;a.fiveUntil=0;a.waveUntil=0;placeHome(a);
+}
+function rememberWalker(a){
+  a.order||='wander';riddenPlaces.set(a.id,rideSnapshot(a));trySave();
+}
+function walkerCanGather(a){
+  return a.species==='kindWalker'&&a.gather&&a.order==='follow'&&a.hp>0&&a!==ride&&
+    Math.hypot(a.x-player.x,a.y-player.feet,a.z-player.z)<=8&&campCanSee(a.x,a.y+.8,a.z,player.x,player.feet+.8,player.z);
+}
+function walkerLootTarget(a,dt){
+  a.lootScan=(a.lootScan||0)-dt;
+  if(a.lootScan>0)return a.lootTarget?.bucket&&a.lootTarget.stack.n?a.lootTarget:null;
+  a.lootScan=.55;a.lootTarget=null;
+  const cx=Math.floor((a.x+.5)/CHUNK),cz=Math.floor((a.z+.5)/CHUNK);let nearest=5;
+  for(let x=cx-1;x<=cx+1;x++)for(let z=cz-1;z<=cz+1;z++){
+    for(const d of groundByChunk.get(chunkId(x,z))||[]){
+      const distance=Math.hypot(d.x-a.x,d.y-a.y,d.z-a.z);
+      if(!d.rest||d.delay>0||distance>nearest||Math.abs(d.y-a.y)>1.1||
+        Math.hypot(d.x-player.x,d.y-player.feet,d.z-player.z)>7||!roomIn(slots(),d.stack))continue;
+      if(campCanSee(a.x,a.y+.65,a.z,d.x,d.y+.21,d.z)){nearest=distance;a.lootTarget=d}
+    }
+  }
+  return a.lootTarget;
+}
+function walkerFireSeat(a,fire){
+  let best=null,distance=Infinity;
+  for(const [dx,dz] of [[2,0],[0,2],[-2,0],[0,-2],[1,1],[-1,1],[1,-1],[-1,-1]]){
+    const x=fire.x+dx,z=fire.z+dz,y=campStepFloor(x,z,fire.y-.5,campSize(a));
+    if(y===null||!campCanSee(x,y+.8,z,fire.x,fire.y+.45,fire.z))continue;
+    const d=Math.hypot(x-a.x,y-a.y,z-a.z);
+    if(d<distance){distance=d;best={x,y,z}}
+  }
+  return best;
+}
+function nearbyWalkerFire(a){
+  let best=null,nearest=12;
+  for(let x=Math.ceil(a.x-12);x<=a.x+12;x++)for(let z=Math.ceil(a.z-12);z<=a.z+12;z++){
+    if(Math.hypot(x-a.x,z-a.z)>nearest||!chunkAt(x,z))continue;
+    for(let y=Math.max(MIN_Y,Math.ceil(a.y-3));y<=Math.min(MAX_Y,a.y+3);y++){
+      if(idAt(x,y,z)!==65)continue;
+      const d=Math.hypot(x-a.x,y-a.y,z-a.z);
+      if(d>nearest)continue;
+      const fire={x,y,z},seat=walkerFireSeat(a,fire);
+      if(seat){nearest=d;best={fire,seat}}
+    }
+  }
+  return best;
+}
+function walkToFire(a,dt){
+  const f=a.fire;
+  if(!f||idAt(f.x,f.y,f.z)!==65){setWalkerOrder(a,'stand');return false}
+  const seat=a.fireSeat||=walkerFireSeat(a,f);
+  if(seat&&Math.hypot(a.x-seat.x,a.y-seat.y,a.z-seat.z)<.32){
+    a.heading=Math.atan2(f.x-a.x,f.z-a.z);setWalkerOrder(a,'sit');return false;
+  }
+  const moving=seat&&guideCampMember(a,seat,0,0,2.8,dt,.18);
+  a.fireStalled=moving?0:(a.fireStalled||0)+dt;
+  if(a.fireStalled>5){setWalkerOrder(a,'stand');notify('До багаття немає проходу. Я зачекаю тут.')}
+  return !!moving;
+}
+function moveWalker(a,dt,dist){
+  if(a.order==='campfire')return walkToFire(a,dt);
+  if(a.order==='follow'){
+    const loot=!state.creative&&walkerCanGather(a)&&walkerLootTarget(a,dt);
+    if(loot){
+      if(canReachDrop(loot,a))return false;
+      if(stepCampMember(a,loot.x,loot.z,3.2,dt,.55))return true;
+    }
+    return guideCampMember(a,player,1.4,1,dist>7?5:3.2,dt,.35);
+  }
+  return (!a.order||a.order==='wander')&&walkToward(a,a.homeX+3*Math.sin(a.phase*.18),a.homeZ+3*Math.cos(a.phase*.18),.95,dt,.25);
+}
+function nearestKnownWalker(){
+  let found=null,nearest=32;
+  for(const a of animals){
+    if(a.species!=='kindWalker'||a===ride||a.hp<=0||!riddenPlaces.has(a.id))continue;
+    const d=Math.hypot(a.x-player.x,a.y-player.feet,a.z-player.z);
+    if(d<=nearest){nearest=d;found=a}
+  }
+  return found;
+}
+function callWalker(){
+  const a=nearestKnownWalker();
+  if(!a){notify('У межах 32 блоків немає знайомої мандрівниці');return}
+  setWalkerOrder(a,'follow');rememberWalker(a);soundFX('chirp');notify('Мандрівниця почула поклик і йде до тебе');
+}
+function changeWalkerAppearance(a){
+  Object.assign(a,modelAnimal('kindWalker',a.look||0,false,a.flower));
+  moveAnimals(0);dialogRendered=false;
+}
+function walkerGift(a){
+  const held=selectedItem(),stock=bagStock();
+  const id=walkerFlowers.includes(held?.id)?held.id:walkerFlowers.find(i=>i!==a.flower&&stock[i])||(state.creative?358:0);
+  if(!id)return 'Візьми в руку мак, волошку, ромашку або звичайну квітку.';
+  if(id===a.flower)return 'Дякую, така квітка в мене вже є! Можна вибрати іншу.';
+  if(!state.creative&&!removeFromBag(String(id),1))return 'Для подарунка потрібна одна квітка з рюкзака.';
+  a.flower=id;changeWalkerAppearance(a);drawBelt();rememberWalker(a);
+  return 'Дякую! Заколю її у волосся. Тепер моя прикраса — '+ITEMS[id].name.toLowerCase()+'.';
+}
+function walkerBandage(){
+  const heal=Math.min(4,healthMax()-state.hp);
+  if(heal<=0)return 'Ти вже маєш повне здоров’я. Вовна залишилася в рюкзаку.';
+  if(!state.creative&&!removeFromBag('259',1))return 'На пов’язку потрібна одна вовна. Її можна знайти у вівці.';
+  state.hp+=heal;drawBelt();updateHud();trySave();soundFX('tap');
+  return 'Пов’язка готова. Здоров’я +'+heal+' · '+state.hp+'/'+healthMax()+'.';
+}
+function walkerBearing(){
+  const pin=state.waypoint;
+  if(!pin)return 'Відкрий карту (M) і вибери мітку. Тоді я підкажу напрямок.';
+  const dx=pin.x-player.x,dz=pin.z-player.z,dist=Math.round(Math.hypot(dx,dz));
+  if(dist<=2)return 'Ми вже біля твоєї мітки.';
+  const octant=(Math.round(Math.atan2(dx,-dz)*4/Math.PI)+8)%8;
+  const direction=['північ','північний схід','схід','південний схід','південь','південний захід','захід','північний захід'][octant];
+  return 'До твоєї мітки '+dist+' бл. Рушай на '+direction+'.';
+}
+function walkerPicnic(a){
+  const berries=[62,365,366],stock=bagStock();
+  if(!state.creative&&berries.reduce((n,id)=>n+(stock[id]||0),0)<2)return 'Для привалу потрібні дві ягоди. Підійдуть лісові ягоди, чорниці чи шипшина.';
+  if(!state.creative){let needed=2;for(const id of berries)if(needed)needed-=removeFromBag(String(id),needed)}
+  state.hunger=Math.min(20,state.hunger+3);a.hp=Math.min(SPECIES.kindWalker.hp,a.hp+3);
+  setWalkerOrder(a,'sit');rememberWalker(a);drawBelt();updateHud();closeSheet();notify('Спільний привал · мандрівниця сіла поруч');
+}
+function walkerRuin(){
+  const site=nearestWalkerRuin(player.x,player.z);
+  if(!site)return 'У межах 96 блоків я не знаю руїн. Спробуймо з іншого місця.';
+  state.waypoint={x:site.x,z:site.z};updateHud();trySave();
+  return 'Позначила руїни на карті. X '+site.x+', Z '+site.z+' · '+Math.round(Math.hypot(site.x-player.x,site.z-player.z))+' бл.';
+}
+function walkerReplyTo(a,topic){
+  if(topic==='feeling'){
+    if(a.hp<SPECIES.kindWalker.hp*.7)return 'Я трохи втомилася. Знайдемо дві ягоди й улаштуємо привал?';
+    if(a.flower)return 'Мені добре. '+ITEMS[a.flower].name+' досі в мене у волоссі.';
+    return a.partner?'Мені добре з тобою. Куди підемо після привалу?':'Усе гаразд. Я готова до прогулянки.';
+  }
+  if(topic==='place'){
+    const region=biome(Math.round(a.x),Math.round(a.z));
+    const lines={plains:'Поглянь, скільки квітів на цих луках.',forest:'Поміж дерев у Тихоліссі я шукаю чорниці.',snow:'На снігу добре видно дорогу назад.',savanna:'У савані я люблю спостерігати за жирафами.',desert:'З верхівки дюни зручно розгледіти околиці.'};
+    return (lines[region]||'Можемо трохи роздивитися довкола.')+(nightTime()?' Уже ніч. Далеко від багаття краще триматися разом.':'');
+  }
+  if(state.hp<healthMax())return 'Бачу, ти поранився. Якщо маєш вовну, я можу тебе перев’язати.';
+  if(state.hunger<14)return 'Візьмімо ягоди на привал. Підійдуть навіть дві різні.';
+  if(state.waypoint)return walkerBearing();
+  return 'Позначмо на карті місце, куди хочемо повернутися. Я запам’ятаю напрямок.';
+}
+function walkerAction(a,button){
+  switch(button.dataset.social){
+    case 'talk':{
+      const lines=a.partner?['Мені подобаються наші прогулянки.','Зустрінемо світанок разом?','Я рада тебе бачити.']:['У лісі ростуть чорниці.','Біля води гарно на світанку.','Як минула твоя подорож?'];
+      const topics=$('walkerTopics');topics.hidden=!topics.hidden;button.setAttribute('aria-expanded',String(!topics.hidden));
+      a.chatLine=((a.chatLine??-1)+1)%lines.length;return lines[a.chatLine];
+    }
+    case 'feeling':case 'place':case 'plans':return walkerReplyTo(a,button.dataset.social);
+    case 'pair':
+      a.partner=!a.partner;rememberWalker(a);button.textContent=a.partner?'Залишитися друзями':'Запропонувати зустрічатися';
+      return a.partner?'Так! Ходімо разом.':'Гаразд, залишимося друзями.';
+    case 'walk':setWalkerOrder(a,'follow');rememberWalker(a);closeSheet();notify('Ви вирушили на прогулянку');return;
+    case 'flower':return walkerGift(a);
+    case 'picnic':return walkerPicnic(a);
+    case 'ruin':return walkerRuin();
+    case 'bearing':return walkerBearing();
+    case 'aid':return walkerBandage();
+    case 'gather':
+      a.gather=!a.gather;a.lootTarget=null;a.lootScan=0;button.setAttribute('aria-pressed',String(a.gather));rememberWalker(a);
+      return a.gather?'Збиратиму предмети у твій рюкзак, коли йтиму за тобою в режимі виживання.':'Добре, залишатиму знахідки на землі.';
+    case 'fire':{
+      const spot=nearbyWalkerFire(a);
+      if(!spot)return 'Потрібне багаття у межах 12 блоків і вільне місце біля нього.';
+      setWalkerOrder(a,'campfire');a.fire=spot.fire;a.fireSeat=spot.seat;rememberWalker(a);
+      closeSheet();notify('Я зачекаю біля багаття. Поклич мене, коли вирушатимеш.');return;
+    }
+    case 'five':case 'dance':case 'wave':{
+      if(button.dataset.social==='five'&&Math.hypot(a.x-player.x,a.y-player.feet,a.z-player.z)>2.6)return 'Підійди на крок ближче, щоб ми могли дати п’ять.';
+      a.fiveUntil=0;a.danceUntil=0;a.waveUntil=0;
+      const action=button.dataset.social;
+      if(action==='five'){a.fiveUntil=state.elapsed+1.25;if(!selectedItem())swing=.78;soundFX('tap')}
+      if(action==='dance')a.danceUntil=state.elapsed+4;
+      if(action==='wave')a.waveUntil=state.elapsed+2.4;
+      closeSheet();return;
+    }
+  }
+}
+function openWalker(a){
+  if(!a||a.species!=='kindWalker'||a.hp<=0)return;
+  if(!riddenPlaces.has(a.id))rememberWalker(a);
+  const orders={follow:'Іди за мною',sit:'Сядь',stand:'Стій тут',wander:'Гуляй поруч'};
+  const actions=(entries)=>entries.map(([key,label])=>'<button type="button" class="ghost" data-social="'+key+'"'+(key==='gather'?' aria-pressed="'+!!a.gather+'"':key==='talk'?' aria-controls="walkerTopics" aria-expanded="false"':'')+'>'+label+'</button>').join('');
+  const outfits=beach=>walkerOutfits.map((outfit,i)=>!!outfit.beach===beach?'<button type="button" class="ghost" data-outfit="'+i+'" aria-pressed="'+((a.look||0)===i)+'"><i aria-hidden="true" style="background:'+outfit.cloth+'"></i>'+outfit.name+'</button>':'').join('');
+  const together=[['talk','Поговорити'],['five','Дати п’ять'],['flower','Подарувати квітку'],['dance','Попросити станцювати'],['wave','Помахати рукою'],['walk','Запросити на прогулянку'],['picnic','Влаштувати привал · 2 ягоди'],['pair',a.partner?'Залишитися друзями':'Запропонувати зустрічатися']];
+  const trail=[['gather','Збирати знахідки'],['aid','Перев’язати мене · 1 вовна'],['fire','Зачекай біля багаття'],['bearing','Куди йти до мітки?'],['ruin','Показати найближчі руїни']];
+  const topics=[['feeling','Як ти почуваєшся?'],['place','Як тобі тут?'],['plans','Що візьмемо в дорогу?']];
+  openSheet('walker','Приязна мандрівниця','Розмова','camp','<div class="walker-panel"><p class="walker-vitals">Здоров’я '+Math.ceil(a.hp)+' / '+SPECIES.kindWalker.hp+' · '+(coarse?'Кнопка «Покликати»':'Shift + Y')+' кличе найближчу знайому мандрівницю (32 бл.).</p>'+
+    '<p class="walker-reply" id="walkerReply" role="status" aria-live="polite"></p>'+
+    '<fieldset class="walker-controls"><legend>Поведінка</legend>'+Object.entries(orders).map(([key,label])=>'<button type="button" class="ghost" aria-pressed="'+((a.order||'wander')===key)+'" data-order="'+key+'">'+label+'</button>').join('')+'</fieldset>'+
+    '<fieldset class="walker-controls"><legend>Разом</legend>'+actions(together)+'<div class="walker-topics" id="walkerTopics" role="group" aria-label="Теми розмови" hidden>'+actions(topics)+'</div></fieldset><fieldset class="walker-controls"><legend>У поході</legend>'+actions(trail)+'</fieldset>'+
+    '<details class="walker-closet"><summary>Вбрання · <span id="walkerLook">'+walkerOutfits[a.look||0].name+'</span></summary><fieldset class="walker-controls"><legend>Повсякденні та пригодницькі</legend>'+outfits(false)+'</fieldset>'+
+    '<fieldset class="walker-controls"><legend>Пляжні</legend>'+outfits(true)+'</fieldset></details></div>');
+  const panel=$('sheetBody').querySelector('.walker-panel');
+  panel.onclick=e=>{
+    const b=e.target.closest('button');if(!b||!panel.contains(b))return;
+    if(b.dataset.order){
+      setWalkerOrder(a,b.dataset.order);rememberWalker(a);closeSheet();notify(orders[a.order]);return;
+    }
+    if(b.hasAttribute('data-outfit')){
+      const look=Number(b.dataset.outfit);if(look===a.look)return;
+      a.look=look;changeWalkerAppearance(a);rememberWalker(a);$('walkerLook').textContent=walkerOutfits[look].name;
+      for(const item of panel.querySelectorAll('[data-outfit]'))item.setAttribute('aria-pressed',String(item===b));
+      return;
+    }
+    const message=walkerAction(a,b);if(message)$('walkerReply').textContent=message;
+  };
 }
 function mountAlign(){
   if(!ride)return;
@@ -6297,6 +6622,7 @@ document.addEventListener('click',e=>{
   try{localStorage.setItem('bw_sound',soundOn?'on':'off')}catch{}updateMenu();if(soundOn)soundFX('tap');
 });
 $('close').onclick=closeSheet;$('dialog').onclick=e=>{if(e.target===$('dialog'))closeSheet()};
+$('touchWalker').onclick=()=>{const a=aimedCreature(4);if(a?.species==='kindWalker')openWalker(a);else callWalker()};
 $('touchRide').onclick=toggleMount;$('campButton').onclick=openCamp;$('openBag').onclick=()=>openInventory();$('openMap').onclick=openMap;$('objective').onclick=openJournal;$('pauseButton').onclick=pause;$('menuHelp').onclick=openHelp;$('menuRed').onclick=openRedGuide;$('touchRotate').onclick=()=>{if(aimed)redRotate(redAt(aimed.b.x,aimed.b.y,aimed.b.z));};
 $('hotbar').onclick=e=>{const b=e.target.closest('[data-index]');if(b)selectSlot(Number(b.dataset.index))};
 
@@ -6318,7 +6644,7 @@ document.addEventListener('keydown',e=>{
       const n=document.elementFromPoint(pointerXY.x,pointerXY.y)?.closest(selector)||document.activeElement?.closest(selector);
       const id=Number(n?.dataset.tip||n?.dataset.catalog);if(ITEMS[id]){e.preventDefault();invUI.lookup={id,uses:code==='KeyR'};invUI.query='';$('search').value='';invUI.category='recipes';invUI.recipe=null;setInvPage('guide');drawBook()}return;
     }
-    if((code==='KeyK'&&dialogType==='camp')||['KeyE','KeyM','KeyH','KeyJ'].includes(code)){e.preventDefault();closeSheet();return}
+    if((code==='KeyK'&&dialogType==='camp')||(code==='KeyY'&&dialogType==='walker')||['KeyE','KeyM','KeyH','KeyJ'].includes(code)){e.preventDefault();closeSheet();return}
     if(dialogType==='inventory'&&/^Digit[1-9]$/.test(code)){
       const node=document.elementFromPoint(pointerXY.x,pointerXY.y)?.closest('[data-area="bag"]'),i=Number(code.slice(-1))-1;
       if(node&&!state.hand){const j=Number(node.dataset.index),bag=slots();[bag[i],bag[j]]=[bag[j],bag[i]];drawInventory()}
@@ -6339,59 +6665,7 @@ document.addEventListener('keydown',e=>{
   switch(code){
     case 'Escape':pause();break;case 'Space':jump();break;case 'KeyE':openInventory();break;
     case 'KeyG':toggleMount();break;
-    case 'KeyY':{
-      const a=aimedCreature(4);if(a?.species!=='kindWalker')break;
-      const orders={follow:'Іди за мною',sit:'Сядь',stand:'Стій тут',wander:'Гуляй поруч'};
-      openSheet('walker','Приязна мандрівниця','Розмова','camp',Object.entries(orders).map(([key,label])=>'<button type="button" class="ghost" aria-pressed="'+((a.order||'wander')===key)+'" data-order="'+key+'">'+label+'</button>').join('')+
-        '<fieldset class="walker-wardrobe"><legend>Вбрання</legend>'+walkerOutfits.map((label,i)=>'<button type="button" class="ghost" data-outfit="'+i+'" aria-pressed="'+((a.look||0)===i)+'">'+label+'</button>').join('')+'</fieldset>');
-      const social=document.createElement('fieldset');social.className='walker-wardrobe';
-      social.innerHTML='<legend>Разом</legend><button class="ghost" data-social="talk">Поговорити</button><button class="ghost" data-social="pair">'+(a.partner?'Залишитися друзями':'Запропонувати зустрічатися')+'</button><button class="ghost" data-social="walk">Запросити на прогулянку</button><button class="ghost" data-social="ruin">Показати найближчі руїни</button><button class="ghost" data-social="picnic">Влаштувати привал · 2 ягоди</button><button class="ghost" data-social="wave">Помахати рукою</button><p aria-live="polite"></p>';
-      $('sheetBody').appendChild(social);
-      social.onclick=e=>{
-        const button=e.target.closest('[data-social]');if(!button)return;
-        const say=social.querySelector('p');
-        if(button.dataset.social==='wave'){
-          a.waveUntil=state.elapsed+2.4;closeSheet();return;
-        }
-        if(button.dataset.social==='ruin'){
-          const site=nearestWalkerRuin(player.x,player.z);
-          if(!site){say.textContent='У межах 96 блоків я не знаю руїн. Спробуймо з іншого місця.';return}
-          state.waypoint={x:site.x,z:site.z};updateHud();trySave();
-          say.textContent='Ось руїни на карті: X '+site.x+', Z '+site.z+' · '+Math.round(Math.hypot(site.x-player.x,site.z-player.z))+' бл.';return;
-        }
-        if(button.dataset.social==='picnic'){
-          const berryIds=[62,365,366],bag=bagStock();
-          if(!state.creative&&berryIds.reduce((n,id)=>n+(bag[id]||0),0)<2){say.textContent='Для привалу потрібні дві ягоди. Підійдуть лісові ягоди, чорниці чи шипшина.';return}
-          if(!state.creative){let needed=2;for(const id of berryIds)if(needed)needed-=removeFromBag(String(id),needed)}
-          state.hunger=Math.min(20,state.hunger+3);a.hp=Math.min(SPECIES.kindWalker.hp,a.hp+3);
-          a.order='sit';a.campLeg=null;a.campGoal=null;placeHome(a);riddenPlaces.set(a.id,rideSnapshot(a));drawBelt();updateHud();
-          closeSheet();notify('Спільний привал · мандрівниця сіла поруч');return;
-        }
-        if(button.dataset.social==='talk'){
-          const lines=a.partner?['Мені подобаються наші прогулянки.','Зустрінемо світанок разом?','Я рада тебе бачити.']:['У лісі ростуть чорниці.','Біля води гарно на світанку.','Як минула твоя подорож?'];
-          a.chatLine=((a.chatLine??-1)+1)%lines.length;say.textContent=lines[a.chatLine];return;
-        }
-        if(button.dataset.social==='pair'){
-          a.partner=!a.partner;say.textContent=a.partner?'Так! Ходімо разом.':'Гаразд, залишимося друзями.';
-          button.textContent=a.partner?'Залишитися друзями':'Запропонувати зустрічатися';
-        }else{
-          a.order='follow';a.campLeg=null;a.campGoal=null;placeHome(a);
-        }
-        a.order||='wander';riddenPlaces.set(a.id,rideSnapshot(a));trySave();
-        if(button.dataset.social==='walk'){closeSheet();notify('Ви вирушили на прогулянку')}
-      };
-      for(const button of $('sheetBody').querySelectorAll('[data-outfit]'))button.onclick=()=>{
-        const look=Number(button.dataset.outfit);
-        if(look!==a.look){
-          Object.assign(a,modelAnimal('kindWalker',look),{look});a.order||='wander';
-          moveAnimals(0);riddenPlaces.set(a.id,rideSnapshot(a));trySave();dialogRendered=false;
-        }
-        for(const b of $('sheetBody').querySelectorAll('[data-outfit]'))b.setAttribute('aria-pressed',String(Number(b.dataset.outfit)===look));
-      };
-      for(const button of $('sheetBody').querySelectorAll('[data-order]'))button.onclick=()=>{
-        a.order=button.dataset.order;a.campLeg=null;a.campGoal=null;placeHome(a);riddenPlaces.set(a.id,rideSnapshot(a));closeSheet();notify(orders[a.order]);
-      };break;
-    }
+    case 'KeyY':if(e.shiftKey)callWalker();else openWalker(aimedCreature(4));break;
     case 'KeyL':if(redRide){
       if(actionDelay<=0&&!redRide.volley){redRide.volley=3;redRide.shotWait=0;actionDelay=.55}break;
     }if(ride?.species==='bird'&&actionDelay<=0&&shots.length<40){
