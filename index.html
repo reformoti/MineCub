@@ -1051,7 +1051,17 @@ const walkerOutfits=[
  {name:'Сонячний берег',cloth:'#e8ab45',light:'#f5c967',bottom:'#efe0a6',beach:true},
  {name:'Гірська провідниця',cloth:'#c36532',light:'#dc8343',bottom:'#465668'},
  {name:'Механікиня',cloth:'#385d80',light:'#517e9d',bottom:'#344e68'},
- {name:'Зимова мандрівниця',cloth:'#883e56',light:'#a95165',bottom:'#4f485b'}
+ {name:'Зимова мандрівниця',cloth:'#883e56',light:'#a95165',bottom:'#4f485b'},
+ {name:'Ботанікиня',style:'herbs',cloth:'#467664',light:'#77966b',bottom:'#6e523c'},
+ {name:'Морська поштарка',style:'post',cloth:'#355b81',light:'#608aab',bottom:'#354453'},
+ {name:'Майстриня гончарства',style:'potter',cloth:'#b77b55',light:'#d09b70',bottom:'#614e51'},
+ {name:'Пілотеса',style:'pilot',cloth:'#654b3d',light:'#9e7957',bottom:'#344959'},
+ {name:'Дощ у місті',style:'rain',cloth:'#d2ab43',light:'#efc85e',bottom:'#415f69'},
+ {name:'Польова медикиня',style:'medic',cloth:'#e7e3d4',light:'#faf2db',bottom:'#387d76'},
+ {name:'Смугаста піжама',style:'stripes',section:'sleep',cloth:'#587397',light:'#8da8c8',bottom:'#536b8b'},
+ {name:'Нічна сорочка «Лаванда»',style:'lavender',section:'sleep',cloth:'#a084b3',light:'#c6adce',bottom:'#a084b3'},
+ {name:'Кігурумі «Лисиця»',style:'fox',section:'sleep',cloth:'#c17743',light:'#e5ae72',bottom:'#ad673d'},
+ {name:'Спортивна білизна',style:'base',section:'base',cloth:'#425878',light:'#657f9c',bottom:'#40536f'}
 ];
 const walkerFlowers=[15,356,357,358];
 function mintWanderer(P,joint,group,head,legs,arms,look,flower){
@@ -1060,25 +1070,41 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower){
  const mint='#76edbd',light='#a5f3ce',ink='#283b40',teal=outfit.cloth,gold=star?'#d3e2f5':'#e9bb69';
  const plum='#653d81',silver='#c5d8e2',coral='#df6a60',cream='#fff1bb';
  const fabric=outfit.cloth,highlight=outfit.light,bottom=outfit.bottom;
- const torso=P(.46,.40,.31,0,1.25,0,club||beach?mint:fabric);
+ const style=outfit.style,base=style==='base',nightdress=style==='lavender';
+ const bareLeg=beach||surf||coast||base||nightdress;
+ // Overlapping narrow slices approximate an oval using the same primitives in both renderers.
+ const contour=(w,h,d,x,y,z,c,parent=group)=>{
+   const middle=P(w,h,d*.62,x,y,z,c,'plain',parent);
+   P(w*.86,h,d*.89,x,y,z,c,'plain',parent);
+   P(w*.59,h,d,x,y,z,c,'plain',parent);
+   return middle;
+ };
+ const upper=club||beach||base?mint:fabric;
+ const torso=contour(.455,.20,.315,0,1.34,0,upper);
+ contour(.416,.12,.31,0,1.205,-.001,upper);
+ const waist=club||beach||base?mint:classic?ink:fabric;
+ contour(.372,.093,.28,0,1.12,0,waist);
+ contour(.327,.095,.252,0,1.043,0,waist);
+ contour(.376,.080,.285,0,.981,-.005,waist);
  P(.40,.10,.28,0,1.427,-.008,club||beach?mint:fabric);
  for(const side of [-1,1]){
-   P(.235,.18,.24,side*.11,1.30,.124,fabric).rotation.z=side*.07;
-   P(.183,.132,.14,side*.105,1.292,.203,highlight);
+   contour(.249,.158,.245,side*.109,1.303,.129,fabric);
+   contour(.205,.113,.150,side*.103,1.295,.204,highlight);
    P(.168,.082,.13,side*.10,1.211,.15,fabric);
    P(.136,.065,.16,side*.17,1.356,.108,fabric);
  }
  // A stepped waistband and back seam keep the silhouette continuous when the legs pivot.
- P(.40,.10,.31,0,.945,-.008,bottom);
- P(.46,.14,.342,0,.855,-.019,bottom);
- P(.382,.10,.17,0,.836,-.126,bottom);
+ contour(.412,.096,.319,0,.936,-.012,bottom);
+ contour(.485,.10,.374,0,.87,-.025,bottom);
+ contour(.497,.088,.387,0,.811,-.032,bottom);
+ contour(.446,.068,.337,0,.759,-.032,bottom);
  if(classic){
- P(.35,.23,.28,0,1.035,0,ink);P(.42,.07,.32,0,.97,0,'#875d48');
+ P(.42,.07,.32,0,.97,0,'#875d48');
  P(.09,.066,.035,0,.97,.17,gold);
  P(.46,.21,.33,0,.86,0,teal);P(.55,.20,.38,0,.70,0,forest?'#72543d':star?'#42446e':'#326c70');P(.56,.045,.39,0,.615,0,gold);
  P(.32,.055,.34,0,1.45,0,ink);
  }else if(club||beach){
-   P(.35,.23,.28,0,1.035,0,mint);
+
    if(club){
      P(.48,.26,.335,0,1.31,0,plum);P(.46,.04,.345,0,1.19,0,'#ac75bd');
      P(.46,.22,.32,0,.89,0,'#252334');P(.47,.04,.325,0,.98,0,silver);
@@ -1090,7 +1116,10 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower){
      P(.43,.13,.31,0,.91,0,coral);P(.34,.075,.29,0,.822,0,coral);P(.43,.035,.32,0,.975,0,cream);
    }
  }else{
-   P(.37,.24,.29,0,1.055,0,coast?highlight:fabric);
+   if(base){
+     contour(.446,.051,.335,0,1.207,.013,bottom);
+     for(const side of [-1,1])P(.071,.145,.30,side*.135,1.411,0,fabric);
+   }
    P(.46,.045,.344,0,.965,-.01,coast?'#85a79c':surf?'#e9df9b':'#49484b');
    if(coast||winter){
      P(.49,.20,.36,0,.855,0,coast?fabric:highlight);
@@ -1111,33 +1140,28 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower){
    H(.055,.065,.06,side*.221,-.11,.045,gold);
    if(club){H(.025,.09,.03,side*.221,-.176,.045,silver);H(.049,.053,.04,side*.221,-.226,.045,'#c195ed')}
    if(beach&&side===1){H(.10,.04,.05,.193,.154,.138,cream);H(.041,.09,.055,.193,.155,.145,cream);H(.033,.031,.06,.193,.155,.15,coral)}
-   const leg=joint(group,side*.12,.80,0);legs.push(leg);
-   if(club){
-     P(.18,.73,.20,0,-.35,0,'#514653','plain',leg);
-     P(.194,.51,.23,0,-.50,0,'#292938','plain',leg);P(.203,.052,.24,0,-.265,0,plum,'plain',leg);
-     P(.20,.12,.29,0,-.74,.034,'#252832','plain',leg);P(.064,.040,.023,0,-.56,.122,silver,'plain',leg);
-   }else if(beach){
-     P(.174,.73,.195,0,-.35,0,mint,'plain',leg);P(.19,.09,.25,0,-.735,.03,light,'plain',leg);
-     P(.20,.04,.26,0,-.78,.03,'#ba925a','plain',leg);P(.195,.036,.073,0,-.706,.105,coral,'plain',leg);
-   }else if(surf||coast||alpine||work||winter){
-     const openLeg=surf||coast,boot=winter?'#695454':alpine?'#543e35':'#333e48';
-     P(.177,.70,.20,0,-.35,0,openLeg?mint:bottom,'plain',leg);
-     if(surf||work||alpine)P(.205,surf?.31:.21,.235,0,surf?-.12:-.065,-.005,bottom,'plain',leg);
-     if(surf)P(.04,.25,.238,side*.086,-.11,-.005,'#36b5bc','plain',leg);
-     if(openLeg){
-       P(.19,.067,.265,0,-.751,.028,surf?'#235266':'#986447','plain',leg);
-       P(.19,.043,.088,0,-.706,.082,coast?cream:'#65d0c1','plain',leg);
-     }else{
-       P(.20,.28,.234,0,-.60,0,boot,'plain',leg);P(.205,.104,.293,0,-.736,.034,boot,'plain',leg);
-       P(.206,.048,.24,0,-.476,0,winter?'#ecdcc7':alpine?'#d59d57':'#7a8992','plain',leg);
-     }
-   }else{
-   P(.16,.48,.19,0,-.23,0,'#384e53','plain',leg);P(.18,.26,.22,0,-.59,.01,ink,'plain',leg);P(.19,.10,.28,0,-.74,.035,'#473f3c','plain',leg);
-   }
+   const leg=joint(group,side*.127,.80,0);legs.push(leg);
+   const legColor=bareLeg?mint:club?'#514653':classic?'#384e53':bottom;
+   const short=surf||base;
+   contour(.239,.162,.263,0,-.062,-.018,short?bottom:legColor,leg);
+   contour(.217,.134,.244,0,-.201,-.008,surf?bottom:legColor,leg);
+   contour(.178,.090,.198,0,-.308,.006,legColor,leg);
+   contour(.152,.087,.162,0,-.384,.015,legColor,leg);
+   const boot=club?'#292938':winter?'#695454':alpine?'#543e35':ink;
+   const shod=!bareLeg&&!outfit.section,lower=shod?boot:legColor;
+   contour(.173,.111,.204,0,-.463,-.012,lower,leg);
+   contour(.161,.117,.186,0,-.562,-.018,lower,leg);
+   contour(.126,.125,.149,0,-.665,-.01,lower,leg);
+   const shoe=outfit.section==='sleep'?highlight:base?light:bareLeg?'#ae8d67':boot;
+   contour(.18,.095,.263,0,-.746,.033,shoe,leg);
+   if(bareLeg&&!base&&!nightdress)P(.172,.033,.078,0,-.697,.094,fabric,'plain',leg);
+   if(shod)contour(.177,.034,.21,0,-.431,-.010,club?plum:winter?cream:highlight,leg);
+   if(surf)P(.035,.206,.112,side*.107,-.129,0,'#36b5bc','plain',leg);
+   if(style==='stripes')for(const y of [-.18,-.47,-.59])P(.087,.027,.019,0,y,.094,highlight,'plain',leg);
    const arm=joint(group,side*.285,1.39,0);arms.push(arm);
-   const sleeve=work?'#e5b665':club||beach?mint:fabric;
+   const sleeve=work?'#e5b665':club||beach||base?mint:fabric;
    P(.17,.18,.22,0,-.065,0,sleeve,'plain',arm);
-   P(.13,.32,.15,0,-.30,0,surf||alpine||winter?sleeve:mint,'plain',arm);
+   P(.13,.32,.15,0,-.30,0,surf||alpine||winter||['stripes','rain','pilot','fox'].includes(style)?sleeve:mint,'plain',arm);
    if(surf||alpine||winter)P(.154,.055,.17,0,-.39,0,winter?'#f4ddc6':surf?'#c7f4c7':'#565f6a','plain',arm);
    if(club)P(.147,.034,.166,0,-.40,0,'#ad8ad8','plain',arm);
    P(.143,.055,.16,0,-.46,0,club?silver:gold,'plain',arm);P(.14,.115,.155,0,-.53,0,winter?bottom:light,'plain',arm);
@@ -1207,6 +1231,53 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower){
    H(.115,.111,.117,0,.416,-.021,'#f4e8d2');
    P(.46,.111,.35,0,1.455,.032,'#eee0c4');P(.116,.25,.042,-.134,1.313,.275,'#eee0c4');
    for(const y of [1.284,1.216])P(.12,.028,.045,-.134,y,.278,'#9f5968');
+ }
+ // Outfit-specific silhouettes and accessories sit on the same animated rig.
+ if(style==='herbs'||style==='potter'||nightdress||style==='rain'){
+   contour(.49,.145,.375,0,.825,0,fabric);
+   contour(.531,.135,.387,0,.707,0,style==='potter'?bottom:fabric);
+   contour(.549,.045,.391,0,.632,0,highlight);
+ }
+ if(style==='herbs'){
+   H(.64,.052,.52,0,.241,0,'#b8a16c');H(.416,.098,.39,0,.307,-.012,'#d5bb83');
+   P(.175,.14,.08,-.185,.912,.157,bottom);
+   for(const side of [-1,1])P(.052,.083,.036,-.17+side*.031,1.008,.185,'#87ac60').rotation.z=side*.46;
+ }else if(style==='post'){
+   H(.48,.11,.43,0,.24,-.015,fabric);H(.36,.034,.16,0,.201,.18,highlight);
+   for(let i=0;i<6;i++)P(.052,.083,.032,.16-i*.055,1.397-i*.084,i<3?.276:.174,'#bf9c67');
+   P(.233,.17,.115,-.17,.914,.147,'#895d40');P(.205,.054,.028,-.17,.957,.209,'#e1ba86');
+ }else if(style==='potter'){
+   P(.252,.18,.04,0,1.267,.273,bottom);
+   for(const side of [-1,1])P(.045,.17,.04,side*.106,1.394,.212,'#d3ae7d');
+   P(.16,.087,.035,0,.786,.19,'#bf805a');H(.49,.066,.42,0,.205,-.01,bottom);
+ }else if(style==='pilot'){
+   H(.50,.079,.44,0,.216,0,bottom);
+   for(const side of [-1,1]){H(.14,.085,.053,side*.088,.199,.229,'#bad9db');H(.071,.17,.18,side*.235,.102,-.018,fabric)}
+   P(.38,.09,.36,0,1.454,.025,'#ded2af');P(.09,.244,.041,.149,1.323,.267,'#d7c49b');
+ }else if(style==='rain'||style==='fox'){
+   H(.49,.142,.455,0,.218,-.015,fabric);
+   for(const side of [-1,1])H(.071,.276,.32,side*.214,.066,-.058,fabric);
+   if(style==='rain'){
+     H(.52,.028,.18,0,.183,.168,highlight);
+     for(const y of [1.31,1.23,1.08,.99])P(.036,.035,.026,0,y,y>1.2?.28:.15,bottom);
+   }else{
+     for(const side of [-1,1]){H(.107,.112,.085,side*.165,.329,-.013,fabric);H(.072,.065,.089,side*.174,.406,-.013,'#564a40')}
+     contour(.22,.265,.094,0,1.24,.222,'#efddba');
+     P(.12,.27,.13,0,.88,-.217,fabric).rotation.x=.43;P(.11,.10,.11,0,.755,-.277,cream);
+   }
+ }else if(style==='medic'){
+   P(.34,.25,.15,0,1.14,-.238,bottom);P(.116,.13,.089,.179,.94,.139,bottom);
+   P(.072,.085,.025,-.122,1.322,.281,bottom);P(.026,.059,.031,-.122,1.328,.288,cream);
+   H(.46,.085,.42,0,.225,-.007,highlight);
+ }else if(style==='stripes'){
+   for(const y of [1.315,1.247,1.066,.99])P(y>1.2?.31:.26,.023,.023,0,y,y>1.2?.279:.144,highlight);
+   H(.42,.099,.38,0,.235,-.02,fabric);H(.22,.11,.20,.075,.319,-.028,highlight);H(.09,.08,.09,.175,.369,-.04,cream);
+ }else if(nightdress){
+   contour(.36,.063,.31,0,1.442,.03,'#e2cde1');
+   for(let i=0;i<5;i++)P(.032,.045,.022,-.16+i*.08,.679+(i%2)*.038,.197,'#e4cfe1').rotation.z=.65;
+ }else if(base){
+   contour(.412,.038,.324,0,.95,-.009,highlight);
+   for(const side of [-1,1])P(.035,.064,.024,side*.153,1.29,.272,'#95acb6');
  }
  if(classic)P(.06,.09,.045,0,1.365,.17,gold);
  if(walkerFlowers.includes(flower)){
@@ -6888,7 +6959,7 @@ function openWalker(a){
   if(!riddenPlaces.has(a.id))rememberWalker(a);
   const orders={follow:'Іди за мною',sit:'Сядь',stand:'Стій тут',wander:'Гуляй поруч'};
   const actions=(entries)=>entries.map(([key,label])=>'<button type="button" class="ghost" data-social="'+key+'"'+(key==='gather'?' aria-pressed="'+!!a.gather+'"':key==='talk'?' aria-controls="walkerTopics" aria-expanded="false"':'')+'>'+label+'</button>').join('');
-  const outfits=beach=>walkerOutfits.map((outfit,i)=>!!outfit.beach===beach?'<button type="button" class="ghost" data-outfit="'+i+'" aria-pressed="'+((a.look||0)===i)+'"><i aria-hidden="true" style="background:'+outfit.cloth+'"></i>'+outfit.name+'</button>':'').join('');
+  const outfits=section=>walkerOutfits.map((outfit,i)=>(outfit.section||(outfit.beach?'beach':'day'))===section?'<button type="button" class="ghost" data-outfit="'+i+'" aria-pressed="'+((a.look||0)===i)+'"><i aria-hidden="true" style="background:'+outfit.cloth+'"></i>'+outfit.name+'</button>':'').join('');
   const together=[['talk','Поговорити'],['five','Дати п’ять'],['flower','Подарувати квітку'],['dance','Попросити станцювати'],['wave','Помахати рукою'],['walk','Запросити на прогулянку'],['picnic','Влаштувати привал · 2 ягоди'],['pair',a.partner?'Залишитися друзями':'Запропонувати зустрічатися']];
   const trail=[['gather','Збирати знахідки'],['aid','Перев’язати мене · 1 вовна'],['fire','Зачекай біля багаття'],['bearing','Куди йти до мітки?'],['ruin','Показати найближчі руїни']];
   const topics=[['feeling','Як ти почуваєшся?'],['place','Як тобі тут?'],['plans','Що візьмемо в дорогу?']];
@@ -6896,8 +6967,8 @@ function openWalker(a){
     '<p class="walker-reply" id="walkerReply" role="status" aria-live="polite"></p>'+
     '<fieldset class="walker-controls"><legend>Поведінка</legend>'+Object.entries(orders).map(([key,label])=>'<button type="button" class="ghost" aria-pressed="'+((a.order||'wander')===key)+'" data-order="'+key+'">'+label+'</button>').join('')+'</fieldset>'+
     '<fieldset class="walker-controls"><legend>Разом</legend>'+actions(together)+'<div class="walker-topics" id="walkerTopics" role="group" aria-label="Теми розмови" hidden>'+actions(topics)+'</div></fieldset><fieldset class="walker-controls"><legend>У поході</legend>'+actions(trail)+'</fieldset>'+
-    '<details class="walker-closet"><summary>Вбрання · <span id="walkerLook">'+walkerOutfits[a.look||0].name+'</span></summary><fieldset class="walker-controls"><legend>Повсякденні та пригодницькі</legend>'+outfits(false)+'</fieldset>'+
-    '<fieldset class="walker-controls"><legend>Пляжні</legend>'+outfits(true)+'</fieldset></details></div>');
+    '<details class="walker-closet"><summary>Вбрання · <span id="walkerLook">'+walkerOutfits[a.look||0].name+'</span></summary><fieldset class="walker-controls"><legend>Повсякденні та пригодницькі</legend>'+outfits('day')+'</fieldset>'+
+    '<fieldset class="walker-controls"><legend>Пляжні</legend>'+outfits('beach')+'</fieldset><fieldset class="walker-controls"><legend>Для сну</legend>'+outfits('sleep')+'</fieldset><fieldset class="walker-controls"><legend>Білизна</legend>'+outfits('base')+'</fieldset></details></div>');
   const panel=$('sheetBody').querySelector('.walker-panel');
   panel.onclick=e=>{
     const b=e.target.closest('button');if(!b||!panel.contains(b))return;
