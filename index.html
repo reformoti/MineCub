@@ -745,7 +745,7 @@ for(const [key,colors]of Object.entries({rsDim:['#713735','#974447','#4c3031'],r
 }
 for(const id of [...redFloor,...redMount,RS.sensor,RS.calSensor,RS.bell])PASSABLE.add(id);
 EXTRA_ITEMS.push([RS.cart,'Мінітанк','rsCart','cart']);
-for(const [id,name]of [[313,'Зомбі'],[314,'Зомбі-мандрівниця'],[315,'Моджахед · афганський партизан'],[316,'Скелет'],[317,'Рейдер із руїн'],[319,'Крилатий поні'],[320,'Плащ-лунник']]){
+for(const [id,name]of [[313,'Зомбі'],[314,'Зомбі-мандрівниця'],[315,'Моджахед · афганський партизан'],[316,'Скелет'],[317,'Рейдер із руїн'],[319,'Крилатий поні'],[320,'Бабах']]){
  EXTRA_ITEMS.push([id,'Яйце виклику · '+name,'rsEgg','spawn']);ITEM_HINTS[id]=id===319?'Виклич крилатого поні на відкритій ділянці у творчому режимі.':'У творчому режимі використай на землі вночі за нормальної складності.';
 }
 const redRecipe=(id,rows,n=1,station='bench')=>addRecipe(id,rows,n,station);
@@ -2633,7 +2633,7 @@ const SPECIES={
  campChild:{name:'Дитина з поселення',hp:10,h:1,r:.25,speed:.65},
  campGuard:{name:'Захисник поселення',hp:24,h:1,r:.30,speed:3.6},
  skyPony:{name:'Крилатий поні',hp:12,h:1.64,r:.57,speed:2.4},
- echo:{name:'Плащ-лунник',hp:13,h:1.72,r:.40,speed:1.38},
+ echo:{name:'Бабах',hp:13,h:1.72,r:.40,speed:1.38},
  kindWalker:{name:'Приязна мандрівниця',hp:17,h:1.94,r:.4,speed:1.52},
  zombieWoman:{name:'Зомбі-мандрівниця',hp:17,h:1.94,r:.4,speed:1.52},mujahid:{name:'Моджахед · афганський партизан',hp:20,h:1.95,r:.43,speed:1.5},
  zombie:{name:'Зомбі',hp:18,h:1.96,r:.43,speed:1.42},skeleton:{name:'Скелет',hp:13,h:1.96,r:.38,speed:1.10},raider:{name:'Рейдер із руїн',hp:17,h:1.96,r:.42,speed:1.54},
@@ -3195,7 +3195,7 @@ function decodeGround(rows){
 
 const CHEST_ORDER=Array.from({length:18},(_,i)=>i),chests=new Map(),lostPacks=new Map(),crops=new Map();
 let activeChest=null,survivalTime=0,fireTick=0,hungerTick=0,lastHurt=0,actionDelay=0,deathNotice='',cropClock=0;
-const VITAL_CAUSES={blast:'вибух',zombieWoman:'удар зомбі-мандрівниці',mujahid:'влучання партизана',echo:'вибух TNT лунника',zombie:'удар зомбі',skeleton:'стріла скелета',raider:'іскра рейдера',fall:'падіння',fire:'вогонь',wisp:'сутінковий вогник',hunger:'голод',void:'безодня'};
+const VITAL_CAUSES={blast:'вибух',zombieWoman:'удар зомбі-мандрівниці',mujahid:'влучання партизана',echo:'вибух Бабаха',zombie:'удар зомбі',skeleton:'стріла скелета',raider:'іскра рейдера',fall:'падіння',fire:'вогонь',wisp:'сутінковий вогник',hunger:'голод',void:'безодня'};
 const manaMax=()=>state.gear.core===60?42:24;
 const openChestSlots=()=>chests.get(activeChest);
 function clearFieldObjects(){
@@ -5384,7 +5384,7 @@ function openSettings(){
   function refresh(){
     document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',String(state.difficulty===b.dataset.diff)));
     for(const b of $('sheetBody').querySelectorAll('[data-time]'))b.setAttribute('aria-pressed',String((b.dataset.time==='0')===nightTime()));
-    $('diffHint').textContent=state.difficulty==='peaceful'?'Ворожі істоти зникають. Тварини залишаються.':'Уночі виходять зомбі, скелети, вогники та плащі-лунники. Нічні патрулі трапляються по всьому світу. На світанку нежить згорає, а решта ворогів тікає.';
+    $('diffHint').textContent=state.difficulty==='peaceful'?'Ворожі істоти зникають. Тварини залишаються.':'Уночі виходять зомбі, скелети, вогники та бабахи. Нічні патрулі трапляються по всьому світу. На світанку нежить згорає, а решта ворогів тікає.';
     $('texReadout').textContent=quality+' × '+quality;
     document.querySelectorAll('[data-quality]').forEach(b=>{const on=Number(b.dataset.quality)===quality;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
     $('fpsReadout').textContent=fpsCap+' FPS';
@@ -5738,7 +5738,7 @@ const redGuideGroups=[
 function openRedGuide(){
  const fromMenu=view==='menu'||view==='dialog'&&returnView==='menu';
  const sample=[RS.lever,RS.dust,RS.dust,RS.repeater,RS.lamp];
- openSheet('redguide','Редстоун','Польовий довідник','grid','<div class="red-panel"><h3>Перша схема</h3><p>Кам’яною киркою добудь редстоунову руду під землею. Постав важіль і лампу, з’єднай їх пилом по твердій поверхні й увімкни важіль правою кнопкою.</p><div class="red-example">'+sample.map((id,i)=>'<span>'+iconHTML(id)+'<b>'+['Важіль','Пил','Пил','Повторювач','Лампа'][i]+'</b></span>').join('')+'</div><p>Сила сигналу — від 0 до 15. Повторювач повертає повну силу та додає затримку. Клавіша R повертає механізм під прицілом. Shift + ПКМ ставить компонент поряд з інтерактивним блоком.</p>'+(!fromMenu&&state.creative?'<button class="ghost" id="redBuild">Збудувати навчальну схему переді мною</button>':'')+redGuideGroups.map(([title,ids])=>'<details class="lab-details"><summary>'+title+'</summary>'+ids.map(id=>'<p><b>'+ITEMS[id].name+'</b> · '+ITEM_HINTS[id]+'</p>').join('')+'</details>').join('')+'<p>Зомбі й зомбі-мандрівниці виходять уночі. Партизани трапляються в різних куточках світу. Уночі плащ-лунник розгортає плащ та показує куб TNT перед вибухом. У творчому каталозі їх можна викликати яйцем. Мирна складність прибирає всіх ворогів.</p></div>');
+ openSheet('redguide','Редстоун','Польовий довідник','grid','<div class="red-panel"><h3>Перша схема</h3><p>Кам’яною киркою добудь редстоунову руду під землею. Постав важіль і лампу, з’єднай їх пилом по твердій поверхні й увімкни важіль правою кнопкою.</p><div class="red-example">'+sample.map((id,i)=>'<span>'+iconHTML(id)+'<b>'+['Важіль','Пил','Пил','Повторювач','Лампа'][i]+'</b></span>').join('')+'</div><p>Сила сигналу — від 0 до 15. Повторювач повертає повну силу та додає затримку. Клавіша R повертає механізм під прицілом. Shift + ПКМ ставить компонент поряд з інтерактивним блоком.</p>'+(!fromMenu&&state.creative?'<button class="ghost" id="redBuild">Збудувати навчальну схему переді мною</button>':'')+redGuideGroups.map(([title,ids])=>'<details class="lab-details"><summary>'+title+'</summary>'+ids.map(id=>'<p><b>'+ITEMS[id].name+'</b> · '+ITEM_HINTS[id]+'</p>').join('')+'</details>').join('')+'<p>Зомбі й зомбі-мандрівниці виходять уночі. Партизани трапляються в різних куточках світу. Уночі бабах розгортає плащ та показує куб TNT перед вибухом. У творчому каталозі їх можна викликати яйцем. Мирна складність прибирає всіх ворогів.</p></div>');
  if(fromMenu)returnView='menu';if($('redBuild'))$('redBuild').onclick=redBlueprint;
 }
 

@@ -348,3 +348,12 @@ test('a kill tears the body into chunks and marks the ground with a blast',()=>{
   assert.match(retire,/state\.camp\.members=rest;refreshParty\(\);invalidateCampPaths\(\);trySave\(\)/,'a fallen defender leaves the roster for good');
   assert.match(game,/const food=\{[^}]*369:\[3,0\]\}?\[id\];if\(!food\)return false;/,'mince is edible raw');
 });
+
+test('the night breacher answers to Бабах everywhere',()=>{
+  assert.match(game,/echo:\{name:'Бабах',hp:13,h:1\.72,r:\.40,speed:1\.38\}/);
+  assert.match(game,/\[320,'Бабах'\]/,'the spawn egg carries the new name');
+  assert.match(game,/echo:'вибух Бабаха'/,'a blast from it is signed with the new name');
+  assert.match(game,/вогники та бабахи\./,'the difficulty hint lists it');
+  assert.match(game,/Уночі бабах розгортає плащ/);
+  assert.doesNotMatch(game,/лунник/i,'the old name is gone from the page');
+});
