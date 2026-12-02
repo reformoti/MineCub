@@ -2941,6 +2941,24 @@ function createDrop(x,y,z,stack){
   const d={x,y,z,vx:Math.cos(angle)*speed,vy:2.1+Math.random()*.65,vz:Math.sin(angle)*speed,delay:.48,rest:false,phase:angle,stack:copyStack(stack)};
   indexDrop(d);return d;
 }
+function throwPlayerItem(fromCursor=false){
+  const bag=slots(),stack=fromCursor?state.hand:bag[state.selected];
+  if(!stack)return;
+  const n=fromCursor?stack.n:1,y=player.feet+1.05;
+  const dx=-Math.sin(player.yaw),dz=-Math.cos(player.yaw);
+  let x=player.x,z=player.z;
+  if(pointSolid(x,y,z)||y>MAX_Y+6||y<MIN_Y-1){notify('Тут замало місця для кидка');return}
+  for(let step=1;step<=20;step++){
+    const nx=player.x+dx*step/10,nz=player.z+dz*step/10;
+    if(!chunkAt(Math.round(nx),Math.round(nz))||bodyHits(nx,y,nz,DROP_RADIUS,DROP_RADIUS*2))break;
+    x=nx;z=nz;
+  }
+  const d=createDrop(x,y,z,copyStack(stack,n));
+  d.vx=0;d.vz=0;d.vy=.6;d.delay=1;
+  if(fromCursor)state.hand=null;else if(--stack.n===0)bag[state.selected]=null;
+  if(fromCursor)drawInventory();else drawBelt();
+  notify('Викинуто · '+ITEMS[d.stack.id].name+' ×'+n);trySave();
+}
 function spillBlock(b,loot,offset=null){
   if(state.creative)return;
   for(const [id,n]of loot)createDrop(b.x+(offset?.[0]||0)*.72,b.y+(offset?.[1]||0)*.72+.05,b.z+(offset?.[2]||0)*.72,newStack(id,n));
@@ -4999,7 +5017,7 @@ function drawInventory(){
   const r=matchRecipe();$('outputWrap').innerHTML='<button type="button" id="output" class="slot output'+(r?' ready':'')+'" aria-label="'+(r?'Забрати '+ITEMS[r.out].name:'Порожній результат')+'" '+(r?'data-tip="'+r.out+'"':'disabled')+'>'+(r?slotContents(newStack(r.out,r.n)):'<span class="empty-mark">◇</span>')+'</button>';
   $('workNotes').innerHTML=r?'<strong>'+ITEMS[r.out].name+' ×'+r.n+'</strong>Натисни на результат, щоб забрати.':state.station==='kiln'?'Сировину поклади зверху, вугілля — знизу.':'Виклади складники або вибери рецепт у книзі.';
   $('packCount').textContent=PACK.filter(i=>bag[i]).length+' / 27';
-  $('heldLine').textContent=state.hand?'У руці · '+ITEMS[state.hand.id].name+' ×'+state.hand.n:'';
+  $('heldLine').textContent=state.hand?'У руці · '+ITEMS[state.hand.id].name+' ×'+state.hand.n+' · Клацни поза вікном, щоб викинути стопку':'';
   $('reserve').hidden=!reserve().length;$('reserve').textContent='Забрати запас · '+reserve().reduce((a,s)=>a+s.n,0);
   drawBook();drawGhost();drawBelt();$('tooltip').hidden=true;
 }
@@ -5079,7 +5097,9 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('pointerup',e=>{
   const g=slotGesture;if(!g||g.id!==e.pointerId)return;slotGesture=null;
   if(view!=='dialog'||dialogType!=='inventory'||Math.hypot(e.clientX-g.x,e.clientY-g.y)<5)return;
-  const node=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-area]');
+  const target=document.elementFromPoint(e.clientX,e.clientY);
+  if(target===$('dialog')&&state.hand){throwPlayerItem(true);return}
+  const node=target?.closest('[data-area]');
   if(node&&state.hand&&(node.dataset.area!==g.area||node.dataset.index!==g.index))onSlot(node,g.right,false);
 });
 $('sheetBody').addEventListener('click',e=>{
@@ -5107,7 +5127,7 @@ function openJournal(){
   openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+guides+factoryHelp+content+'</div>');$('journalRed').onclick=openRedGuide;
 }
 function openHelp(){
-  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['L · утримуй верхи','Крихітка зростом нижче 0.5: лазери з очей палять істот і зносять блок за секунду'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ЛКМ · плеть по слону','3 удари поспіль — вибух: куля 17 блоків, хвиля на 34'],['ЛКМ · ішак-контрабандист','збий 3 пиньяти, доки караван не зник за горизонтом — дощ бонусів, рідше радужні поні на 75 с'],['ПКМ','Їжа, спорядження, магія']];
+  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['Q','Викинути один предмет із вибраної комірки'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['L · утримуй верхи','Крихітка зростом нижче 0.5: лазери з очей палять істот і зносять блок за секунду'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ЛКМ · плеть по слону','3 удари поспіль — вибух: куля 17 блоків, хвиля на 34'],['ЛКМ · ішак-контрабандист','збий 3 пиньяти, доки караван не зник за горизонтом — дощ бонусів, рідше радужні поні на 75 с'],['ПКМ','Їжа, спорядження, магія']];
   openSheet('help','Керування','Блоковий світ 3D','keys','<div class="info-body"><div class="key-grid">'+bindings.map(([k,t])=>'<div class="key-row"><kbd>'+k+'</kbd><span>'+t+'</span></div>').join('')+'</div><p style="margin-top:12px">У рюкзаку ЛКМ переносить стопку, ПКМ бере половину або кладе один предмет. Shift + клік переносить між рюкзаком і панеллю. Натисни рецепт, а потім забери результат. Верстак і піч відкриваються правою кнопкою.</p><div class="settings-row"><button class="sound"></button></div></div>');
   if(dialogType==='help'){
     const p=document.createElement('p');p.className='expedition-note';p.textContent='Після видобутку чи зустрічі з істотами підійди до предметів на землі, щоб їх підібрати. Якщо рюкзак повний, речі залишаться на місці. Імпланти встановлюють і знімають на станції імплантації. Промислові машини з’єднуються гранями й кабелями. Вода гасить полум’я. Падіння з висоти понад три блоки завдає шкоди. Після відродження шукай мітку свого рюкзака. Увімкнути політ можна у творчому режимі.';$('sheetBody').querySelector('.info-body').appendChild(p);
@@ -7076,7 +7096,14 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('button.sound'))return;soundOn=!soundOn;if(!soundOn)stopEchoSounds();
   try{localStorage.setItem('bw_sound',soundOn?'on':'off')}catch{}updateMenu();if(soundOn)soundFX('tap');
 });
-$('close').onclick=closeSheet;$('dialog').onclick=e=>{if(e.target===$('dialog'))closeSheet()};
+$('close').onclick=closeSheet;
+let backdropPress=false;
+$('dialog').addEventListener('pointerdown',e=>{backdropPress=e.target===$('dialog')});
+$('dialog').onclick=e=>{
+  if(e.target!==$('dialog'))return;
+  if(dialogType==='inventory'&&state.hand){throwPlayerItem(true);return}
+  if(dialogType!=='inventory'||backdropPress||e.detail===0)closeSheet();
+};
 $('touchWalker').onclick=()=>{const a=aimedCreature(4);if(a?.species==='kindWalker')openWalker(a);else callWalker()};
 $('touchRide').onclick=toggleMount;$('campButton').onclick=openCamp;$('openBag').onclick=()=>openInventory();$('openMap').onclick=openMap;$('objective').onclick=openJournal;$('pauseButton').onclick=pause;$('menuHelp').onclick=openHelp;$('menuRed').onclick=openRedGuide;$('touchRotate').onclick=()=>{if(aimed)redRotate(redAt(aimed.b.x,aimed.b.y,aimed.b.z));};
 $('hotbar').onclick=e=>{const b=e.target.closest('[data-index]');if(b)selectSlot(Number(b.dataset.index))};
@@ -7119,6 +7146,7 @@ document.addEventListener('keydown',e=>{
   if(/^Digit[1-9]$/.test(code)||/^Numpad[1-9]$/.test(code)){selectSlot(Number(code.slice(-1))-1);return}
   switch(code){
     case 'Escape':pause();break;case 'Space':jump();break;case 'KeyE':openInventory();break;
+    case 'KeyQ':e.preventDefault();throwPlayerItem();break;
     case 'KeyG':toggleMount();break;
     case 'KeyY':if(e.shiftKey)callWalker();else openWalker(aimedCreature(4));break;
     case 'KeyL':if(redRide){
