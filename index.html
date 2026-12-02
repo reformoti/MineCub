@@ -212,7 +212,7 @@ const ITEM_HINTS={
   71:'Витрачає два іскрозаряди на подвійний залп.',75:'Їстівний. У печі з вугіллям дає юшку.',76:'Стріляє стрілами з рюкзака.',
   78:'Освітлює печери біля гравця.',80:'Повертає до спальника або на старт за 15 мани.',81:'Посади насіння правою кнопкою.',
   83:'Збери зерно та насіння.',84:'Посади в ріллю. Колосся дозріє за 75 ігрових секунд.',86:'Відновлює 6 ситості та 1 здоров’я.',
-  397:'ЛКМ по зомбі — удар плеттю: ледь щипле й відкидає. Десять ударів поспіль роблять із неї приязну мандрівницю. Удар зброєю або відповідь зомбі скидає лічильник. Три удари поспіль по слону — і він вибухає.'
+  397:'ЛКМ по зомбі — удар плеттю: ледь щипле й відкидає. Десять ударів поспіль роблять із неї приязну мандрівницю. Удар зброєю або відповідь зомбі скидає лічильник. Три удари поспіль по слону — і він вибухає: куля завширшки 17 блоків, ударна хвиля на 34 блоки.'
 };
 const NEW_GOALS=[
  ['pebbles','Підняти камінець',34,'Шукай сірі камінці на землі. Наведи приціл і натисни ПКМ або ЛКМ.'],
@@ -1533,7 +1533,7 @@ const GOALS=[...NEW_GOALS,
   ['iron','Виплавити залізо',29,"Кам’яною киркою добудь залізну руду. Поклади її в піч і додай вугілля."],
   ['ironpick','Зробити залізну кирку',25,'Поєднай три злитки та дві палиці на верстаку.'],
   ['whip','Заспокоїти зомбі плеттю',397,'Сплети плеть з двох трав’яних волокон і вовни. Десять ударів поспіль перетворюють зомбі на приязну мандрівницю.'],
-  ['boom','Понадути слона плеттю',397,'Три удари плеттю поспіль по слону — і він вибухає, вириваючи кулю завширшки сім блоків.'],...INDUSTRY_GOALS
+  ['boom','Понадути слона плеттю',397,'Три удари плеттю поспіль по слону — і він вибухає, вириваючи кулю завширшки сімнадцять блоків.'],...INDUSTRY_GOALS
 ];
 
 const glyphs = {
@@ -2680,6 +2680,8 @@ function groundForAnimal(x,z){
     }
   }return null;
 }
+// Fauna keeps its distance now: the search reaches three chunks out and nothing wild is born under your nose.
+const FAUNA_REACH=62,FAUNA_MIN=24;
 function syncFauna(force=false){
   const night=nightTime();phaseChange(night);
   const stamp=streamCX+','+streamCZ+','+night+state.difficulty;
@@ -2690,8 +2692,10 @@ function syncFauna(force=false){
   function offer(id,species,x,z,scale=1,look=0,foot=null,travel=false){
     if(!travel&&species==='zombieWoman'&&noise(x,z,912)<.015)species='kindWalker';
     if(!travel&&riddenPlaces.has(id)||!night&&HOSTILES.has(species))return;
-    if(state.difficulty==='peaceful'&&HOSTILES.has(species)||absentUntil.has(id)||Math.abs(x-player.x)>39||Math.abs(z-player.z)>39)return;
+    if(state.difficulty==='peaceful'&&HOSTILES.has(species)||absentUntil.has(id)||Math.abs(x-player.x)>FAUNA_REACH||Math.abs(z-player.z)>FAUNA_REACH)return;
     const distance=Math.hypot(x-player.x,z-player.z);
+    // The camp menagerie, your own people and summons hold their places; anything wildborn has to come from afar.
+    if(!travel&&!isResident(species)&&!redSummons.has(id)&&!id.startsWith('home:')&&distance<FAUNA_MIN)return;
     candidates.push({id,species,x,z,scale,look,foot,distance});
   }
   if(Math.abs(streamCX)<=2&&Math.abs(streamCZ)<=2){
@@ -2700,7 +2704,7 @@ function syncFauna(force=false){
     offer('home:e','elephant',16,-6,1.05);offer('home:e2','elephant',18,-9,.65);
     for(let i=0;i<3;i++)offer('home:b'+i,'bird',4+i*2,-7-i,.9+i*.075);
   }
-  for(let cx=streamCX-2;cx<=streamCX+2;cx++)for(let cz=streamCZ-2;cz<=streamCZ+2;cz++){
+  for(let cx=streamCX-3;cx<=streamCX+3;cx++)for(let cz=streamCZ-3;cz<=streamCZ+3;cz++){
     if(!chunks.has(chunkId(cx,cz)))continue;
     for(let i=0;i<2;i++){
       const x=cx*16+2+Math.floor(noise(cx,cz,120+i)*12),z=cz*16+2+Math.floor(noise(cx,cz,125+i)*12),b=biome(x,z);
@@ -4581,6 +4585,52 @@ function tickChips(dt){
   chips.forEach((c,i)=>{chipDummy.position.set(c.x,c.y,c.z);chipDummy.scale.setScalar(Math.min(.095,c.age*.4));chipDummy.updateMatrix();chipMesh.setMatrixAt(i,chipDummy.matrix);chipMesh.setColorAt(i,chipColor.set(c.color))});
   chipMesh.count=chips.length;if(chips.length){chipMesh.instanceMatrix.needsUpdate=true;chipMesh.instanceColor.needsUpdate=true}
 }
+// A crater you only hear is half a crater: fireball, a ring crawling over the ground, smoke and a shove of the lens.
+const fireGeo=new THREE.SphereGeometry(1,12,8),ringGeo=new THREE.TorusGeometry(1,.05,4,34);
+const FIRE_MAX=30,RING_MAX=4,SMOKE_MAX=46;
+const fireMesh=new THREE.InstancedMesh(fireGeo,new THREE.MeshBasicMaterial({transparent:true,opacity:.92,blending:THREE.AdditiveBlending,depthWrite:false}),FIRE_MAX);
+const ringMesh=new THREE.InstancedMesh(ringGeo,new THREE.MeshBasicMaterial({transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}),RING_MAX);
+const smokeMesh=new THREE.InstancedMesh(unitCube,new THREE.MeshBasicMaterial({transparent:true,opacity:.55,depthWrite:false}),SMOKE_MAX);
+for(const m of [fireMesh,ringMesh,smokeMesh]){m.count=0;m.frustumCulled=false;scene.add(m)}
+const blastLight=new THREE.PointLight(0xffa451,0,0,1.1);scene.add(blastLight);
+const firePuffs=[],ringWaves=[],smokePuffs=[],blastDummy=new THREE.Object3D(),blastTint=new THREE.Color();
+let blastShake=0;
+function shockwave(x,y,z,power){
+  for(let i=0;i<20;i++){
+    const a=i*.314+Math.random(),d=power*(.1+.34*Math.abs(Math.sin(i*2.7)));
+    firePuffs.push({x:x+Math.cos(a)*d,y:y+(i%3-1)*power*.12,z:z+Math.sin(a)*d,
+      r:power*(.14+.09*(i%4)),grow:power*(1.4+.6*(i%3)),rise:power*(.25+.5*Math.random()),age:0,life:.3+.05*(i%5),tint:i%4?0xff7d2a:0xffeab6});
+  }
+  ringWaves.push({x,y:y+.4,z,r:power*.4,grow:power*6,age:0,life:.6});
+  for(let i=0;i<26;i++)smokePuffs.push({x:x+(Math.random()-.5)*power*.8,y:y+Math.random()*power*.25,z:z+(Math.random()-.5)*power*.8,
+    vx:(Math.random()-.5)*power*.12,vy:power*(.45+Math.random()*.8),vz:(Math.random()-.5)*power*.12,
+    s:power*(.15+.11*Math.random()),age:0,life:.8+Math.random()*1.4,tone:.26+Math.random()*.2});
+  blastLight.position.set(x,y+1.2,z);blastLight.distance=power*9;blastLight.intensity=power*5;
+  blastShake=Math.max(blastShake,Math.min(1.3,1.3*(1-Math.hypot(x-player.x,y-player.feet,z-player.z)/(power*13))));
+  while(firePuffs.length>FIRE_MAX)firePuffs.shift();
+  while(ringWaves.length>RING_MAX)ringWaves.shift();
+  while(smokePuffs.length>SMOKE_MAX)smokePuffs.shift();
+}
+function tickBlast(dt){
+  blastShake=Math.max(0,blastShake-dt*1.7);
+  if(blastLight.intensity)blastLight.intensity=Math.max(0,blastLight.intensity-dt*(8+blastLight.intensity*7));
+  for(let i=firePuffs.length-1;i>=0;i--){const p=firePuffs[i];p.age+=dt;p.y+=dt*p.rise;if(p.age>=p.life)firePuffs.splice(i,1)}
+  for(let i=ringWaves.length-1;i>=0;i--){const w=ringWaves[i];w.age+=dt;if(w.age>=w.life)ringWaves.splice(i,1)}
+  for(let i=smokePuffs.length-1;i>=0;i--){const p=smokePuffs[i];p.age+=dt;p.x+=dt*p.vx;p.y+=dt*p.vy;p.z+=dt*p.vz;p.vy*=1-dt*.45;if(p.age>=p.life)smokePuffs.splice(i,1)}
+  firePuffs.forEach((p,i)=>{const k=p.age/p.life;blastDummy.position.set(p.x,p.y,p.z);blastDummy.rotation.set(k*3,k*2,0);
+    blastDummy.scale.setScalar(p.r*(1+p.grow*k));blastDummy.updateMatrix();fireMesh.setMatrixAt(i,blastDummy.matrix);fireMesh.setColorAt(i,blastTint.setHex(p.tint).multiplyScalar(1-k))});
+  ringWaves.forEach((w,i)=>{const k=w.age/w.life;blastDummy.position.set(w.x,w.y,w.z);blastDummy.rotation.set(-Math.PI/2,0,0);
+    const r=w.r+w.grow*k;blastDummy.scale.set(r,r,Math.max(.12,1-k));blastDummy.updateMatrix();ringMesh.setMatrixAt(i,blastDummy.matrix);ringMesh.setColorAt(i,blastTint.setHex(0xffd08a).multiplyScalar(1-k))});
+  smokePuffs.forEach((p,i)=>{const k=p.age/p.life;blastDummy.position.set(p.x,p.y,p.z);blastDummy.rotation.set(k,k*.7,0);
+    blastDummy.scale.setScalar(p.s*(.7+2.1*k)*(k>.62?(1-k)/.38:1));blastDummy.updateMatrix();smokeMesh.setMatrixAt(i,blastDummy.matrix);smokeMesh.setColorAt(i,blastTint.setScalar(p.tone*(1-k*.55)))});
+  for(const [list,mesh]of [[firePuffs,fireMesh],[ringWaves,ringMesh],[smokePuffs,smokeMesh]]){
+    mesh.count=list.length;if(list.length){mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true}
+  }
+}
+function calmBlast(){
+  blastShake=0;blastLight.intensity=0;
+  for(const [list,mesh]of [[firePuffs,fireMesh],[ringWaves,ringMesh],[smokePuffs,smokeMesh]]){list.length=0;mesh.count=0}
+}
 let soundOn=true,audioContext=null;
 try{soundOn=localStorage.getItem('bw_sound')!=='off'}catch{}
 function soundFX(type){
@@ -4613,6 +4663,8 @@ function applyLook(dt){
 }
 function updateCamera(){
   camera.position.set(player.x,player.feet+eye-cameraRise,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
+  if(blastShake>0){const s=blastShake*blastShake;
+    camera.position.x+=Math.sin(state.elapsed*57)*s*.55;camera.position.y+=Math.sin(state.elapsed*71+1.7)*s*.46;camera.rotation.z+=Math.sin(state.elapsed*49)*s*.028}
   const kick=galloping()?4:0;
   if(Math.abs(camera.fov-70-kick)>.02){camera.fov+=(kick-(camera.fov-70))*.12;camera.updateProjectionMatrix()}
 }
@@ -5018,14 +5070,14 @@ function openJournal(){
     ['Довідник рецептів','У налаштуваннях O увімкни повний довідник. Відкрий E й наведи курсор на предмет.','R — де використовується предмет. T — як його отримати. У картці рецепта вказане робоче місце.'],
     ['Плеть для зомбі','Поклади два трав’яні волокна з диких трав над одним клубком вовни у сітці ручного крафту. Веди нею ЛКМ по зомбі.','Десять ударів поспіль перетворюють зомбі на приязну мандрівницю: Y — розмова, Shift + Y — поклик, G — осідлати. Удар будь-якою зброєю, удар у відповідь чи пауза понад сім секунд обнуляють лічильник.'],
     ['Лазери з очей','Осідлай дитину з поселення зростом нижче 0.5 блоків — зріст видно у підписі, коли наводиш на неї. Сядь верхи й тримай L.','Подвійний промінь спалює істоту по прицілу з 7 шкодою за секунду. Наведи на блок і тримай секунду — блок зникає. Вода, лава, корінь світу, машини з вмістом і редстоун не піддаються.'],
-    ['Вибуховий слон','Три удари плеттю поспіль по слону — він надувається й вибухає. Рахуються саме удари плеттю.','Куля вириває блоки завширшки сім блоків, завдає 14 шкоди та відкидає все живе в п’яти блоках. Стій далі: ближче ніж три блоки — дістанеться й тобі.'],
+    ['Вибуховий слон','Три удари плеттю поспіль по слону — він надувається й вибухає. Рахуються саме удари плеттю.','Куля вириває сферу завширшки 17 блоків, а ударна хвиля йде на 34 блоки: до 180 шкоди в центрі та все живе відлітає на 18 блоків. Стій далі: ближче ніж 13 блоків — дістанеться й тобі (14 шкоди).'],
     ['Мінітанк','Зроби транспорт за рецептом у довіднику. Постав його ПКМ на землю або рейки, потім натисни ПКМ по корпусу.','WASD — рух. Утримуй напрямок до стіни, щоб видертися. H — розгорнути або скласти гвинти. У польоті пробіл і Shift змінюють висоту. ПКМ — зійти.']
   ].map(([title,...steps])=>'<details class="lab-details"><summary>'+title+'</summary><ol>'+steps.map(t=>'<li>'+t+'</li>').join('')+'</ol></details>').join('');
   const factoryHelp='<button id="journalRed" class="ghost red-guide-link">Редстоун · схеми та механізми</button><details class="lab-details"><summary>Як запустити завод і МЕ-мережу</summary><p>1. Знайди гевею в лісі. З колоди та камінця зроби латекс, у печі з вугіллям отримай гуму.</p><p>2. Скрафти паливний генератор і дробарку. Постав їх поруч або з’єднай мідним кабелем. Подай вугілля в генератор, а руду — у дробарку. Забери пил та виплав його в електропечі.</p><p>3. Заряди істинний кварц і зроби флюїкс. Надрукуй процесори в написувачі. З’єднай МЕ-приймач, накопичувач, комірку пам’яті й термінал із живленням.</p><p>4. Запиши рецепт у терміналі шаблонів. Під’єднай процесор та молекулярний складальник, поклади складники в МЕ і замов результат у терміналі крафту.</p></details>';
   openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+guides+factoryHelp+content+'</div>');$('journalRed').onclick=openRedGuide;
 }
 function openHelp(){
-  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['L · утримуй верхи','Крихітка зростом нижче 0.5: лазери з очей палять істот і зносять блок за секунду'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ЛКМ · плеть по слону','3 удари поспіль — слон вибухає'],['ПКМ','Їжа, спорядження, магія']];
+  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['L · утримуй верхи','Крихітка зростом нижче 0.5: лазери з очей палять істот і зносять блок за секунду'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ЛКМ · плеть по слону','3 удари поспіль — вибух: куля 17 блоків, хвиля на 34'],['ПКМ','Їжа, спорядження, магія']];
   openSheet('help','Керування','Блоковий світ 3D','keys','<div class="info-body"><div class="key-grid">'+bindings.map(([k,t])=>'<div class="key-row"><kbd>'+k+'</kbd><span>'+t+'</span></div>').join('')+'</div><p style="margin-top:12px">У рюкзаку ЛКМ переносить стопку, ПКМ бере половину або кладе один предмет. Shift + клік переносить між рюкзаком і панеллю. Натисни рецепт, а потім забери результат. Верстак і піч відкриваються правою кнопкою.</p><div class="settings-row"><button class="sound"></button></div></div>');
   if(dialogType==='help'){
     const p=document.createElement('p');p.className='expedition-note';p.textContent='Після видобутку чи зустрічі з істотами підійди до предметів на землі, щоб їх підібрати. Якщо рюкзак повний, речі залишаться на місці. Імпланти встановлюють і знімають на станції імплантації. Промислові машини з’єднуються гранями й кабелями. Вода гасить полум’я. Падіння з висоти понад три блоки завдає шкоди. Після відродження шукай мітку свого рюкзака. Увімкнути політ можна у творчому режимі.';$('sheetBody').querySelector('.info-body').appendChild(p);
@@ -6343,8 +6395,8 @@ function lashWithWhip(a){
   if(a[stamp]<need){notify('Плеть · '+a[stamp]+' з '+need+(boom?' надувань слона':' ударів поспіль'));return}
   boom?detonateElephant(a):calmZombie(a);
 }
-// Three stings and the elephant has had enough of everything: crater, shockwave and a lot of ivory.
-const BOOM_R=3,BOOM_RANGE=5,BOOM_DMG=14,BOOM_PUSH=1.6,BOOM_SELF=3.4;
+// Three stings and the elephant has had enough of everything: a real crater, a wave that flattens the horizon.
+const BOOM_R=8,BOOM_RANGE=34,BOOM_DMG=180,BOOM_PUSH=18,BOOM_SELF=13;
 function detonateElephant(a){
   const center={x:Math.round(a.x),y:Math.round(a.y+1),z:Math.round(a.z)};
   hitAnimal(a,9999);
@@ -6353,11 +6405,22 @@ function detonateElephant(a){
     const x=center.x+dx,y=center.y+dy,z=center.z+dz,id=idAt(x,y,z);
     if(id&&!redImmovable(id)&&id!==RS.block)del(x,y,z);
   }
-  for(const other of [...animals])if(other!==a&&Math.hypot(other.x-center.x,other.y-center.y,other.z-center.z)<BOOM_RANGE)hitAnimal(other,BOOM_DMG,false,BOOM_PUSH);
-  if(Math.hypot(player.x-a.x,player.z-a.z)<BOOM_SELF)damage(9,'blast');
-  burst({...center,id:RS.charge});blastSound(center.x,center.y,center.z);
+  // Everything the crater left standing gets the rest: distance decides how hard.
+  for(const other of [...animals]){
+    if(other===a||other.hp<=0)continue;
+    const d=Math.hypot(other.x-center.x,other.y-center.y,other.z-center.z);if(d>=BOOM_RANGE)continue;
+    const force=1-d/BOOM_RANGE;
+    hitAnimal(other,Math.max(1,Math.round(BOOM_DMG*force)),false,0);
+    if(other.hp<=0)continue;
+    const dx=other.x-center.x,dz=other.z-center.z,l=Math.hypot(dx,dz)||1,nx=other.x+dx/l*BOOM_PUSH*force,nz=other.z+dz/l*BOOM_PUSH*force;
+    if(!solid(Math.round(nx),Math.round(other.y+.6),Math.round(nz))){other.x=nx;other.z=nz}
+  }
+  if(Math.hypot(player.x-a.x,player.z-a.z)<BOOM_SELF)damage(14,'blast');
+  for(let i=0;i<6;i++){const a2=i*1.047;burst({x:center.x+Math.cos(a2)*BOOM_R*.8,y:center.y,z:center.z+Math.sin(a2)*BOOM_R*.8,id:RS.charge})}
+  shockwave(center.x,center.y,center.z,BOOM_R);redVibration(center.x,center.y,center.z,BOOM_R*2);
+  burst({...center,id:RS.charge});blastSound(center.x,center.y,center.z);soundFX('boom');
   markGoal('boom');drawBelt();updateHud();
-  notify('Слон вибухнув · вирвано кулю діаметром '+(BOOM_R*2+1)+' блоків');
+  notify('Слон вибухнув · куля '+(BOOM_R*2+1)+' блоків завширшки · ударна хвиля на '+BOOM_RANGE+' блоків');
 }
 function calmZombie(a){
   const look=Math.min(walkerOutfits.length-1,Math.floor(noise(Math.round(a.x),Math.round(a.z),917)*walkerOutfits.length));
@@ -6880,7 +6943,7 @@ function frame(now){
   fpsFrames++;fpsClock+=Math.min(.5,(now-last)/1000);if(fpsClock>=.5){fpsLive=Math.round(fpsFrames/fpsClock);fpsFrames=0;fpsClock=0}
   last=now;
   if(view==='game'||view==='dialog'&&['device','signal'].includes(dialogType))tickRed(dt);
-  if(view!=='game'){repeatingFire=false;stopLaser()}
+  if(view!=='game'){repeatingFire=false;stopLaser();calmBlast()}
   if(view==='dialog'&&dialogType==='device')state.elapsed+=dt;
   if(view==='dialog'&&dialogType==='device'&&networkTick(dt)){const n=activeTerminal();if(n){const focused=document.activeElement;const editing=focused&&['SELECT','INPUT'].includes(focused.tagName);
     if(editing||$('labControls').contains(focused))deviceStatus(n,gridFor(n));else deviceBody(n)}}
@@ -6890,7 +6953,7 @@ function frame(now){
   if(view==='game'){
     applyLook(dt);cameraRise*=Math.exp(-dt*16);const prevX=player.x,prevZ=player.z;
     const steps=Math.max(1,Math.ceil(dt/.02));for(let i=0;i<steps;i++)physics(dt/steps);
-    updateCamera();movementSounds(Math.hypot(player.x-prevX,player.z-prevZ),dt);state.elapsed+=dt;networkTick(dt);liveSurvival(dt);if(repeatingFire&&GUNS[selectedItem()?.id]?.auto)useRanged(selectedItem().id);moveAnimals(dt,false,fuseStep);retarget();tickMine(dt);tickLaser(dt);tickShots(dt);tickChips(dt);tickCampWaves(dt);updateGlow(dt);
+    updateCamera();movementSounds(Math.hypot(player.x-prevX,player.z-prevZ),dt);state.elapsed+=dt;networkTick(dt);liveSurvival(dt);if(repeatingFire&&GUNS[selectedItem()?.id]?.auto)useRanged(selectedItem().id);moveAnimals(dt,false,fuseStep);retarget();tickMine(dt);tickLaser(dt);tickShots(dt);tickChips(dt);tickBlast(dt);tickCampWaves(dt);updateGlow(dt);
     hudClock+=dt;saveClock+=dt;shadowClock+=dt;if(hudClock>.23){hudClock=0;updateHud()}
     if(saveClock>35){saveClock=0;trySave()}
     if(shadowClock>2){shadowClock=0;renderer.shadowMap.needsUpdate=true}
