@@ -171,7 +171,8 @@ const EXTRA_ITEMS=[
   [60,'Імплант резонансу','resonator','implant'],[62,'Дикі ягоди','berries','food'],[64,'Грибна юшка','stew','food'],
   [69,'Плетене полотно','cloth','part'],[70,'Бронзова кіраса','vest','armor'],[71,'Призмовий карабін','prismgun','gun',3,160],
   [75,'Лісовий гриб','cap','food'],[76,'Лук мандрівника','bow','bow',1,90],[77,'Стріла','arrow','ammo'],
-  [80,'Руна повернення','rune','magic',2,60],[84,'Насіння','seeds','part'],[85,'Зерно','grain','part'],[86,'Корж','bread','food']
+  [80,'Руна повернення','rune','magic',2,60],[84,'Насіння','seeds','part'],[85,'Зерно','grain','part'],[86,'Корж','bread','food'],
+  [397,'Плеть','whip','melee',1,120]
 ];
 const NEW_RECIPES=[
   {out:38,n:1,p:[[34,37],[0,22]]}, {out:39,n:1,p:[[34,34],[40,40]]},
@@ -210,7 +211,8 @@ const ITEM_HINTS={
   67:'ПКМ задає місце відродження. Уночі можна проспати до ранку.',68:'Спільна для режимів скриня на 18 комірок.',70:'Одягни правою кнопкою. Послаблює удари істот.',
   71:'Витрачає два іскрозаряди на подвійний залп.',75:'Їстівний. У печі з вугіллям дає юшку.',76:'Стріляє стрілами з рюкзака.',
   78:'Освітлює печери біля гравця.',80:'Повертає до спальника або на старт за 15 мани.',81:'Посади насіння правою кнопкою.',
-  83:'Збери зерно та насіння.',84:'Посади в ріллю. Колосся дозріє за 75 ігрових секунд.',86:'Відновлює 6 ситості та 1 здоров’я.'
+  83:'Збери зерно та насіння.',84:'Посади в ріллю. Колосся дозріє за 75 ігрових секунд.',86:'Відновлює 6 ситості та 1 здоров’я.',
+  397:'ЛКМ по зомбі — удар плеттю без шкоди. Десять ударів поспіль роблять із неї приязну мандрівницю. Удар зброєю або відповідь зомбі скидає лічильник.'
 };
 const NEW_GOALS=[
  ['pebbles','Підняти камінець',34,'Шукай сірі камінці на землі. Наведи приціл і натисни ПКМ або ЛКМ.'],
@@ -381,6 +383,12 @@ function specialSprite(item){
     poly([[2,11],[6,7],[17,7],[20,5],[22,6],[21,11],[13,14],[8,14],[6,20],[3,19],[4,14]],art==='caster'?'#80634b':'#60536a');
     rect(7,7,10,4,art==='caster'?gold:'#ab8dc3');rect(16,7,5,2,'#9bd6cd');rect(6,11,4,2,'#d1c392');jewel(11,8,'#717eb1','#b2dfe5')
   }else if(art==='bow'){line([[4,3],[11,4],[17,9],[19,15],[18,21]],wood,3);line([[4,3],[18,21]],'#d0c9a5');rect(14,8,3,4,light)}
+  else if(art==='whip'){
+    // A braided coil read from above, plus the grip it is wound on.
+    const coil=[];for(let i=0;i<=24;i++){const t=i/24,r=2+t*5.6;coil.push([13+Math.cos(t*7.1)*r,11+Math.sin(t*7.1)*r*.82])}
+    line(coil,'#6b5236',3);line(coil,'#a8845a',1);line([[18,5],[22,2]],'#6b5236',2);
+    line([[2,22],[6,18],[8,15]],wood,3);line([[2,21],[6,17],[8,14]],light,1);rect(7,14,3,3,gold);
+  }
   else if(['crystal','dust','spark','charm','rune'].includes(art)){
     if(art==='dust'){for(const [x,y]of [[6,15],[11,12],[16,16],[13,7],[8,8]]){rect(x,y,4,3,'#4a89b3');rect(x,y,2,1,'#9cd6df')}}
     else if(art==='spark'){rect(7,6,10,13,'#826750');rect(8,15,8,4,gold);jewel(12,8,'#7877a9','#d7e4c1')}
@@ -639,6 +647,7 @@ function fieldGoodsSprite(id){
   return c;
 }
 addRecipe(69,[[259,259]],2,'hand');
+addRecipe(397,[[37,37],[259,0]],1,'hand');
 addRecipe(69,[[261]],2,'primitive');
 addRecipe(37,[[259]],2,'hand');
 addRecipe(77,[[34],[22],[260]],12,'bench');
@@ -997,6 +1006,8 @@ function redIntersection(n,ox,oy,oz,dx,dy,dz,min,max){
 }
 
 const isZombie=sp=>sp==='zombie'||sp==='zombieWoman';
+// The whip is the one thing that calms the undead: ten strikes in a row, no damage in between.
+const WHIP=397,WHIP_CALMS=10,WHIP_GAP=7;
 const isRuinsShooter=sp=>sp==='raider'||sp==='mujahid';
 const isHumanoid=sp=>isZombie(sp)||isRuinsShooter(sp)||sp==='skeleton';
 // Two hands and an item share a pose. Animate the pose, then connect elbows to the hands.
@@ -1519,7 +1530,8 @@ const GOALS=[...NEW_GOALS,
   ['pick','Зробити першу кирку',23,'На верстаку виклади три дошки у верхній ряд і дві палиці під середньою дошкою.'],
   ['coal','Добути вугілля',11,'Знайди камінь із темними вкрапленнями. Утримуй ліву кнопку з киркою в руці.'],
   ['iron','Виплавити залізо',29,"Кам’яною киркою добудь залізну руду. Поклади її в піч і додай вугілля."],
-  ['ironpick','Зробити залізну кирку',25,'Поєднай три злитки та дві палиці на верстаку.'],...INDUSTRY_GOALS
+  ['ironpick','Зробити залізну кирку',25,'Поєднай три злитки та дві палиці на верстаку.'],
+  ['whip','Заспокоїти зомбі плеттю',397,'Сплети плеть з двох трав’яних волокон і вовни. Десять ударів поспіль перетворюють зомбі на приязну мандрівницю.'],...INDUSTRY_GOALS
 ];
 
 const glyphs = {
@@ -2845,7 +2857,7 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
 }
 function hitAnimal(a,amount,frost=false,push=0){
   if(a.hp<=0||isResident(a.species))return;
-  a.hp-=amount;a.flash=.16;a.panic=4;if(frost)a.chill=4;
+  a.hp-=amount;a.flash=.16;a.panic=4;a.whip=0;if(frost)a.chill=4;
   if(push){const dx=a.x-player.x,dz=a.z-player.z,l=Math.hypot(dx,dz)||1,nx=a.x+dx/l*push,nz=a.z+dz/l*push;
     if(!solid(Math.round(nx),Math.round(a.y+.6),Math.round(nz))){a.x=nx;a.z=nz}}
   if(a.hp<=0){
@@ -3097,6 +3109,7 @@ function damage(amount,cause,attacker=null){
   if(HOSTILES.has(cause)&&hasImplant(98))amount=Math.max(1,Math.round(amount*.65));
   if(HOSTILES.has(cause)&&state.gear.armor)amount=Math.max(1,Math.round(amount*({70:.55,255:.35,256:.20}[state.gear.armor]||1)));
   if(attacker)markCampAttacker(attacker);
+  if(attacker?.whip)attacker.whip=0;
   state.hp=Math.max(0,state.hp-amount);lastHurt=6;const flash=$('damageFlash');flash.classList.remove('hit');void flash.offsetWidth;flash.classList.add('hit');
   if(state.hp<=0){
     const pack=deathCache();state.hp=healthMax();state.hunger=15;state.mana=Math.min(12,manaMax());state.burn=0;fireTick=hungerTick=0;
@@ -3223,9 +3236,10 @@ function primaryAction(){
   const held=ITEMS[selectedItem()?.id],id=held?.id;
   if(GUNS[id]||id===76||id===56){useRanged(id);return true}
   if(id===57||id===80){castUtility(id);return true}
-  const a=aimedCreature(id===53?3.8:3.1);
+  const a=aimedCreature(id===53?3.8:id===WHIP?4.3:3.1);
+  if(a&&isResident(a.species)){notify(SPECIES[a.species].name);return true}
+  if(id===WHIP){lashWithWhip(a);return true}
   if(a){
-    if(isResident(a.species)){notify(SPECIES[a.species].name);return true}
     if(actionDelay<=0){
       const power=id===53?9:id===52?6:held?.kind==='axe'?3:held?.kind==='knife'?2:1;
       hitAnimal(a,power+(hasImplant(93)?3:0),false,id===53?1.4:.12);wearTool(selectedItem());swing=1;actionDelay=id===53?.9:.44;soundFX('mine');drawBelt();
@@ -4409,6 +4423,27 @@ handScene.add(new THREE.HemisphereLight(0xffefce,0xb3aa8c,1.7));
 const handLight=new THREE.DirectionalLight(0xffe5c0,2);handLight.position.set(-2,3,3);handScene.add(handLight);
 const handPivot=new THREE.Group();handScene.add(handPivot);const handModels=new Map(),heldMaterial=new THREE.MeshLambertMaterial({color:0xffffff});
 let visibleItem=-1;
+function whipModel(){
+  const group=new THREE.Group(),grip=new THREE.Mesh(unitCube,fur(0x6b4b30)),knot=new THREE.Mesh(unitCube,fur(0xc9a15c));
+  grip.scale.set(.055,.055,.24);grip.position.set(0,-.02,.06);
+  knot.scale.set(.08,.07,.05);knot.position.set(0,-.02,-.07);group.add(grip,knot);
+  const lash=[];
+  for(let i=0;i<8;i++){
+    const seg=new THREE.Mesh(unitCube,fur(i<3?0x8a6238:0x513a28)),thick=.05-i*.004;
+    seg.scale.set(thick,thick,.15);group.add(seg);lash.push(seg);
+  }
+  group.userData.lash=lash;return group;
+}
+// The lash is draped while the arm winds up, snaps straight at the crack and coils back on the recoil.
+function poseWhip(group,sweep){
+  const lash=group.userData.lash;if(!lash)return;
+  const reach=Math.sin(clamp(sweep/.62,0,1)*Math.PI),coil=1-reach;
+  for(let i=0;i<lash.length;i++){
+    const u=(i+1)/lash.length,seg=lash[i];
+    seg.position.set(Math.sin(u*2.3)*.15*coil,-.03+Math.sin(u*Math.PI)*.13*coil-u*.05*reach,-.10-u*(.14+reach*.74));
+    seg.rotation.set(-.5*coil,Math.cos(u*2.3)*.6*coil,0);
+  }
+}
 function makeHeld(id){
   const group=new THREE.Group();
   if(!id){
@@ -4416,6 +4451,7 @@ function makeHeld(id){
     palm.scale.set(.14,.17,.22);palm.position.set(0,.04,0);sleeve.scale.set(.16,.18,.28);sleeve.position.z=.15;group.add(palm,sleeve);return group;
   }
   const item=ITEMS[id];if(GUNS[id])return gunModel(id);
+  if(item.art==='whip')return whipModel();
   if(modelBoxes[id]){
     const buf=emptyBuffer();detailMesh(buf,0,0,0,modelBoxes[id]);
     const mesh=new THREE.Mesh(meshGeo(buf),terrainMats[0]);mesh.scale.setScalar(.33);mesh.rotation.set(.17,-.45,-.08);group.add(mesh);
@@ -4434,9 +4470,10 @@ function renderHeld(dt){
   const id=selectedItem()?.id||0;
   if(id!==visibleItem){handPivot.clear();if(!handModels.has(id))handModels.set(id,makeHeld(id));handPivot.add(handModels.get(id));visibleItem=id}
   swing=Math.max(0,swing-dt*3.8);
-  const arc=Math.sin(swing*Math.PI);
+  const arc=Math.sin(swing*Math.PI),lash=id===WHIP;
   handPivot.position.set(handCam.aspect*.37-.067*arc+.008*Math.sin(walkCycle),-.32+.07*arc+.009*Math.cos(walkCycle*2),-.90-.05*arc);
-  handPivot.rotation.set(-.05+.4*arc,.1,-.10+.22*arc);
+  handPivot.rotation.set(-.05+(lash?1.15:.4)*arc,.1,-.10+(lash?.46:.22)*arc);
+  if(lash)poseWhip(handModels.get(id),1-swing);
   renderer.clearDepth();renderer.render(handScene,handCam);
 }
 // Shader-pack look: the world renders into an off-screen target, a bright pass plus a separable
@@ -4548,7 +4585,7 @@ function soundFX(type){
   if(!soundOn)return;
   const tones={boom:[106,32,.53,'sine'],unfold:[420,96,.23,'triangle'],mount:[244,410,.13,'sine'],dismount:[350,220,.09,'sine'],
     woodstep:[130,73,.055,'triangle'],rockstep:[195,80,.043,'square'],grassstep:[95,50,.05,'triangle'],hoof:[168,64,.085,'triangle'],
-    jump:[190,285,.085,'sine'],land:[96,46,.10,'triangle'],chirp:[1280,1990,.11,'sine'],wing:[207,120,.09,'triangle'],rattle:[350,190,.06,'square'],growl:[92,56,.27,'sawtooth'],shot:[412,75,.12,'triangle'],spell:[420,880,.22,'sine'],mine:[133,68,.085,'triangle'],place:[158,86,.065,'triangle'],craft:[570,820,.13,'sine'],kiln:[275,520,.22,'sine'],tap:[300,255,.04,'sine'],break:[163,68,.2,'sawtooth']};
+    jump:[190,285,.085,'sine'],land:[96,46,.10,'triangle'],chirp:[1280,1990,.11,'sine'],wing:[207,120,.09,'triangle'],rattle:[350,190,.06,'square'],growl:[92,56,.27,'sawtooth'],shot:[412,75,.12,'triangle'],spell:[420,880,.22,'sine'],mine:[133,68,.085,'triangle'],place:[158,86,.065,'triangle'],craft:[570,820,.13,'sine'],kiln:[275,520,.22,'sine'],tap:[300,255,.04,'sine'],break:[163,68,.2,'sawtooth'],lash:[920,120,.07,'square']};
   try{
     const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
     audioContext||=new Audio();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
@@ -4676,7 +4713,7 @@ function retarget(){
   if(aimed&&redBlocks[aimed.b.id])label+=redInfo(redAt(aimed.b.x,aimed.b.y,aimed.b.z));
   const creature=aimedCreature(aimed?Math.min(aimed.dist,10):10);
   const canTalk=creature?.species==='kindWalker'&&animalDistance(creature,eyePoint(),eyeRay(),4)<4;
-  if(creature){label=(creature.species==='campChild'?childName(creature.id):SPECIES[creature.species].name)+(creature.species==='kindWalker'?(canTalk?(coarse?' · Поговорити':' · Y — поговорити'):' · підійди ближче'):'')+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':HOSTILES.has(creature.species)?' · '+Math.ceil(creature.hp)+' ❤':'');selection.visible=false}
+  if(creature){label=(creature.species==='campChild'?childName(creature.id):SPECIES[creature.species].name)+(creature.species==='kindWalker'?(canTalk?(coarse?' · Поговорити':' · Y — поговорити'):' · підійди ближче'):'')+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':HOSTILES.has(creature.species)?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.whip?' · плеть '+creature.whip+'/'+WHIP_CALMS:'')):'');selection.visible=false}
   const canRide=!!creature&&creature.dayExit==null&&animalDistance(creature,eyePoint(),eyeRay(),4.5)<4.5;
   if(ride)label=SPECIES[ride.species].name+' · G — злізти · Ctrl — галоп';
   else if(canRide)label+=' · G — осідлати';
@@ -4976,13 +5013,14 @@ function openJournal(){
     ['IndustrialCraft · перша лінія','Зроби гуму з латексу, підготуй кабель, паливний генератор та дробарку. Розмісти машини поруч або з’єднай кабелем.','Додай паливо в генератор та руду в дробарку. Забери пил і передай його в електропіч. Якщо робота зупинилася, перевір запас енергії та вхід машини.'],
     ['Applied Energistics · МЕ-мережа','Підведи живлення до МЕ-приймача. Приєднай накопичувач та термінал і встав комірку пам’яті.','Відкрий термінал, поклади предмети й перевір їхню кількість. Для автокрафту запиши рецепт у шаблон, додай процесор і складальник та замов предмет.'],
     ['Довідник рецептів','У налаштуваннях O увімкни повний довідник. Відкрий E й наведи курсор на предмет.','R — де використовується предмет. T — як його отримати. У картці рецепта вказане робоче місце.'],
+    ['Плеть для зомбі','Поклади два трав’яні волокна з диких трав над одним клубком вовни у сітці ручного крафту. Веди нею ЛКМ по зомбі.','Десять ударів поспіль перетворюють зомбі на приязну мандрівницю: Y — розмова, Shift + Y — поклик, G — осідлати. Удар будь-якою зброєю, удар у відповідь чи пауза понад сім секунд обнуляють лічильник.'],
     ['Мінітанк','Зроби транспорт за рецептом у довіднику. Постав його ПКМ на землю або рейки, потім натисни ПКМ по корпусу.','WASD — рух. Утримуй напрямок до стіни, щоб видертися. H — розгорнути або скласти гвинти. У польоті пробіл і Shift змінюють висоту. ПКМ — зійти.']
   ].map(([title,...steps])=>'<details class="lab-details"><summary>'+title+'</summary><ol>'+steps.map(t=>'<li>'+t+'</li>').join('')+'</ol></details>').join('');
   const factoryHelp='<button id="journalRed" class="ghost red-guide-link">Редстоун · схеми та механізми</button><details class="lab-details"><summary>Як запустити завод і МЕ-мережу</summary><p>1. Знайди гевею в лісі. З колоди та камінця зроби латекс, у печі з вугіллям отримай гуму.</p><p>2. Скрафти паливний генератор і дробарку. Постав їх поруч або з’єднай мідним кабелем. Подай вугілля в генератор, а руду — у дробарку. Забери пил та виплав його в електропечі.</p><p>3. Заряди істинний кварц і зроби флюїкс. Надрукуй процесори в написувачі. З’єднай МЕ-приймач, накопичувач, комірку пам’яті й термінал із живленням.</p><p>4. Запиши рецепт у терміналі шаблонів. Під’єднай процесор та молекулярний складальник, поклади складники в МЕ і замов результат у терміналі крафту.</p></details>';
   openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+guides+factoryHelp+content+'</div>');$('journalRed').onclick=openRedGuide;
 }
 function openHelp(){
-  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ПКМ','Їжа, спорядження, магія']];
+  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ПКМ','Їжа, спорядження, магія']];
   openSheet('help','Керування','Блоковий світ 3D','keys','<div class="info-body"><div class="key-grid">'+bindings.map(([k,t])=>'<div class="key-row"><kbd>'+k+'</kbd><span>'+t+'</span></div>').join('')+'</div><p style="margin-top:12px">У рюкзаку ЛКМ переносить стопку, ПКМ бере половину або кладе один предмет. Shift + клік переносить між рюкзаком і панеллю. Натисни рецепт, а потім забери результат. Верстак і піч відкриваються правою кнопкою.</p><div class="settings-row"><button class="sound"></button></div></div>');
   if(dialogType==='help'){
     const p=document.createElement('p');p.className='expedition-note';p.textContent='Після видобутку чи зустрічі з істотами підійди до предметів на землі, щоб їх підібрати. Якщо рюкзак повний, речі залишаться на місці. Імпланти встановлюють і знімають на станції імплантації. Промислові машини з’єднуються гранями й кабелями. Вода гасить полум’я. Падіння з висоти понад три блоки завдає шкоди. Після відродження шукай мітку свого рюкзака. Увімкнути політ можна у творчому режимі.';$('sheetBody').querySelector('.info-body').appendChild(p);
@@ -6284,6 +6322,27 @@ function setWalkerOrder(a,order){
 }
 function rememberWalker(a){
   a.order||='wander';riddenPlaces.set(a.id,rideSnapshot(a));trySave();
+}
+function lashWithWhip(a){
+  if(actionDelay>0)return;
+  // The crack is heard through voice/a.mp3 first, so the clip only has to be dropped into voice/.
+  swing=1;actionDelay=.46;gameClip('a',.9,()=>soundFX('lash'));drawBelt();
+  if(!a)return;
+  if(!isZombie(a.species)){a.panic=4;return}
+  a.whip=state.elapsed-(a.whipAt||-99)>WHIP_GAP?1:(a.whip||0)+1;a.whipAt=state.elapsed;a.flash=.14;
+  wearTool(selectedItem());drawBelt();
+  if(a.whip<WHIP_CALMS){notify('Плеть · '+a.whip+' з '+WHIP_CALMS+' ударів поспіль');return}
+  calmZombie(a);
+}
+function calmZombie(a){
+  const look=Math.min(walkerOutfits.length-1,Math.floor(noise(Math.round(a.x),Math.round(a.z),917)*walkerOutfits.length));
+  a.species='kindWalker';a.look=look;a.flower=0;a.hp=SPECIES.kindWalker.hp;
+  delete a.dayExit;delete a.whip;delete a.whipAt;
+  a.strike=0;a.panic=0;a.chill=0;a.flash=.5;a.seated=0;a.peekLift=0;
+  Object.assign(a,modelAnimal('kindWalker',look,false,0));
+  setWalkerOrder(a,'wander');rememberWalker(a);moveAnimals(0);
+  markGoal('whip');soundFX('mount');drawBelt();updateHud();
+  notify('Зомбі заспокоїлась · поруч «'+SPECIES.kindWalker.name+'» · Y — поговорити');
 }
 function walkerCanGather(a){
   return a.species==='kindWalker'&&a.gather&&a.order==='follow'&&a.hp>0&&a!==ride&&

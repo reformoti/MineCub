@@ -79,3 +79,55 @@ test('the gallop is announced on the mount and documented in the help sheet',()=
   assert.match(html,/data-move="ControlLeft" id="rideGallop"/,'touch players need a gallop button too');
   assert.match(game,/\$\('rideGallop'\)\.hidden=!coarse\|\|!ride;/);
 });
+
+test('the whip is a crafted tool of two grass fibers and one wool',()=>{
+  assert.match(game,/\[397,'Плеть','whip','melee',1,120\]/);
+  assert.match(game,/addRecipe\(397,\[\[37,37\],\[259,0\]\],1,'hand'\)/,'two fibers over one wool, by hand');
+  assert.match(game,/const WHIP=397,WHIP_CALMS=10,WHIP_GAP=7/);
+  assert.match(game,/const addRecipe=\(out,p,n=1,station='bench'\)/);
+  assert.match(game,/397:'ЛКМ по зомбі — удар плеттю без шкоди\./,'the book has to explain the lash');
+});
+
+test('ten lashes in a row calm a zombie and every other blow resets them',()=>{
+  const lash=/function lashWithWhip\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.ok(!lash.includes('hitAnimal'),'the whip must never wound the zombie it is calming');
+  assert.match(lash,/if\(!isZombie\(a\.species\)\)\{a\.panic=4;return\}/,'other creatures only get startled');
+  assert.match(lash,/a\.whip=state\.elapsed-\(a\.whipAt\|\|-99\)>WHIP_GAP\?1:\(a\.whip\|\|0\)\+1/,'a pause restarts the count');
+  assert.match(lash,/if\(a\.whip<WHIP_CALMS\)\{notify\(/);
+  assert.match(lash,/wearTool\(selectedItem\(\)\)/);
+  assert.match(lash,/calmZombie\(a\)/);
+  const calm=/function calmZombie\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(calm,/a\.species='kindWalker'/);
+  assert.match(calm,/Object\.assign\(a,modelAnimal\('kindWalker',look,false,0\)\)/,'the calm walker needs her own rig');
+  assert.match(calm,/Math\.min\(walkerOutfits\.length-1,Math\.floor\(noise\(/,'the outfit index stays inside the wardrobe');
+  assert.match(calm,/delete a\.dayExit/,'a calmed zombie must not leave with the dawn');
+  assert.match(calm,/setWalkerOrder\(a,'wander'\);rememberWalker\(a\)/,'she is remembered so she survives the chunk stream');
+  assert.match(calm,/markGoal\('whip'\)/);
+  assert.match(game,/a\.hp-=amount;a\.flash=\.16;a\.panic=4;a\.whip=0/,'a weapon blow breaks the streak');
+  assert.match(game,/if\(attacker\?\.whip\)attacker\.whip=0/,'being struck back breaks the streak');
+  const primary=/function primaryAction\(\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(primary,/aimedCreature\(id===53\?3\.8:id===WHIP\?4\.3:3\.1\)/,'a lash reaches further than a sword');
+  assert.match(primary,/if\(id===WHIP\)\{lashWithWhip\(a\);return true\}/);
+});
+
+test('each lash sounds through voice/a.mp3 and swings its own lash model',()=>{
+  const lash=/function lashWithWhip\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(lash,/gameClip\('a',\.9,\(\)=>soundFX\('lash'\)\)/,'voice/a.mp3 with the synth crack as its stand-in');
+  assert.match(game,/const clip=new window\.Audio\('voice\/'\+name\+'\.mp3'\)/);
+  assert.match(game,/lash:\[920,120,\.07,'square'\]/);
+  assert.match(game,/if\(item\.art==='whip'\)return whipModel\(\)/);
+  const pose=/function poseWhip\(group,sweep\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(pose,/Math\.sin\(clamp\(sweep\/\.62,0,1\)\*Math\.PI\)/,'the lash snaps out mid-swing and coils back');
+  assert.match(pose,/group\.userData\.lash;if\(!lash\)return;/);
+  const held=/function renderHeld\(dt\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(held,/const arc=Math\.sin\(swing\*Math\.PI\),lash=id===WHIP/);
+  assert.match(held,/\(lash\?1\.15:\.4\)\*arc/,'the arm swings wider with a whip');
+  assert.match(held,/if\(lash\)poseWhip\(handModels\.get\(id\),1-swing\)/);
+});
+
+test('the lash is documented and journalled',()=>{
+  assert.match(game,/\['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'\]/);
+  assert.match(game,/\['whip','Заспокоїти зомбі плеттю',397,/);
+  assert.match(game,/'Плеть для зомбі'/);
+  assert.match(game,/creature\.whip\?' · плеть '\+creature\.whip\+'\/'\+WHIP_CALMS:/,'the target shows how many lashes are left');
+});
