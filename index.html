@@ -658,7 +658,8 @@ const CREATURE_LOOT={
   boar:[[367,1,2],[261,1,1]],
   sheep:[[259,1,3],[262,1,1]],bird:[[260,1,3]],hare:[[262,1,1]],
   fox:[[261,1,1]],stag:[[261,1,2],[262,1,2]],giraffe:[[261,1,2]],elephant:[[261,2,3]],
-  zombie:[[37,1,3]],skeleton:[[264,1,2],[77,1,3]],raider:[[55,2,4]],wisp:[[51,1,3]]
+  zombie:[[37,1,3]],skeleton:[[264,1,2],[77,1,3]],raider:[[55,2,4]],wisp:[[51,1,3]],
+  smuggler:[[55,1,3],[266,2,4],[305,1,1],[29,1,2]]
 };
 
 // IDs are stable because chunks and exported worlds both store them.
@@ -1533,7 +1534,8 @@ const GOALS=[...NEW_GOALS,
   ['iron','Виплавити залізо',29,"Кам’яною киркою добудь залізну руду. Поклади її в піч і додай вугілля."],
   ['ironpick','Зробити залізну кирку',25,'Поєднай три злитки та дві палиці на верстаку.'],
   ['whip','Заспокоїти зомбі плеттю',397,'Сплети плеть з двох трав’яних волокон і вовни. Десять ударів поспіль перетворюють зомбі на приязну мандрівницю.'],
-  ['boom','Понадути слона плеттю',397,'Три удари плеттю поспіль по слону — і він вибухає, вириваючи кулю завширшки сімнадцять блоків.'],...INDUSTRY_GOALS
+  ['boom','Понадути слона плеттю',397,'Три удари плеттю поспіль по слону — і він вибухає, вириваючи кулю завширшки сімнадцять блоків.'],
+  ['caravan','Розібрати караван-пиньяту',305,'Ішак-контрабандист час від часу пробігає крізь карту. Збий усі три паперові зірки, перш ніж він зникне за горизонтом.'],...INDUSTRY_GOALS
 ];
 
 const glyphs = {
@@ -2564,7 +2566,8 @@ const SPECIES={
  giraffe:{name:'Жирафа',hp:18,h:4,r:.74,speed:.57},elephant:{name:'Слон',hp:30,h:2.95,r:1.15,speed:.43},
  bird:{name:'Блакитна сиворакша',hp:4,h:.55,r:.35,speed:2.7},fox:{name:'Лисиця',hp:7,h:.86,r:.42,speed:.86},
  sheep:{name:'Вівця',hp:10,h:1.15,r:.58,speed:.52},hare:{name:'Заєць',hp:5,h:.65,r:.34,speed:.96},
- stag:{name:'Олень',hp:13,h:2.05,r:.66,speed:.72},wisp:{name:'Сутінковий вогник',hp:14,h:1.35,r:.68,speed:1.65}
+ stag:{name:'Олень',hp:13,h:2.05,r:.66,speed:.72},wisp:{name:'Сутінковий вогник',hp:14,h:1.35,r:.68,speed:1.65},
+ smuggler:{name:'Ішак-контрабандист',hp:34,h:1.95,r:.7,speed:5.2}
 };
 const skins={},skinBatches={},furMats={};
 const fur=color=>furMats[color]||=(new THREE.MeshLambertMaterial({color}));
@@ -2598,12 +2601,12 @@ for(const [name,mat]of Object.entries({plain:skinMaterial,...skins})){
 }
 let animals=[],faunaCell='',faunaCheck=0;
 const absentUntil=new Map();
-function clearEcology(){invalidateCampPaths();clearCampWaves();clearTravel();animals=[];absentUntil.clear();faunaCell='';faunaCheck=0;for(const m of Object.values(skinBatches))m.count=0}
+function clearEcology(){invalidateCampPaths();clearCampWaves();clearTravel();caravanTrack(false);smugglerClock=60;animals=[];absentUntil.clear();faunaCell='';faunaCheck=0;for(const m of Object.values(skinBatches))m.count=0}
 function modelAnimal(spec,variant=0,compact=false,flower=0){
   const group=new THREE.Group(),parts=[],legs=[],ears=[],wings=[],trunk=[],orbit=[];
   function joint(parent,x,y,z){const n=new THREE.Group();n.position.set(x,y,z);parent.add(n);return n}
   function box(parent,size,pos,color,skin='plain'){
-    const n=new THREE.Object3D();n.position.set(...pos);n.scale.set(...size);parent.add(n);parts.push({node:n,skin,color:new THREE.Color(color)});return n;
+    const n=new THREE.Object3D();n.position.set(...pos);n.scale.set(...size);parent.add(n);parts.push({node:n,skin,color:new THREE.Color(color),hue:(parts.length%9)/9});return n;
   }
   const P=(sx,sy,sz,x,y,z,col,skin='plain',p=group)=>box(p,[sx,sy,sz],[x,y,z],col,skin);
   const head=joint(group,0,0,0),neck=joint(group,0,0,0),tail=joint(group,0,0,0);
@@ -2617,6 +2620,7 @@ function modelAnimal(spec,variant=0,compact=false,flower=0){
   if(isResident(spec)){bodyNode=(compact?compactResidentRig:residentRig)(spec,variant,P,joint,group,head,legs,ears)}
   else if(spec==='kindWalker'){bodyNode=mintWanderer(P,joint,group,head,legs,ears,variant,flower)}
   else if(spec==='skyPony'){bodyNode=ponyRig(variant,P,joint,group,head,tail,legs,wings)}
+  else if(spec==='smuggler'){bodyNode=smugglerRig(variant,P,joint,group,head,tail,legs,ears,orbit)}
   else if(spec==='echo'){bodyNode=echoRig(P,joint,group,head,wings,orbit)}
   else if(isHumanoid(spec)){bodyNode=hostileRig(spec,P,joint,group,head,legs,ears)}else if(spec==='giraffe'){
     bodyNode=P(.90,.80,1.60,0,1.64,0,'#fff3cf','giraffe');legsFor(.32,1.34,.54,.19,'#f0ca81','#6a513b','giraffe');
@@ -2733,6 +2737,8 @@ function syncFauna(force=false){
     }
   }
   if(night){offer('home:echo','echo',10,-13,1);offer('home:zw','zombieWoman',-8,-12,1);offer('home:zm','zombie',11,6,1)}
+  // A caravan already on the road finishes its crossing: neither the arrival ring nor the render reach swallows it mid-run.
+  for(const a of animals)if(a.species==='smuggler'&&a.hp>0)candidates.push({id:a.id,species:a.species,x:a.x,z:a.z,scale:a.scale,look:a.look,foot:a.y,distance:Math.hypot(a.x-player.x,a.z-player.z)});
   offerCampResidents(offer);
   for(const rec of riddenPlaces.values()){
     const a=ride?.id===rec.id?ride:rec;
@@ -2742,7 +2748,10 @@ function syncFauna(force=false){
     offer(rec.id,rec.species,a.x,a.z,rec.scale,rec.look,a.y,true);
   }
   for(const s of redSummons.values())offer(s.key,s.spec,s.x,s.z,1);
-  candidates.sort((a,b)=>Number(b.id===(ride?.id??resumeRide))-Number(a.id===(ride?.id??resumeRide))||Number(redSummons.has(b.id)||isResident(b.species))-Number(redSummons.has(a.id)||isResident(a.species))||Number(present.has(b.id))-Number(present.has(a.id))||a.distance-b.distance);const old=new Map(animals.map(a=>[a.id,a]));const next=[];let wildCount=0;
+  // A caravan can be offered twice (it is alive and you may have rode it), and one donkey may only exist once.
+  const offered=new Set();
+  for(let i=candidates.length-1;i>=0;i--)if(offered.has(candidates[i].id))candidates.splice(i,1);else offered.add(candidates[i].id);
+  candidates.sort((a,b)=>Number(b.id===(ride?.id??resumeRide))-Number(a.id===(ride?.id??resumeRide))||Number(b.species==='smuggler')-Number(a.species==='smuggler')||Number(redSummons.has(b.id)||isResident(b.species))-Number(redSummons.has(a.id)||isResident(a.species))||Number(present.has(b.id))-Number(present.has(a.id))||a.distance-b.distance);const old=new Map(animals.map(a=>[a.id,a]));const next=[];let wildCount=0;
   for(const s of candidates){
     const resident=isResident(s.species);
     if(!resident&&wildCount>=35&&!riddenPlaces.has(s.id))continue;
@@ -2777,7 +2786,7 @@ function animalBatches(){
     a.group.updateMatrixWorld(true);
     for(const p of a.parts){
       const m=batchWithRoom(p.skin),i=m.count++;batchMatrix.copy(p.node.matrixWorld);batchMatrix.elements[12]-=ox;batchMatrix.elements[14]-=oz;m.setMatrixAt(i,batchMatrix);
-      mixColor.copy(p.color);if(a.glow)mixColor.lerp(echoWhite,a.glow);if(a.chill>0)mixColor.lerp(iceColor,.48);if(a.flash>0)mixColor.lerp(paleColor,.7);m.setColorAt(i,mixColor);
+      mixColor.copy(p.color);if(a.rainbow>0)mixColor.setHSL((state.elapsed*.55+p.hue)%1,.7,.6);if(a.glow)mixColor.lerp(echoWhite,a.glow);if(a.chill>0)mixColor.lerp(iceColor,.48);if(a.flash>0)mixColor.lerp(paleColor,.7);m.setColorAt(i,mixColor);
     }
   }
   drawCampExtras(ox,oz);
@@ -2787,13 +2796,25 @@ function createAnimals(){faunaCell='';syncFauna(true);moveAnimals(0)}
 function moveAnimals(dt,ambient=false,fuseStep=dt){
   if(!ambient)beginCampPaths();
   faunaCheck-=dt;if(faunaCheck<=0||lastNight!==nightTime()){syncFauna(true);faunaCheck=2.2}
+  // The caravan is an event, not a spawn table: it crosses once in a while and always finishes the road it started.
+  if(!ambient&&dt>0){
+    smugglerClock-=dt;
+    if(smugglerClock<=0){
+      smugglerClock=SMUGGLER_EVERY[0]+Math.random()*(SMUGGLER_EVERY[1]-SMUGGLER_EVERY[0]);
+      sendSmuggler();
+    }
+    if(!animals.some(a=>a.species==='smuggler'))caravanTrack(false);
+  }
   for(const a of animals){
     if(a.hp<=0)continue;
     const sp=a.species,def=SPECIES[sp];a.clock+=dt;a.phase+=dt;a.flash=Math.max(0,a.flash-dt);a.chill=Math.max(0,a.chill-dt);a.panic=Math.max(0,a.panic-dt);a.strike=Math.max(0,a.strike-dt);
+    if(dt>0&&a.knock>0){a.knock=Math.max(0,a.knock-dt);if(!a.knock)a.group.rotation.z=0}
+    if(dt>0&&a.rainbow>0){a.rainbow=Math.max(0,a.rainbow-dt);if(!a.rainbow)unwindRainbow(a)}
     const t=a.phase,dist=Math.hypot(player.x-a.x,player.z-a.z);
     let moving=(Math.sin(t*.64+a.homeX)>.01||a.panic>0),yaw=a.heading;
     if(a.dayExit!=null){yaw=leaveAtDawn(a,dt,ambient)}
     else if(a===ride){yaw=mountPose(a)}
+    else if(a.knock>0){yaw=lieDown(a)}
     else if(isResident(sp)){yaw=moveResident(a,dt,ambient)}
     else if(sp==='kindWalker'){
       const dancing=state.elapsed<(a.danceUntil||0),five=state.elapsed<(a.fiveUntil||0);
@@ -2823,6 +2844,7 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
         }else{arm.rotation.x=walking?(i?-1:1)*.25*Math.sin(t*7):-.12;arm.rotation.z=0}
       });
     }
+    else if(sp==='smuggler'){yaw=moveSmuggler(a,dt,ambient)}
     else if(sp==='skyPony'){yaw=movePony(a,dt)}
     else if(sp==='echo'){yaw=moveEcho(a,dt,ambient,fuseStep)}
     else if(isHumanoid(sp)){yaw=moveHostile(a,dt,ambient)}else if(sp==='bird'){
@@ -2870,6 +2892,7 @@ function hitAnimal(a,amount,frost=false,push=0,soothe=false){
   if(a.hp<=0){
     if(ride===a)unseat(true);if(a.clip)cancelEcho(a);riddenPlaces.delete(a.id);
     if(!redSummons.delete(a.id))absentUntil.set(a.id,state.elapsed+360);animals=animals.filter(other=>other!==a);
+    if(a.species==='smuggler')spillCargo(a);
     spillCreature(a);
     animalBatches();
   }
@@ -3244,6 +3267,8 @@ function primaryAction(){
   if(GUNS[id]||id===76||id===56){useRanged(id);return true}
   if(id===57||id===80){castUtility(id);return true}
   const a=aimedCreature(id===53?3.8:id===WHIP?4.3:3.1);
+  // His cargo is the point of the encounter: a strike on the donkey tears a piñata off, not the donkey.
+  if(a&&a.species==='smuggler'){smashPinata(a);return true}
   if(a&&isResident(a.species)){notify(SPECIES[a.species].name);return true}
   if(id===WHIP){lashWithWhip(a);return true}
   if(a){
@@ -4638,7 +4663,7 @@ function soundFX(type){
   if(!soundOn)return;
   const tones={boom:[106,32,.53,'sine'],unfold:[420,96,.23,'triangle'],mount:[244,410,.13,'sine'],dismount:[350,220,.09,'sine'],
     woodstep:[130,73,.055,'triangle'],rockstep:[195,80,.043,'square'],grassstep:[95,50,.05,'triangle'],hoof:[168,64,.085,'triangle'],
-    laser:[1560,300,.16,'sawtooth'],
+    laser:[1560,300,.16,'sawtooth'],bray:[286,120,.34,'sawtooth'],knock:[118,58,.17,'triangle'],pinata:[720,180,.16,'square'],
     jump:[190,285,.085,'sine'],land:[96,46,.10,'triangle'],chirp:[1280,1990,.11,'sine'],wing:[207,120,.09,'triangle'],rattle:[350,190,.06,'square'],growl:[92,56,.27,'sawtooth'],shot:[412,75,.12,'triangle'],spell:[420,880,.22,'sine'],mine:[133,68,.085,'triangle'],place:[158,86,.065,'triangle'],craft:[570,820,.13,'sine'],kiln:[275,520,.22,'sine'],tap:[300,255,.04,'sine'],break:[163,68,.2,'sawtooth'],lash:[920,120,.07,'square']};
   try{
     const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
@@ -4683,7 +4708,10 @@ function physics(dt){
   player.yaw-=turn*dt*1.8;player.pitch=clamp(player.pitch+tilt*dt*1.3,-1.52,1.52);
   if(ride){driveMount(dt);return}
   if(redRide){return}
-  const fwd=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0),side=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0);
+  // Run over by the caravan and your legs stop listening for a moment; gravity and jumping still work.
+  if(player.stumble>0)player.stumble=Math.max(0,player.stumble-dt);
+  const steady=player.stumble>0?0:1;
+  const fwd=((keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0))*steady,side=((keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0))*steady;
   const len=Math.hypot(fwd,side)||1,shift=keys.has('ShiftLeft')||keys.has('ShiftRight'),speed=(shift&&!state.flying&&state.hunger>1?7.8:4.8)*(hasImplant(89)?1.30:hasImplant(91)&&waterAtFeet(player.x,player.feet,player.z)?1.55:1);
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
   const dx=(fx*fwd+rx*side)*speed*dt/len,dz=(fz*fwd+rz*side)*speed*dt/len;
@@ -4769,7 +4797,7 @@ function retarget(){
   if(aimed&&redBlocks[aimed.b.id])label+=redInfo(redAt(aimed.b.x,aimed.b.y,aimed.b.z));
   const creature=aimedCreature(aimed?Math.min(aimed.dist,10):10);
   const canTalk=creature?.species==='kindWalker'&&animalDistance(creature,eyePoint(),eyeRay(),4)<4;
-  if(creature){label=(creature.species==='campChild'?childName(creature.id):SPECIES[creature.species].name)+(creature.species==='kindWalker'?(canTalk?(coarse?' · Поговорити':' · Y — поговорити'):' · підійди ближче'):'')+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':creature.species==='elephant'?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.boom?' · надувся '+creature.boom+'/'+WHIP_BOOMS:'')):HOSTILES.has(creature.species)?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.whip?' · плеть '+creature.whip+'/'+WHIP_CALMS:'')):'');selection.visible=false}
+  if(creature){label=(creature.species==='campChild'?childName(creature.id):SPECIES[creature.species].name)+(creature.species==='kindWalker'?(canTalk?(coarse?' · Поговорити':' · Y — поговорити'):' · підійди ближче'):'')+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':creature.species==='smuggler'?(' · пиньят '+Math.max(0,SMUGGLER_PINATAS-creature.broken)+' з '+SMUGGLER_PINATAS+' · ЛКМ — збити'):creature.species==='elephant'?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.boom?' · надувся '+creature.boom+'/'+WHIP_BOOMS:'')):HOSTILES.has(creature.species)?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.whip?' · плеть '+creature.whip+'/'+WHIP_CALMS:'')):'');selection.visible=false}
   const canRide=!!creature&&creature.dayExit==null&&animalDistance(creature,eyePoint(),eyeRay(),4.5)<4.5;
   if(ride)label=SPECIES[ride.species].name+' · G — злізти · Ctrl — галоп'+(tinyRider()?' · L — лазери з очей':'');
   else if(canRide)label+=' · G — осідлати';
@@ -5072,13 +5100,14 @@ function openJournal(){
     ['Плеть для зомбі','Поклади два трав’яні волокна з диких трав над одним клубком вовни у сітці ручного крафту. Веди нею ЛКМ по зомбі.','Десять ударів поспіль перетворюють зомбі на приязну мандрівницю: Y — розмова, Shift + Y — поклик, G — осідлати. Удар будь-якою зброєю, удар у відповідь чи пауза понад сім секунд обнуляють лічильник.'],
     ['Лазери з очей','Осідлай дитину з поселення зростом нижче 0.5 блоків — зріст видно у підписі, коли наводиш на неї. Сядь верхи й тримай L.','Подвійний промінь спалює істоту по прицілу з 7 шкодою за секунду. Наведи на блок і тримай секунду — блок зникає. Вода, лава, корінь світу, машини з вмістом і редстоун не піддаються.'],
     ['Вибуховий слон','Три удари плеттю поспіль по слону — він надувається й вибухає. Рахуються саме удари плеттю.','Куля вириває сферу завширшки 17 блоків, а ударна хвиля йде на 34 блоки: до 180 шкоди в центрі та все живе відлітає на 18 блоків. Стій далі: ближче ніж 13 блоків — дістанеться й тобі (14 шкоди).'],
+    ['Караван-пиньята','Час від часу поперек карти пробігає ішак-контрабандист, увешаний паперовими пиньятами, коврами та ящиками динаміту. Почуєш крики й музику — вибігай на дорогу.','ЛКМ по ішаку збиває по одній пиньяті з трьох. Розіб’єш усі — сиплеться дощ бонусів, а нерідко всі ворожі істоти в 40 блоках на 75 секунд стають радужними поні. Сам ішак нікого не атакує, але збиває з ніг усе живе на дорозі — стрибай з-під копит.'],
     ['Мінітанк','Зроби транспорт за рецептом у довіднику. Постав його ПКМ на землю або рейки, потім натисни ПКМ по корпусу.','WASD — рух. Утримуй напрямок до стіни, щоб видертися. H — розгорнути або скласти гвинти. У польоті пробіл і Shift змінюють висоту. ПКМ — зійти.']
   ].map(([title,...steps])=>'<details class="lab-details"><summary>'+title+'</summary><ol>'+steps.map(t=>'<li>'+t+'</li>').join('')+'</ol></details>').join('');
   const factoryHelp='<button id="journalRed" class="ghost red-guide-link">Редстоун · схеми та механізми</button><details class="lab-details"><summary>Як запустити завод і МЕ-мережу</summary><p>1. Знайди гевею в лісі. З колоди та камінця зроби латекс, у печі з вугіллям отримай гуму.</p><p>2. Скрафти паливний генератор і дробарку. Постав їх поруч або з’єднай мідним кабелем. Подай вугілля в генератор, а руду — у дробарку. Забери пил та виплав його в електропечі.</p><p>3. Заряди істинний кварц і зроби флюїкс. Надрукуй процесори в написувачі. З’єднай МЕ-приймач, накопичувач, комірку пам’яті й термінал із живленням.</p><p>4. Запиши рецепт у терміналі шаблонів. Під’єднай процесор та молекулярний складальник, поклади складники в МЕ і замов результат у терміналі крафту.</p></details>';
   openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+guides+factoryHelp+content+'</div>');$('journalRed').onclick=openRedGuide;
 }
 function openHelp(){
-  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['L · утримуй верхи','Крихітка зростом нижче 0.5: лазери з очей палять істот і зносять блок за секунду'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ЛКМ · плеть по слону','3 удари поспіль — вибух: куля 17 блоків, хвиля на 34'],['ПКМ','Їжа, спорядження, магія']];
+  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['L · утримуй верхи','Крихітка зростом нижче 0.5: лазери з очей палять істот і зносять блок за секунду'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ЛКМ · плеть по слону','3 удари поспіль — вибух: куля 17 блоків, хвиля на 34'],['ЛКМ · ішак-контрабандист','збий 3 пиньяти, доки караван не зник за горизонтом — дощ бонусів, рідше радужні поні на 75 с'],['ПКМ','Їжа, спорядження, магія']];
   openSheet('help','Керування','Блоковий світ 3D','keys','<div class="info-body"><div class="key-grid">'+bindings.map(([k,t])=>'<div class="key-row"><kbd>'+k+'</kbd><span>'+t+'</span></div>').join('')+'</div><p style="margin-top:12px">У рюкзаку ЛКМ переносить стопку, ПКМ бере половину або кладе один предмет. Shift + клік переносить між рюкзаком і панеллю. Натисни рецепт, а потім забери результат. Верстак і піч відкриваються правою кнопкою.</p><div class="settings-row"><button class="sound"></button></div></div>');
   if(dialogType==='help'){
     const p=document.createElement('p');p.className='expedition-note';p.textContent='Після видобутку чи зустрічі з істотами підійди до предметів на землі, щоб їх підібрати. Якщо рюкзак повний, речі залишаться на місці. Імпланти встановлюють і знімають на станції імплантації. Промислові машини з’єднуються гранями й кабелями. Вода гасить полум’я. Падіння з висоти понад три блоки завдає шкоди. Після відродження шукай мітку свого рюкзака. Увімкнути політ можна у творчому режимі.';$('sheetBody').querySelector('.info-body').appendChild(p);
@@ -5574,6 +5603,58 @@ function ponyRig(variant,P,joint,group,head,tail,legs,wings){
   P(.18,.13,.34,0,.147,-.042,mane,'plain',head);
   for(let i=0;i<3;i++)P(.16,.18,.17,0,1.23-i*.14,.285-i*.055,mane);
   tail.position.set(0,.88,-.48);P(.21,.16,.35,0,-.035,-.16,mane,'plain',tail);P(.19,.24,.16,0,-.17,-.315,mane,'plain',tail);
+  return body;
+}
+// The walking jackpot: a dun donkey under a pack frame, hung with paper piñatas, rolled carpets and crates of dynamite.
+const PAPER=['#e8452f','#f5c531','#3fc78d','#3fa7ea','#c86bdc','#f28b30'];
+function smugglerRig(variant,P,joint,group,head,tail,legs,ears,orbit){
+  const coat=variant%2?'#a89b88':'#96897a',dark='#4a4239',hoof='#3b352f',wood='#6d4b34';
+  const body=P(.66,.56,1.18,0,.96,-.02,coat);
+  for(const side of [-1,1])for(const end of [-1,1]){
+    const leg=joint(group,side*.24,.80,end*.42);legs.push(leg);
+    P(.185,.5,.205,0,-.24,0,coat,'plain',leg);P(.2,.17,.24,0,-.53,.02,hoof,'plain',leg);
+  }
+  P(.5,.18,.86,0,.74,.02,'#c9bda9');P(.06,.05,.92,0,1.25,-.02,dark);
+  const neck=joint(group,0,1.18,.40);neck.rotation.x=-.36;P(.3,.6,.3,0,.28,0,coat,'plain',neck);
+  P(.12,.5,.06,0,.30,-.14,dark,'plain',neck);
+  neck.add(head);head.position.set(0,.62,.12);
+  P(.34,.36,.44,0,0,0,coat,'plain',head);P(.26,.24,.3,0,-.07,.3,'#d3c8b5','plain',head);
+  for(const side of [-1,1])P(.08,.07,.05,side*.09,-.03,.44,dark,'plain',head);
+  for(const side of [-1,1])P(.06,.08,.05,side*.15,.1,.19,'#33302a','plain',head);
+  for(const side of [-1,1]){
+    const e=joint(head,side*.17,.29,-.03);ears.push(e);
+    P(.11,.38,.13,0,.17,0,coat,'plain',e);P(.06,.3,.06,0,.18,.06,'#dcb9b0','plain',e);
+  }
+  tail.position.set(0,1.12,-.66);P(.09,.42,.09,0,-.18,-.04,coat,'plain',tail);P(.14,.28,.12,0,-.46,-.07,dark,'plain',tail);
+  P(.76,.12,.74,0,1.32,-.04,wood);
+  for(const z of [.26,-.32])P(.8,.07,.09,0,1.20,z,'#5a4632');
+  for(const side of [-1,1]){
+    P(.15,.62,.62,side*.5,1.04,-.3,'#a63a5b');
+    P(.16,.09,.63,side*.5,1.19,-.3,'#e0c66a');P(.16,.09,.63,side*.5,.93,-.3,'#2f7f7a');
+  }
+  for(const [x,y,z]of [[0,1.46,-.56],[.46,1.05,.32],[-.46,1.05,.32]]){
+    P(.34,.32,.34,x,y,z,'#b04a2c');
+    P(.36,.06,.36,x,y+.12,z,'#5f3323');P(.36,.06,.36,x,y-.12,z,'#5f3323');
+    P(.05,.11,.05,x,y+.22,z,'#e6dcc4');
+  }
+  for(let i=0;i<SMUGGLER_PINATAS;i++){
+    const [x,y,z]=[[.5,.84,.22],[-.5,.84,.22],[0,.74,.62]][i],p=joint(group,x,y,z);
+    P(.05,.28,.05,0,.3,0,'#e6dcc4','plain',p);
+    const a=PAPER[(i*2+variant)%PAPER.length],b=PAPER[(i*2+1+variant)%PAPER.length],c=PAPER[(i*2+3+variant)%PAPER.length];
+    P(.34,.26,.34,0,.02,0,a,'plain',p);P(.24,.2,.24,0,.22,0,b,'plain',p);
+    P(.2,.18,.2,0,-.2,0,b,'plain',p);P(.12,.12,.12,0,-.34,0,c,'plain',p);
+    for(const side of [-1,1])P(.42,.05,.05,0,.02,side*.17,c,'plain',p);
+    p.userData.pinata=i;orbit.push(p);
+  }
+  const rider=joint(group,0,1.28,-.14);rider.rotation.x=.05;
+  P(.42,.52,.36,0,.26,0,'#7c5a3c','plain',rider);P(.3,.3,.28,0,.66,.03,'#c79a6b','plain',rider);
+  P(.36,.17,.34,0,.86,0,'#e6dcc0','plain',rider);P(.1,.26,.1,0,.8,-.18,'#c9b48d','plain',rider);
+  P(.22,.24,.16,-.3,.22,-.05,'#8a5f3a','plain',rider);
+  for(const side of [-1,1])P(.12,.44,.16,side*.3,.02,.1,'#54453a','plain',rider);
+  const arm=joint(rider,.3,.5,.04);arm.rotation.x=-1.9;
+  P(.11,.4,.11,0,.18,0,'#7c5a3c','plain',arm);P(.05,.66,.05,0,.6,0,'#4b3a2a','plain',arm);
+  for(const side of [-1,1])P(.11,.42,.13,side*.28,.28,-.04,'#6d4f36','plain',rider);
+  body.userData.rider=rider;body.userData.arm=arm;
   return body;
 }
 function echoRig(P,joint,group,head,wings,orbit){
@@ -6265,7 +6346,7 @@ function moveEcho(a,dt,ambient,fuseStep=dt){
 }
 
 let footDistance=0,wingBeat=0,ambientCountdown=3,explosionNoise=null;
-const hoofedSpecies=new Set(['stag','giraffe','sheep']);
+const hoofedSpecies=new Set(['stag','giraffe','sheep','smuggler']);
 // Ctrl gallops the mount you are riding; Shift stays on flight descent. Press W first and then
 // hold Ctrl — Chrome keeps the Ctrl+W chord for itself and closes the tab.
 const galloping=()=>!!ride&&(keys.has('ControlLeft')||keys.has('ControlRight'));
@@ -6328,7 +6409,7 @@ function movementSounds(distance,dt){
 }
 
 const airborneSpecies=new Set(['bird','skyPony','wisp']);
-const seatHeights={bird:.20,skyPony:1.04,wisp:.84,giraffe:2.04,elephant:2.25,sheep:.97,fox:.64,hare:.44,stag:1.27,campChild:.76,campGuard:.76,echo:1.16};
+const seatHeights={bird:.20,skyPony:1.04,wisp:.84,giraffe:2.04,elephant:2.25,sheep:.97,fox:.64,hare:.44,stag:1.27,campChild:.76,campGuard:.76,echo:1.16,smuggler:1.34};
 const riddenPlaces=new Map();
 let ride=null,resumeRide=null,rideLift=0,lastNight=null;
 function worldPhase(elapsed=state.elapsed){return (elapsed+(state.skyOffset||0))%360}
@@ -6432,6 +6513,179 @@ function calmZombie(a){
   setWalkerOrder(a,'wander');rememberWalker(a);moveAnimals(0);
   markGoal('whip');soundFX('mount');drawBelt();updateHud();
   notify('Зомбі заспокоїлась · поруч «'+SPECIES.kindWalker.name+'» · Y — поговорити');
+}
+// A caravan crosses the map now and then. He attacks nobody, outruns a lazy player, bowls over everyone in the
+// road and carries paper piñatas worth more than he is. The track you recorded is his theme.
+const SMUGGLER_PINATAS=3,SMUGGLER_ROAD=54,SMUGGLER_EVERY=[95,175],SMUGGLER_SPEED=5.2;
+const RAINBOW_TIME=75,RAINBOW_REACH=40,RAINBOW_CHANCE=.55;
+// [item, min, max, weight] · everything a smuggler could be hauling across a border.
+const SMUGGLER_POOL=[
+  [55,2,5,14],[305,1,2,8],[266,2,6,12],[77,2,5,10],[51,1,3,8],[50,1,3,7],[264,1,3,7],[29,1,2,6],
+  [37,2,6,9],[259,1,3,7],[260,1,3,6],[261,1,2,6],[262,1,2,7],[263,1,2,6],[365,1,3,6],[366,1,3,5],
+  [367,1,2,6],[368,1,2,5],[62,1,3,7],[64,1,2,5],[75,1,2,5],[86,1,2,6],[78,1,2,6],[57,1,1,4],
+  [80,1,1,4],[76,1,1,3],[108,1,1,2]
+];
+let smugglerClock=60,smugglerSerial=0,caravanMusic=null,caravanClipMissing=false;
+const caravanWorthy=sp=>HOSTILES.has(sp)||isZombie(sp)||sp==='mujahid';
+function caravanTrack(on){
+  if(!on){
+    if(!caravanMusic)return;
+    try{caravanMusic.pause()}catch{}
+    caravanMusic=null;return;
+  }
+  if(caravanMusic||caravanClipMissing||!soundOn||!window.Audio)return;
+  try{
+    caravanMusic=new window.Audio('MS/vos.mp3');caravanMusic.loop=true;caravanMusic.volume=0;
+    caravanMusic.play().catch(()=>{caravanClipMissing=true;caravanMusic=null});
+  }catch{caravanClipMissing=true;caravanMusic=null}
+}
+function pickCargo(){
+  let total=0;for(const row of SMUGGLER_POOL)total+=row[3];
+  let roll=Math.random()*total;
+  for(const row of SMUGGLER_POOL){roll-=row[3];if(roll<=0)return row}
+  return SMUGGLER_POOL[0];
+}
+// The cargo hangs on the donkey, so its world position has to follow the way he is facing.
+function pinataPoint(a,pin){
+  const s=Math.sin(a.heading),c=Math.cos(a.heading),lx=pin.node.position.x,lz=pin.node.position.z;
+  return {x:a.x+(lx*c+lz*s)*a.scale,y:a.y+pin.node.position.y*a.scale,z:a.z+(lz*c-lx*s)*a.scale};
+}
+function cargoRain(a,x,y,z,stacks){
+  for(let i=0;i<stacks;i++){
+    const [id,low,high]=pickCargo(),n=low+Math.floor(Math.random()*(high-low+1));
+    createDrop(x+(Math.random()-.5)*2.4,y+.2,z+(Math.random()-.5)*2.4,newStack(id,n));
+  }
+}
+function sendSmuggler(){
+  if(view!=='game'||animals.some(a=>a.species==='smuggler'))return;
+  const angle=Math.random()*Math.PI*2,dirX=Math.sin(angle),dirZ=Math.cos(angle),shift=(Math.random()*2-1)*15;
+  const startX=player.x-dirX*SMUGGLER_ROAD+dirZ*shift,startZ=player.z-dirZ*SMUGGLER_ROAD-dirX*shift;
+  const ground=groundForAnimal(Math.round(startX),Math.round(startZ));
+  if(ground===null){smugglerClock=20;return}
+  const rig=modelAnimal('smuggler',Math.floor(Math.random()*2),false,0);
+  const a={id:'smuggler:'+(++smugglerSerial),species:'smuggler',x:startX,z:startZ,scale:1,look:0,foot:ground,...rig,
+    hp:SPECIES.smuggler.hp,homeX:startX,homeZ:startZ,y:ground,phase:Math.random()*6,heading:angle,
+    clock:0,panic:0,chill:0,flash:0,strike:0,moving:1,knock:0,broken:0,bray:2.4,stalled:0,
+    route:{x:player.x+dirX*SMUGGLER_ROAD+dirZ*shift,z:player.z+dirZ*SMUGGLER_ROAD-dirX*shift},
+    pins:rig.orbit.map(node=>({node,broken:false}))};
+  animals.push(a);caravanTrack(true);soundFX('bray');
+  notify('Караван! Ішак-контрабандист перетинає карту · встигни збити '+SMUGGLER_PINATAS+' пиньят');
+}
+// Shot down before you reach the cargo? The piñatas still come off, minus the jackpot.
+function spillCargo(a){
+  caravanTrack(false);
+  if(state.creative||!a.pins)return;
+  for(const pin of a.pins){
+    if(pin.broken)continue;
+    pin.broken=true;a.broken++;pin.node.scale.setScalar(0);
+    const p=pinataPoint(a,pin);
+    cargoRain(a,p.x,p.y,p.z,2);
+  }
+}
+function endCaravan(a){
+  caravanTrack(false);
+  const left=SMUGGLER_PINATAS-a.broken;
+  animals=animals.filter(other=>other!==a);riddenPlaces.delete(a.id);
+  notify(left>0?'Караван зник за горизонтом · цілих пиньят лишилось '+left:'Караван пограбовано до останньої паперової зірки!');
+}
+function bowlOverPlayer(a){
+  if(state.elapsed-(player.knockedAt||-9)<3)return;
+  player.knockedAt=state.elapsed;player.stumble=1.05;
+  const dx=player.x-a.x,dz=player.z-a.z,l=Math.hypot(dx,dz)||1,nx=player.x+dx/l*1.7,nz=player.z+dz/l*1.7;
+  if(!collides(nx,player.feet,nz)){player.x=nx;player.z=nz}
+  blastShake=Math.max(blastShake,.5);soundFX('knock');
+  notify('Ішак збив тебе з ніг · він нікого не чіпає, просто біжить дорогою');
+}
+function knockDown(other,a){
+  if(other===a||other===ride||other.hp<=0||other.knock>0)return;
+  const reach=1.45+(SPECIES[other.species].r||.4)*other.scale;
+  if(Math.abs(other.x-a.x)>reach||Math.abs(other.z-a.z)>reach||Math.abs(other.y-a.y)>2.2)return;
+  if(state.elapsed-(other.knockedAt||-9)<2.6)return;
+  other.knockedAt=state.elapsed;other.knock=1.15;other.panic=Math.max(other.panic,5);
+  const dx=other.x-a.x,dz=other.z-a.z,l=Math.hypot(dx,dz)||1,nx=other.x+dx/l*1.2,nz=other.z+dz/l*1.2;
+  if(!solid(Math.round(nx),Math.round(other.y+.6),Math.round(nz))){other.x=nx;other.z=nz}
+  if(other.species!=='smuggler'){hitAnimal(other,.5,false,0);soundFX('knock')}
+}
+function lieDown(a){
+  a.legs.forEach((leg,i)=>leg.rotation.x=(i%2?1:-1)*.92);
+  a.group.rotation.z=.82;
+  a.head.rotation.x=-.3;a.tail.rotation.x=.2;
+  return a.heading;
+}
+function caravanJackpot(a){
+  markGoal('caravan');soundFX('craft');
+  cargoRain(a,a.x,a.y+.5,a.z,12);
+  for(let i=0;i<14;i++)burst({x:a.x+(Math.random()-.5)*3,y:a.y+.9+Math.random()*1.2,z:a.z+(Math.random()-.5)*3,id:51});
+  const turned=rainbowSteed(a);
+  notify(turned?'ДЖЕКПОТ · воз товару і '+turned+' ворогів стали радужними поні на '+RAINBOW_TIME+' с'
+    :'ДЖЕКПОТ · цілий воз товару висипався з останньої пиньяти');
+}
+// The rare prize of the crossing: everything hostile in sight loses its teeth and grows wings.
+function rainbowSteed(a){
+  if(Math.random()>=RAINBOW_CHANCE)return 0;
+  let turned=0;
+  for(const other of [...animals]){
+    if(other===a||other===ride||other.hp<=0||!caravanWorthy(other.species))continue;
+    if(Math.hypot(other.x-a.x,other.y-a.y,other.z-a.z)>RAINBOW_REACH)continue;
+    other.wasSpecies=other.species;other.rainbow=RAINBOW_TIME;other.species='skyPony';
+    other.hp=SPECIES.skyPony.hp;other.scale=clamp(other.scale,.82,1.16);
+    delete other.dayExit;delete other.knock;other.strike=0;other.panic=0;other.chill=0;
+    Object.assign(other,modelAnimal('skyPony',Math.floor(Math.random()*3),false,0));
+    placeHome(other);turned++;
+  }
+  return turned;
+}
+function unwindRainbow(a){
+  const sp=a.wasSpecies;
+  delete a.wasSpecies;a.rainbow=0;a.species=sp;a.hp=Math.min(a.hp,SPECIES[sp].hp);
+  Object.assign(a,modelAnimal(sp,a.look,false,0));a.strike=0;a.panic=0;placeHome(a);
+  if(!nightTime())a.dayExit??=0;
+}
+function smashPinata(a){
+  if(actionDelay>0)return;
+  swing=1;actionDelay=.42;drawBelt();
+  const pin=a.pins.find(p=>!p.broken);
+  if(!pin){hitAnimal(a,2,false,0);soundFX('mine');return}
+  pin.broken=true;a.broken++;pin.node.scale.setScalar(0);
+  const {x,y,z}=pinataPoint(a,pin);
+  cargoRain(a,x,y,z,3+Math.floor(Math.random()*2));
+  for(const hex of [0xf5c531,0xe8452f,0x3fc78d])for(let i=0;i<3;i++){
+    if(chips.length===48)chips.shift();
+    chips.push({x:x+(Math.random()-.5)*.6,y:y+Math.random()*.4,z:z+(Math.random()-.5)*.6,
+      vx:(Math.random()-.5)*4.2,vy:2.2+Math.random()*2.6,vz:(Math.random()-.5)*4.2,age:.5+Math.random()*.3,color:hex});
+  }
+  shockwave(x,y,z,1.6);soundFX('pinata');
+  if(a.broken>=SMUGGLER_PINATAS)caravanJackpot(a);
+  else notify('Пиньята розбита · '+a.broken+' з '+SMUGGLER_PINATAS+' · лови дощ бонусів');
+}
+function moveSmuggler(a,dt,ambient){
+  const t=a.phase;
+  if(ambient||!dt){
+    a.legs.forEach((leg,i)=>leg.rotation.x=(i%2?1:-1)*.1*Math.sin(t*1.4));
+    a.orbit.forEach((p,i)=>{p.rotation.z=.08*Math.sin(t*1.4+i);p.rotation.x=0});
+    return a.heading;
+  }
+  const near=Math.hypot(a.x-player.x,a.z-player.z);
+  caravanTrack(soundOn);
+  if(caravanMusic)caravanMusic.volume=clamp(musicVolume*Math.max(0,1-near/(SMUGGLER_ROAD+10)),0,1);
+  a.bray-=dt;
+  if(a.bray<=0){a.bray=4.6+Math.random()*3.4;if(near<30)soundFX('bray')}
+  const walking=walkToward(a,a.route.x,a.route.z,SMUGGLER_SPEED*(a.panic>0?1.18:1),dt,.1);
+  if(walking)a.stalled=0;else a.stalled+=dt;
+  a.moving+=((walking?1:0)-a.moving)*Math.min(1,dt*7);
+  for(const other of animals)knockDown(other,a);
+  if(near<1.9&&Math.abs(player.feet-a.y)<2.2)bowlOverPlayer(a);
+  const stride=Math.sin(t*8.6);
+  a.legs.forEach((leg,i)=>leg.rotation.x=(i===0||i===3?1:-1)*stride*.62*a.moving);
+  a.ears.forEach((ear,i)=>ear.rotation.z=(i?1:-1)*(.12+.2*Math.sin(t*3.1+i)));
+  a.head.rotation.x=.05*Math.sin(t*2)+(1-a.moving)*.1;a.tail.rotation.x=.2*Math.sin(t*6.4);
+  const rider=a.bodyNode?.userData?.rider,arm=a.bodyNode?.userData?.arm;
+  if(rider)rider.rotation.z=.1*Math.sin(t*8.6);
+  if(arm)arm.rotation.z=.16*Math.sin(t*4.3);
+  a.orbit.forEach((p,i)=>{p.rotation.z=.32*Math.sin(t*8.6+i*2.1);p.rotation.x=.14*Math.sin(t*6.2+i)});
+  a.group.rotation.z=.07*Math.sin(t*4.3);
+  if(Math.hypot(a.route.x-a.x,a.route.z-a.z)<3||a.stalled>6||near>SMUGGLER_ROAD+12)endCaravan(a);
+  return a.heading;
 }
 function walkerCanGather(a){
   return a.species==='kindWalker'&&a.gather&&a.order==='follow'&&a.hp>0&&a!==ride&&
@@ -6673,6 +6927,7 @@ function toggleMount(){
   if(a.species==='echo')cancelEcho(a);
   ride=a;rideLift=0;cameraRise=0;ride.strike=0;placeHome(a);state.flying=false;riddenPlaces.set(a.id,rideSnapshot(a));
   keys.delete('Space');mountAlign();updateCamera();soundFX('mount');
+  if(a.species==='smuggler'){caravanTrack(false);notify('Ішака взято під варту · злізти — G · вантаж лишається цілим')}
   notify(SPECIES[a.species].name+' · Ctrl — галоп · G — злізти'+(tinyRider()?' · L — лазери з очей':
     a.species==='campChild'?' · зріст '+a.scale.toLocaleString('uk-UA')+' бл. · лазери дає лише крихітка нижче '+LASER_TINY:''));return true;
 }
@@ -6944,7 +7199,7 @@ function frame(now){
   fpsFrames++;fpsClock+=Math.min(.5,(now-last)/1000);if(fpsClock>=.5){fpsLive=Math.round(fpsFrames/fpsClock);fpsFrames=0;fpsClock=0}
   last=now;
   if(view==='game'||view==='dialog'&&['device','signal'].includes(dialogType))tickRed(dt);
-  if(view!=='game'){repeatingFire=false;stopLaser();calmBlast()}
+  if(view!=='game'){repeatingFire=false;stopLaser();calmBlast();caravanTrack(false)}
   if(view==='dialog'&&dialogType==='device')state.elapsed+=dt;
   if(view==='dialog'&&dialogType==='device'&&networkTick(dt)){const n=activeTerminal();if(n){const focused=document.activeElement;const editing=focused&&['SELECT','INPUT'].includes(focused.tagName);
     if(editing||$('labControls').contains(focused))deviceStatus(n,gridFor(n));else deviceBody(n)}}

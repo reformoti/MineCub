@@ -207,3 +207,119 @@ test('wild fauna arrives from further out and stays once you meet it',()=>{
   assert.match(game,/state\.difficulty!=='peaceful'&&dist<FAUNA_HUNT/,'hostiles close the distance from 28 blocks');
   assert.doesNotMatch(game,/Math\.abs\(x-player\.x\)>39/,'the old 39-block leash is gone');
 });
+
+test('the smuggler crosses the map on a road of his own and never picks a fight',()=>{
+  assert.match(game,/smuggler:\{name:'Ішак-контрабандист',hp:34,h:1\.95,r:\.7,speed:5\.2\}/);
+  assert.match(game,/const SMUGGLER_PINATAS=3,SMUGGLER_ROAD=54,SMUGGLER_EVERY=\[95,175\],SMUGGLER_SPEED=5\.2;/);
+  const send=/function sendSmuggler\(\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(send,/view!=='game'\|\|animals\.some\(a=>a\.species==='smuggler'\)\)return;/,
+    'one caravan at a time, and never while you are outside the world');
+  assert.match(send,/startX=player\.x-dirX\*SMUGGLER_ROAD/,'he enters at the far end of the road so you have time to reach him');
+  assert.match(send,/route:\{x:player\.x\+dirX\*SMUGGLER_ROAD/,'the road ends as far away as it began');
+  assert.match(send,/ground===null\)\{smugglerClock=20;return\}/,'no road over the void — try again shortly');
+  assert.match(send,/caravanTrack\(true\);soundFX\('bray'\)/);
+  const move=/function moveSmuggler\(a,dt,ambient\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.doesNotMatch(move,/attackPlayer|hurtPlayer|damagePlayer\(/,'the caravan is not a hostile, it only runs');
+  assert.match(move,/walkToward\(a,a\.route\.x,a\.route\.z,SMUGGLER_SPEED/);
+  assert.match(move,/a\.stalled>6\|\|near>SMUGGLER_ROAD\+12\)endCaravan\(a\)/,
+    'a stuck or distant caravan goes home instead of standing in the world');
+  assert.match(game,/smugglerClock=SMUGGLER_EVERY\[0\]\+Math\.random\(\)\*\(SMUGGLER_EVERY\[1\]-SMUGGLER_EVERY\[0\]\);\s*sendSmuggler\(\);/);
+  const end=/function endCaravan\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(end,/caravanTrack\(false\)/);
+  assert.match(end,/animals=animals\.filter\(other=>other!==a\);riddenPlaces\.delete\(a\.id\)/);
+});
+
+test('the crossing runs on MS/vos.mp3 and a missing clip is not retried every frame',()=>{
+  const track=/function caravanTrack\(on\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(track,/new window\.Audio\('MS\/vos\.mp3'\);caravanMusic\.loop=true;caravanMusic\.volume=0;/);
+  assert.match(track,/caravanMusic\.play\(\)\.catch\(\(\)=>\{caravanClipMissing=true;caravanMusic=null\}\)/,
+    'a failed load is latched, so the game does not retry sixty times a second');
+  assert.match(track,/if\(caravanMusic\|\|caravanClipMissing\|\|!soundOn\|\|!window\.Audio\)return;/);
+  assert.match(track,/if\(!on\)\{[\s\S]*?caravanMusic\.pause\(\)/,'silence pauses the track instead of leaving it running');
+  const move=/function moveSmuggler\(a,dt,ambient\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(move,/caravanMusic\.volume=clamp\(musicVolume\*Math\.max\(0,1-near\/\(SMUGGLER_ROAD\+10\)\),0,1\)/,
+    'the music fades with distance and follows the master music volume');
+  assert.match(game,/if\(!animals\.some\(a=>a\.species==='smuggler'\)\)caravanTrack\(false\);/,
+    'a caravan removed elsewhere still leaves the music behind');
+  assert.match(game,/repeatingFire=false;stopLaser\(\);calmBlast\(\);caravanTrack\(false\)/);
+  assert.match(game,/clearTravel\(\);caravanTrack\(false\);smugglerClock=60;/,
+    'clearing the ecology cancels the event and re-arms the clock');
+});
+
+test('a strike on the donkey tears a piñata off instead of killing him',()=>{
+  assert.match(game,/if\(a&&a\.species==='smuggler'\)\{smashPinata\(a\);return true\}/,
+    'the piñata intercept has to win before weapons and ordinary creature hits');
+  const smash=/function smashPinata\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(smash,/if\(actionDelay>0\)return;/);
+  assert.match(smash,/swing=1;actionDelay=\.42;drawBelt\(\)/,'the strike uses the whip swing you already know');
+  assert.match(smash,/const pin=a\.pins\.find\(p=>!p\.broken\);/);
+  assert.match(smash,/pin\.node\.scale\.setScalar\(0\)/,'a broken piñata collapses its instances, no extra bookkeeping');
+  assert.match(smash,/cargoRain\(a,x,y,z,3\+Math\.floor\(Math\.random\(\)\*2\)\)/);
+  assert.match(smash,/shockwave\(x,y,z,1\.6\);soundFX\('pinata'\)/);
+  assert.match(smash,/if\(a\.broken>=SMUGGLER_PINATAS\)caravanJackpot\(a\)/);
+  assert.match(game,/pins:rig\.orbit\.map\(node=>\(\{node,broken:false\}\)\)/,'the piñatas hang on rig joints, so their sway is free');
+  const point=/function pinataPoint\(a,pin\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(point,/Math\.sin\(a\.heading\),c=Math\.cos\(a\.heading\)/,
+    'cargo falls where the hanging star actually is, turned with the donkey');
+  assert.match(game,/if\(a\.species==='smuggler'\)spillCargo\(a\);[\s\S]{0,80}spillCreature\(a\);/);
+  assert.match(game,/markGoal\('caravan'\);soundFX\('craft'\);[\s\S]*?cargoRain\(a,a\.x,a\.y\+\.5,a\.z,12\)/);
+  assert.match(game,/smuggler:\[\[55,1,3\],\[266,2,4\],\[305,1,1\],\[29,1,2\]\]/);
+});
+
+test('the jackpot turns nearby hostiles into ponies that go back at the end',()=>{
+  assert.match(game,/const RAINBOW_TIME=75,RAINBOW_REACH=40,RAINBOW_CHANCE=\.55;/);
+  assert.match(game,/const caravanWorthy=sp=>HOSTILES\.has\(sp\)\|\|isZombie\(sp\)\|\|sp==='mujahid';/);
+  const steed=/function rainbowSteed\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(steed,/if\(Math\.random\(\)>=RAINBOW_CHANCE\)return 0;/,'the prize stays rare');
+  assert.match(steed,/other\.wasSpecies=other\.species;other\.rainbow=RAINBOW_TIME;other\.species='skyPony'/);
+  assert.match(steed,/Object\.assign\(other,modelAnimal\('skyPony'/,'the herd is re-rigged the way a tamed zombie is');
+  const unwind=/function unwindRainbow\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(unwind,/a\.species=sp;[\s\S]*?Object\.assign\(a,modelAnimal\(sp,a\.look/);
+  assert.match(unwind,/if\(!nightTime\(\)\)a\.dayExit\?\?=0/,'a monster mid-exit leaves politely rather than popping back');
+  assert.match(game,/if\(dt>0&&a\.rainbow>0\)\{a\.rainbow=Math\.max\(0,a\.rainbow-dt\);if\(!a\.rainbow\)unwindRainbow\(a\)\}/);
+  assert.match(game,/hue:\(parts\.length%9\)\/9/,'every part gets its own offset so the shine travels over the body');
+  assert.match(game,/if\(a\.rainbow>0\)mixColor\.setHSL\(\(state\.elapsed\*\.55\+p\.hue\)%1,\.7,\.6\)/);
+});
+
+test('the caravan floors everything on the road, you included',()=>{
+  const knock=/function knockDown\(other,a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(knock,/other===a\|\|other===ride\|\|other\.hp<=0\|\|other\.knock>0\)return;/,
+    'you keep your legs in the saddle and one animal is only floored once');
+  assert.match(knock,/reach=1\.45\+\(SPECIES\[other\.species\]\.r\|\|\.4\)\*other\.scale/);
+  assert.match(knock,/Math\.abs\(other\.y-a\.y\)>2\.2/,'he only reaches animals on his own level');
+  assert.match(knock,/other\.knock=1\.15;other\.panic=Math\.max\(other\.panic,5\)/);
+  assert.match(knock,/if\(other\.species!=='smuggler'\)\{hitAnimal\(other,\.5,false,0\)/,
+    'a bruise, never a kill — the caravan cannot clear a herd');
+  assert.match(game,/else if\(a\.knock>0\)\{yaw=lieDown\(a\)\}[\s\S]{0,60}else if\(isResident\(sp\)\)/,
+    'downed creatures lie flat before any other behaviour runs');
+  assert.match(game,/for\(const other of animals\)knockDown\(other,a\);/);
+  assert.match(game,/if\(near<1\.9&&Math\.abs\(player\.feet-a\.y\)<2\.2\)bowlOverPlayer\(a\);/);
+  const bowl=/function bowlOverPlayer\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(bowl,/player\.stumble=1\.05/);
+  assert.match(bowl,/if\(!collides\(nx,player\.feet,nz\)\)/,'you are shoved sideways but never through a wall');
+  assert.match(game,/const steady=player\.stumble>0\?0:1;/);
+  assert.match(game,/fwd=\(\(keys\.has\('KeyW'\)\?1:0\)-\(keys\.has\('KeyS'\)\?1:0\)\)\*steady/);
+  assert.match(game,/side=\(\(keys\.has\('KeyD'\)\?1:0\)-\(keys\.has\('KeyA'\)\?1:0\)\)\*steady/);
+});
+
+test('the caravan outlives the render reach and stays rideable',()=>{
+  assert.match(game,/for\(const a of animals\)if\(a\.species==='smuggler'&&a\.hp>0\)candidates\.push\(\{id:a\.id,species:a\.species,x:a\.x,z:a\.z,scale:a\.scale,look:a\.look,foot:a\.y,distance:Math\.hypot\(a\.x-player\.x,a\.z-player\.z\)\}\);/,
+    'a caravan already on the road is re-offered from where he actually stands');
+  assert.match(game,/const offered=new Set\(\);[\s\S]{0,160}candidates\.splice\(i,1\);else offered\.add\(candidates\[i\]\.id\)/,
+    'one donkey may only exist once, however many ways he was offered');
+  assert.match(game,/Number\(b\.species==='smuggler'\)-Number\(a\.species==='smuggler'\)/,
+    'the caravan outranks the wildlife cap so the crossing always finishes');
+  assert.match(game,/seatHeights=\{[^}]*smuggler:1\.34\}/);
+  assert.match(game,/hoofedSpecies=new Set\(\[[^\]]*'smuggler'[^\]]*\]\)/);
+  assert.match(game,/if\(a\.species==='smuggler'\)\{caravanTrack\(false\);notify\('Ішака взято під варту/);
+  assert.match(game,/const a=aimedCreature\(id===53\?3\.8:id===WHIP\?4\.3:3\.1\);[\s\S]{0,200}smashPinata/);
+});
+
+test('the caravan is written into the journal, the goals and the help',()=>{
+  assert.match(game,/\['caravan','Розібрати караван-пиньяту',305,/);
+  assert.match(game,/\['Караван-пиньята','Час від часу поперек карти пробігає ішак-контрабандист/);
+  assert.match(game,/\['ЛКМ · ішак-контрабандист','збий 3 пиньяти/);
+  assert.match(game,/creature\.species==='smuggler'\?\(' · пиньят '\+Math\.max\(0,SMUGGLER_PINATAS-creature\.broken\)\+' з '\+SMUGGLER_PINATAS/,
+    'the retarget label counts the piñatas left');
+  assert.match(game,/bray:\[286,120,\.34,'sawtooth'\],knock:\[118,58,\.17,'triangle'\],pinata:\[720,180,\.16,'square'\]/);
+});
