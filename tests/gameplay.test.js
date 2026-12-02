@@ -187,7 +187,7 @@ test('the blast is seen as well as heard',()=>{
   const boom=/function detonateElephant\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(boom,/shockwave\(center\.x,center\.y,center\.z,BOOM_R\)/,'the elephant gets the full treatment');
   assert.match(boom,/redVibration\(center\.x,center\.y,center\.z,BOOM_R\*2\)/,'the network feels it too');
-  assert.match(game,/tickChips\(dt\);tickBlast\(dt\);/,'the effect ticks on every frame');
+  assert.match(game,/tickChips\(dt\);tickGibs\(dt\);tickBlast\(dt\);/,'the effect ticks on every frame');
   const camera=/function updateCamera\(\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(camera,/if\(blastShake>0\)\{const s=blastShake\*blastShake;/);
   assert.match(camera,/camera\.rotation\.z\+=Math\.sin\(state\.elapsed\*49\)\*s\*\.028/,'the horizon tilts with the blast');
@@ -322,4 +322,29 @@ test('the caravan is written into the journal, the goals and the help',()=>{
   assert.match(game,/creature\.species==='smuggler'\?\(' · пиньят '\+Math\.max\(0,SMUGGLER_PINATAS-creature\.broken\)\+' з '\+SMUGGLER_PINATAS/,
     'the retarget label counts the piñatas left');
   assert.match(game,/bray:\[286,120,\.34,'sawtooth'\],knock:\[118,58,\.17,'triangle'\],pinata:\[720,180,\.16,'square'\]/);
+});
+
+test('a kill tears the body into chunks and marks the ground with a blast',()=>{
+  assert.match(game,/const GIB_MAX=150;/,'the chunk pool is bounded');
+  assert.match(game,/gibMesh\.count=0;gibMesh\.frustumCulled=false;scene\.add\(gibMesh\)/);
+  const spray=/function sprayGibs\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(spray,/if\(gibs\.length===GIB_MAX\)gibs\.shift\(\)/,'the oldest chunk gives way to the newest');
+  assert.match(spray,/color:pal\[i%pal\.length\],rest:false\}/,'chunks borrow the colour of the body');
+  assert.match(spray,/if\(mince&&!state\.creative\)/,'creative keeps the ground clean');
+  const tick=/function tickGibs\(dt\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(tick,/if\(g\.vy<0&&pointSolid\(g\.x,g\.y-\.04,g\.z\)\)\{g\.rest=true/,'chunks settle on the floor instead of sinking');
+  assert.match(tick,/gibMesh\.count=gibs\.length/,'only living chunks are drawn');
+  const blast=/function deathBlast\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(blast,/shockwave\(a\.x,y,a\.z,power\)/,'every death leaves a wave');
+  assert.match(blast,/blastShake=Math\.min\(blastShake,\.16\+mass\*\.06\)/,'a hare does not shake the lens like an elephant');
+  assert.match(blast,/if\(mass>=1\.2\)blastSound\(a\.x,y,a\.z\)/,'only a heavy body thumps');
+  assert.match(game,/blastShake=0;blastLight\.intensity=0;gibs\.length=0;gibMesh\.count=0;/,'leaving the game sweeps the chunks away too');
+  const hit=/function hitAnimal\(a,amount,frost=false,push=0,soothe=false\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(hit,/if\(a\.hp<=0\|\|isChild\(a\.species\)\)return;/,'children stay untouchable, everyone else bleeds');
+  assert.match(hit,/spillCreature\(a\);\s*if\(isResident\(a\.species\)\)retireResident\(a\);\s*sprayGibs\(a\);deathBlast\(a\);/,'the mess follows the loot');
+  assert.match(game,/const isResident=sp=>sp==='campChild'\|\|sp==='campGuard';\s*const isChild=sp=>sp==='campChild';/);
+  assert.match(game,/if\(a&&isChild\(a\.species\)\)\{notify\(SPECIES\[a\.species\]\.name\);return true\}/,'a bare hand still stops at a child');
+  const retire=/function retireResident\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(retire,/state\.camp\.members=rest;refreshParty\(\);invalidateCampPaths\(\);trySave\(\)/,'a fallen defender leaves the roster for good');
+  assert.match(game,/const food=\{[^}]*369:\[3,0\]\}?\[id\];if\(!food\)return false;/,'mince is edible raw');
 });
