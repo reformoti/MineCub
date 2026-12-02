@@ -1054,8 +1054,10 @@ function mintWanderer(P,joint,group,head,legs,arms,look){
  H(.405,.37,.36,0,0,0,mint);H(.34,.09,.32,0,-.18,.008,light);
  H(.06,.065,.055,0,-.035,.19,light);H(.095,.021,.018,0,-.115,.193,'#a65b59');
  for(const side of [-1,1]){
-   H(.105,.057,.016,side*.10,.02,.187,'#fff0bb');H(.051,.055,.017,side*.091,.019,.199,'#edaf3f');
-   H(.021,.046,.013,side*.086,.02,.211,ink);H(.115,.017,.018,side*.10,.06,.194,ink).rotation.z=side*.09;
+   const eyeSocket=joint(head,side*.10,.02,.187);(head.userData.blinkEyes||=[]).push(eyeSocket);
+   P(.105,.057,.016,0,0,0,'#fff0bb','plain',eyeSocket);
+   P(.051,.055,.017,-side*.009,-.001,.012,'#edaf3f','plain',eyeSocket);
+   P(.021,.046,.013,-side*.014,0,.024,ink,'plain',eyeSocket);H(.115,.017,.018,side*.10,.06,.194,ink).rotation.z=side*.09;
    H(.055,.065,.06,side*.221,-.11,.045,gold);
    if(club){H(.025,.09,.03,side*.221,-.176,.045,silver);H(.049,.053,.04,side*.221,-.226,.045,'#c195ed')}
    if(beach&&side===1){H(.10,.04,.05,.193,.154,.138,cream);H(.041,.09,.055,.193,.155,.145,cream);H(.033,.031,.06,.193,.155,.15,coral)}
@@ -1094,6 +1096,27 @@ function mintWanderer(P,joint,group,head,legs,arms,look){
    H(.23,.13,.22,.042,.46,0,'#686998');H(.115,.12,.12,.095,.575,0,gold);
    P(.52,.62,.07,0,1.12,-.21,'#4d4773');
    for(const side of [-1,1])P(.047,.047,.02,side*.16,.72,.2,gold).rotation.z=.78;
+ }
+ if(look===0){
+   // Split embroidered border and a side pouch.
+   for(const side of [-1,1])for(let j=0;j<3;j++)P(.032,.032,.012,side*(.09+j*.063),.676+(j%2)*.025,.194,gold).rotation.z=.78;
+   P(.115,.13,.09,-.214,.914,.084,'#a87747');P(.125,.045,.102,-.214,.963,.09,'#cd9c61');
+ }else if(club){
+   for(const side of [-1,1]){
+     P(.075,.222,.04,side*.27,1.36,0,'#383145','plain',group);
+     H(.076,.094,.11,side*.24,-.012,-.017,'#8c72a9');H(.052,.058,.115,side*.272,-.012,-.017,'#b8decf');
+   }
+ }else if(beach){
+   H(.52,.032,.035,0,.171,.188,'#eee0a8');
+   for(const side of [-1,1])H(.17,.085,.033,side*.102,.157,.213,'#4b9393').rotation.z=side*.09;
+ }else if(forest){
+   P(.31,.086,.107,0,1.395,-.31,'#a8ab79');
+   for(const side of [-1,1])P(.034,.093,.114,side*.105,1.395,-.31,'#665541');
+   P(.074,.09,.032,.145,1.04,.155,'#d3b269');P(.035,.05,.039,.145,1.04,.16,'#609584');
+ }else if(star){
+   for(const [x,y,size] of [[-.16,1.34,.048],[.075,1.19,.065],[.16,.96,.04],[-.08,1.02,.04]]){
+     P(size*.39,size*1.6,.024,x,y,-.252,'#d9d8ff');P(size*1.35,size*.38,.026,x,y,-.252,'#d9d8ff');
+   }
  }
  if(classic)P(.06,.09,.045,0,1.365,.17,gold);
  return torso;
@@ -1233,6 +1256,15 @@ function woodInBiome(b,x,z){
  if(b==='snow')return WOODS[1];if(b==='savanna')return WOODS[3];
  if(b==='forest')return n<.23?WOODS[5]:n<.47?WOODS[4]:n<.72?WOODS[2]:WOODS[0];
  return n<.23?WOODS[2]:n<.32?WOODS[4]:WOODS[0];
+}
+function nearestWalkerRuin(x,z){
+ const reach=96,cx=Math.floor(x/16),cz=Math.floor(z/16);let best=null,limit=reach*reach;
+ for(let dx=-6;dx<=6;dx++)for(let dz=-6;dz<=6;dz++){
+   const site=coverSite(cx+dx,cz+dz);if(!site)continue;
+   const d=(site.x-x)**2+(site.z-z)**2;
+   if(d<=limit){best=site;limit=d}
+ }
+ return best;
 }
 function coverSite(cx,cz){
  const x=cx*16+7,z=cz*16+7;
@@ -2664,9 +2696,21 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
     else if(sp==='kindWalker'){
       const follow=a.order==='follow',wander=(a.order||'wander')==='wander';
       const walking=!ambient&&(follow?guideCampMember(a,player,1.4,1,dist>7?5:3.2,dt,.35):wander&&walkToward(a,a.homeX+3*Math.sin(t*.18),a.homeZ+3*Math.cos(t*.18),.95,dt,.25));
-      yaw=a.heading;a.peekLift=a.order==='sit'?-.48:0;
-      a.legs.forEach((leg,i)=>leg.rotation.x=a.order==='sit'?-1.4:walking?(i?1:-1)*.45*Math.sin(t*7):0);
-      a.ears.forEach((arm,i)=>arm.rotation.x=walking?(i?-1:1)*.25*Math.sin(t*7):-.12);
+      yaw=a.heading;
+      const sit=a.order==='sit'?1:0;
+      a.seated??=sit;a.seated+=(sit-a.seated)*Math.min(1,dt*9);
+      a.peekLift=-.48*a.seated;
+      const gaze=dist<6?Math.atan2(player.x-a.x,player.z-a.z)-yaw:0;
+      a.head.rotation.y+=(clamp(Math.atan2(Math.sin(gaze),Math.cos(gaze)),-.64,.64)-a.head.rotation.y)*Math.min(1,dt*8);
+      a.head.rotation.z=.029*Math.sin(t*1.4);a.head.rotation.x=.035*Math.sin(t*(walking?7:1.7));
+      const blink=clamp(Math.abs((t%4.2)-2.1)*11,.07,1);
+      for(const eye of a.head.userData.blinkEyes)eye.scale.y=blink;
+      const wave=state.elapsed<(a.waveUntil||0);
+      a.legs.forEach((leg,i)=>leg.rotation.x=-1.4*a.seated+(walking?(i?1:-1)*.45*Math.sin(t*7):0));
+      a.ears.forEach((arm,i)=>{
+        arm.rotation.x=wave&&i===1?-.65:walking?(i?-1:1)*.25*Math.sin(t*7):-.12;
+        arm.rotation.z=wave&&i===1?2.25+.24*Math.sin(t*12):0;
+      });
     }
     else if(sp==='skyPony'){yaw=movePony(a,dt)}
     else if(sp==='echo'){yaw=moveEcho(a,dt,ambient,fuseStep)}
@@ -6301,11 +6345,28 @@ document.addEventListener('keydown',e=>{
       openSheet('walker','Приязна мандрівниця','Розмова','camp',Object.entries(orders).map(([key,label])=>'<button type="button" class="ghost" aria-pressed="'+((a.order||'wander')===key)+'" data-order="'+key+'">'+label+'</button>').join('')+
         '<fieldset class="walker-wardrobe"><legend>Вбрання</legend>'+walkerOutfits.map((label,i)=>'<button type="button" class="ghost" data-outfit="'+i+'" aria-pressed="'+((a.look||0)===i)+'">'+label+'</button>').join('')+'</fieldset>');
       const social=document.createElement('fieldset');social.className='walker-wardrobe';
-      social.innerHTML='<legend>Разом</legend><button class="ghost" data-social="talk">Поговорити</button><button class="ghost" data-social="pair">'+(a.partner?'Залишитися друзями':'Запропонувати зустрічатися')+'</button><button class="ghost" data-social="walk">Запросити на прогулянку</button><p aria-live="polite"></p>';
+      social.innerHTML='<legend>Разом</legend><button class="ghost" data-social="talk">Поговорити</button><button class="ghost" data-social="pair">'+(a.partner?'Залишитися друзями':'Запропонувати зустрічатися')+'</button><button class="ghost" data-social="walk">Запросити на прогулянку</button><button class="ghost" data-social="ruin">Показати найближчі руїни</button><button class="ghost" data-social="picnic">Влаштувати привал · 2 ягоди</button><button class="ghost" data-social="wave">Помахати рукою</button><p aria-live="polite"></p>';
       $('sheetBody').appendChild(social);
       social.onclick=e=>{
         const button=e.target.closest('[data-social]');if(!button)return;
         const say=social.querySelector('p');
+        if(button.dataset.social==='wave'){
+          a.waveUntil=state.elapsed+2.4;closeSheet();return;
+        }
+        if(button.dataset.social==='ruin'){
+          const site=nearestWalkerRuin(player.x,player.z);
+          if(!site){say.textContent='У межах 96 блоків я не знаю руїн. Спробуймо з іншого місця.';return}
+          state.waypoint={x:site.x,z:site.z};updateHud();trySave();
+          say.textContent='Ось руїни на карті: X '+site.x+', Z '+site.z+' · '+Math.round(Math.hypot(site.x-player.x,site.z-player.z))+' бл.';return;
+        }
+        if(button.dataset.social==='picnic'){
+          const berryIds=[62,365,366],bag=bagStock();
+          if(!state.creative&&berryIds.reduce((n,id)=>n+(bag[id]||0),0)<2){say.textContent='Для привалу потрібні дві ягоди. Підійдуть лісові ягоди, чорниці чи шипшина.';return}
+          if(!state.creative){let needed=2;for(const id of berryIds)if(needed)needed-=removeFromBag(String(id),needed)}
+          state.hunger=Math.min(20,state.hunger+3);a.hp=Math.min(SPECIES.kindWalker.hp,a.hp+3);
+          a.order='sit';a.campLeg=null;a.campGoal=null;placeHome(a);riddenPlaces.set(a.id,rideSnapshot(a));drawBelt();updateHud();
+          closeSheet();notify('Спільний привал · мандрівниця сіла поруч');return;
+        }
         if(button.dataset.social==='talk'){
           const lines=a.partner?['Мені подобаються наші прогулянки.','Зустрінемо світанок разом?','Я рада тебе бачити.']:['У лісі ростуть чорниці.','Біля води гарно на світанку.','Як минула твоя подорож?'];
           a.chatLine=((a.chatLine??-1)+1)%lines.length;say.textContent=lines[a.chatLine];return;
