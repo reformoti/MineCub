@@ -212,7 +212,7 @@ const ITEM_HINTS={
   71:'Витрачає два іскрозаряди на подвійний залп.',75:'Їстівний. У печі з вугіллям дає юшку.',76:'Стріляє стрілами з рюкзака.',
   78:'Освітлює печери біля гравця.',80:'Повертає до спальника або на старт за 15 мани.',81:'Посади насіння правою кнопкою.',
   83:'Збери зерно та насіння.',84:'Посади в ріллю. Колосся дозріє за 75 ігрових секунд.',86:'Відновлює 6 ситості та 1 здоров’я.',
-  397:'ЛКМ по зомбі — удар плеттю без шкоди. Десять ударів поспіль роблять із неї приязну мандрівницю. Удар зброєю або відповідь зомбі скидає лічильник.'
+  397:'ЛКМ по зомбі — удар плеттю: ледь щипле й відкидає. Десять ударів поспіль роблять із неї приязну мандрівницю. Удар зброєю або відповідь зомбі скидає лічильник.'
 };
 const NEW_GOALS=[
  ['pebbles','Підняти камінець',34,'Шукай сірі камінці на землі. Наведи приціл і натисни ПКМ або ЛКМ.'],
@@ -1006,8 +1006,8 @@ function redIntersection(n,ox,oy,oz,dx,dy,dz,min,max){
 }
 
 const isZombie=sp=>sp==='zombie'||sp==='zombieWoman';
-// The whip is the one thing that calms the undead: ten strikes in a row, no damage in between.
-const WHIP=397,WHIP_CALMS=10,WHIP_GAP=7;
+// The whip is the one thing that calms the undead: ten strikes in a row, each one barely a tap.
+const WHIP=397,WHIP_CALMS=10,WHIP_GAP=7,WHIP_CHIP=.01,WHIP_PUSH=.06;
 const isRuinsShooter=sp=>sp==='raider'||sp==='mujahid';
 const isHumanoid=sp=>isZombie(sp)||isRuinsShooter(sp)||sp==='skeleton';
 // Two hands and an item share a pose. Animate the pose, then connect elbows to the hands.
@@ -2855,9 +2855,9 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
     a.group.position.set(a.x,a.y+(a.peekLift||0)+(sp==='wisp'?Math.sin(t*3)*.13:sp==='hare'?Math.abs(Math.sin(t*4))*.15*a.moving:.014*Math.sin(t*3)),a.z);
   }animalBatches();
 }
-function hitAnimal(a,amount,frost=false,push=0){
+function hitAnimal(a,amount,frost=false,push=0,soothe=false){
   if(a.hp<=0||isResident(a.species))return;
-  a.hp-=amount;a.flash=.16;a.panic=4;a.whip=0;if(frost)a.chill=4;
+  a.hp-=amount;a.flash=.16;a.panic=4;if(!soothe)a.whip=0;if(frost)a.chill=4;
   if(push){const dx=a.x-player.x,dz=a.z-player.z,l=Math.hypot(dx,dz)||1,nx=a.x+dx/l*push,nz=a.z+dz/l*push;
     if(!solid(Math.round(nx),Math.round(a.y+.6),Math.round(nz))){a.x=nx;a.z=nz}}
   if(a.hp<=0){
@@ -4585,6 +4585,7 @@ function soundFX(type){
   if(!soundOn)return;
   const tones={boom:[106,32,.53,'sine'],unfold:[420,96,.23,'triangle'],mount:[244,410,.13,'sine'],dismount:[350,220,.09,'sine'],
     woodstep:[130,73,.055,'triangle'],rockstep:[195,80,.043,'square'],grassstep:[95,50,.05,'triangle'],hoof:[168,64,.085,'triangle'],
+    laser:[1560,300,.16,'sawtooth'],
     jump:[190,285,.085,'sine'],land:[96,46,.10,'triangle'],chirp:[1280,1990,.11,'sine'],wing:[207,120,.09,'triangle'],rattle:[350,190,.06,'square'],growl:[92,56,.27,'sawtooth'],shot:[412,75,.12,'triangle'],spell:[420,880,.22,'sine'],mine:[133,68,.085,'triangle'],place:[158,86,.065,'triangle'],craft:[570,820,.13,'sine'],kiln:[275,520,.22,'sine'],tap:[300,255,.04,'sine'],break:[163,68,.2,'sawtooth'],lash:[920,120,.07,'square']};
   try{
     const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
@@ -4715,7 +4716,7 @@ function retarget(){
   const canTalk=creature?.species==='kindWalker'&&animalDistance(creature,eyePoint(),eyeRay(),4)<4;
   if(creature){label=(creature.species==='campChild'?childName(creature.id):SPECIES[creature.species].name)+(creature.species==='kindWalker'?(canTalk?(coarse?' · Поговорити':' · Y — поговорити'):' · підійди ближче'):'')+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':HOSTILES.has(creature.species)?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.whip?' · плеть '+creature.whip+'/'+WHIP_CALMS:'')):'');selection.visible=false}
   const canRide=!!creature&&creature.dayExit==null&&animalDistance(creature,eyePoint(),eyeRay(),4.5)<4.5;
-  if(ride)label=SPECIES[ride.species].name+' · G — злізти · Ctrl — галоп';
+  if(ride)label=SPECIES[ride.species].name+' · G — злізти · Ctrl — галоп'+(tinyRider()?' · L — лазери з очей':'');
   else if(canRide)label+=' · G — осідлати';
   if(coarse){
     const button=$('touchWalker');button.hidden=!canTalk&&!nearestKnownWalker();button.textContent=canTalk?'Поговорити':'Покликати';
@@ -5014,13 +5015,14 @@ function openJournal(){
     ['Applied Energistics · МЕ-мережа','Підведи живлення до МЕ-приймача. Приєднай накопичувач та термінал і встав комірку пам’яті.','Відкрий термінал, поклади предмети й перевір їхню кількість. Для автокрафту запиши рецепт у шаблон, додай процесор і складальник та замов предмет.'],
     ['Довідник рецептів','У налаштуваннях O увімкни повний довідник. Відкрий E й наведи курсор на предмет.','R — де використовується предмет. T — як його отримати. У картці рецепта вказане робоче місце.'],
     ['Плеть для зомбі','Поклади два трав’яні волокна з диких трав над одним клубком вовни у сітці ручного крафту. Веди нею ЛКМ по зомбі.','Десять ударів поспіль перетворюють зомбі на приязну мандрівницю: Y — розмова, Shift + Y — поклик, G — осідлати. Удар будь-якою зброєю, удар у відповідь чи пауза понад сім секунд обнуляють лічильник.'],
+    ['Лазери з очей','Осідлай дитину з поселення зростом нижче 0.5 блоків — зріст видно у підписі, коли наводиш на неї. Сядь верхи й тримай L.','Подвійний промінь спалює істоту по прицілу з 7 шкодою за секунду. Наведи на блок і тримай секунду — блок зникає. Вода, лава, корінь світу, машини з вмістом і редстоун не піддаються.'],
     ['Мінітанк','Зроби транспорт за рецептом у довіднику. Постав його ПКМ на землю або рейки, потім натисни ПКМ по корпусу.','WASD — рух. Утримуй напрямок до стіни, щоб видертися. H — розгорнути або скласти гвинти. У польоті пробіл і Shift змінюють висоту. ПКМ — зійти.']
   ].map(([title,...steps])=>'<details class="lab-details"><summary>'+title+'</summary><ol>'+steps.map(t=>'<li>'+t+'</li>').join('')+'</ol></details>').join('');
   const factoryHelp='<button id="journalRed" class="ghost red-guide-link">Редстоун · схеми та механізми</button><details class="lab-details"><summary>Як запустити завод і МЕ-мережу</summary><p>1. Знайди гевею в лісі. З колоди та камінця зроби латекс, у печі з вугіллям отримай гуму.</p><p>2. Скрафти паливний генератор і дробарку. Постав їх поруч або з’єднай мідним кабелем. Подай вугілля в генератор, а руду — у дробарку. Забери пил та виплав його в електропечі.</p><p>3. Заряди істинний кварц і зроби флюїкс. Надрукуй процесори в написувачі. З’єднай МЕ-приймач, накопичувач, комірку пам’яті й термінал із живленням.</p><p>4. Запиши рецепт у терміналі шаблонів. Під’єднай процесор та молекулярний складальник, поклади складники в МЕ і замов результат у терміналі крафту.</p></details>';
   openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+guides+factoryHelp+content+'</div>');$('journalRed').onclick=openRedGuide;
 }
 function openHelp(){
-  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ПКМ','Їжа, спорядження, магія']];
+  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['L · утримуй верхи','Крихітка зростом нижче 0.5: лазери з очей палять істот і зносять блок за секунду'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ПКМ','Їжа, спорядження, магія']];
   openSheet('help','Керування','Блоковий світ 3D','keys','<div class="info-body"><div class="key-grid">'+bindings.map(([k,t])=>'<div class="key-row"><kbd>'+k+'</kbd><span>'+t+'</span></div>').join('')+'</div><p style="margin-top:12px">У рюкзаку ЛКМ переносить стопку, ПКМ бере половину або кладе один предмет. Shift + клік переносить між рюкзаком і панеллю. Натисни рецепт, а потім забери результат. Верстак і піч відкриваються правою кнопкою.</p><div class="settings-row"><button class="sound"></button></div></div>');
   if(dialogType==='help'){
     const p=document.createElement('p');p.className='expedition-note';p.textContent='Після видобутку чи зустрічі з істотами підійди до предметів на землі, щоб їх підібрати. Якщо рюкзак повний, речі залишаться на місці. Імпланти встановлюють і знімають на станції імплантації. Промислові машини з’єднуються гранями й кабелями. Вода гасить полум’я. Падіння з висоти понад три блоки завдає шкоди. Після відродження шукай мітку свого рюкзака. Увімкнути політ можна у творчому режимі.';$('sheetBody').querySelector('.info-body').appendChild(p);
@@ -6325,11 +6327,13 @@ function rememberWalker(a){
 }
 function lashWithWhip(a){
   if(actionDelay>0)return;
-  // The crack is heard through voice/a.mp3 first, so the clip only has to be dropped into voice/.
-  swing=1;actionDelay=.46;gameClip('a',.9,()=>soundFX('lash'));drawBelt();
+  swing=1;actionDelay=.46;drawBelt();
   if(!a)return;
-  if(!isZombie(a.species)){a.panic=4;return}
-  a.whip=state.elapsed-(a.whipAt||-99)>WHIP_GAP?1:(a.whip||0)+1;a.whipAt=state.elapsed;a.flash=.14;
+  // The crack answers flesh, not air; the sting is a nettle's, so the soothe flag keeps it off the counter.
+  gameClip('a',.9,()=>soundFX('lash'));
+  hitAnimal(a,WHIP_CHIP,false,WHIP_PUSH,true);
+  if(a.hp<=0||!isZombie(a.species))return;
+  a.whip=state.elapsed-(a.whipAt||-99)>WHIP_GAP?1:(a.whip||0)+1;a.whipAt=state.elapsed;
   wearTool(selectedItem());drawBelt();
   if(a.whip<WHIP_CALMS){notify('Плеть · '+a.whip+' з '+WHIP_CALMS+' ударів поспіль');return}
   calmZombie(a);
@@ -6583,7 +6587,59 @@ function toggleMount(){
   }
   if(a.species==='echo')cancelEcho(a);
   ride=a;rideLift=0;cameraRise=0;ride.strike=0;placeHome(a);state.flying=false;riddenPlaces.set(a.id,rideSnapshot(a));
-  keys.delete('Space');mountAlign();updateCamera();soundFX('mount');notify(SPECIES[a.species].name+' · Ctrl — галоп · G — злізти');return true;
+  keys.delete('Space');mountAlign();updateCamera();soundFX('mount');
+  notify(SPECIES[a.species].name+' · Ctrl — галоп · G — злізти'+(tinyRider()?' · L — лазери з очей':
+    a.species==='campChild'?' · зріст '+a.scale.toLocaleString('uk-UA')+' бл. · лазери дає лише крихітка нижче '+LASER_TINY:''));return true;
+}
+// A child shorter than half a block hides nothing: mounted, she becomes a laser turret. Hold L.
+const LASER_TINY=.5,LASER_REACH=14,LASER_DPS=7,LASER_HOLD=1;
+const laserEyes=[[-.078,.002,.143],[.078,.002,.143]];
+const laserBeams=[],laserFrom=[new THREE.Vector3(),new THREE.Vector3()],laserHit=new THREE.Vector3();
+let laserKey=null,laserCharge=0,laserHum=0,laserRefused=false;
+const tinyRider=()=>!!ride&&!redRide&&ride.species==='campChild'&&ride.scale<LASER_TINY;
+function stopLaser(){
+  laserKey=null;laserCharge=0;laserHum=0;laserRefused=false;
+  for(const beam of laserBeams)beam.visible=false;
+  if(!mining)$('miningProgress').style.display='none';
+}
+function laserBeamMesh(){
+  const group=new THREE.Group(),glow=new THREE.Mesh(shotGeo,shotMaterial('#ffe1b0')),core=new THREE.Mesh(shotGeo,shotMaterial('#ff5a32'));
+  group.add(glow,core);group.visible=false;scene.add(group);return group;
+}
+function drawLaser(i,from,to){
+  laserBeams.length<2&&laserBeams.push(laserBeamMesh());
+  const group=laserBeams[i],[glow,core]=group.children,len=from.distanceTo(to);
+  group.position.copy(from).add(to).multiplyScalar(.5);group.lookAt(to);
+  glow.scale.set(.1,.1,len);core.scale.set(.035,.035,len);group.visible=true;
+}
+function laserShatters(b){
+  const k=key(b.x,b.y,b.z);
+  if(!b.id||redImmovable(b.id)||b.id===RS.block)return false;
+  if(filledDevice(machines.get(k))||b.id===68&&chests.get(k)?.some(Boolean))return false;
+  const node=redAt(b.x,b.y,b.z);if(node?.bin?.some(Boolean))return false;
+  crops.delete(k);del(b.x,b.y,b.z);redVibration(b.x,b.y,b.z,12);burst(b);soundFX('break');
+  return true;
+}
+function tickLaser(dt){
+  if(!tinyRider()||!keys.has('KeyL')){stopLaser();return}
+  const eye=eyePoint(),dir=eyeRay(),stop=aimed?.dist??LASER_REACH,prey=aimedCreature(stop);
+  const span=prey?animalDistance(prey,eye,dir,stop):stop;
+  laserHit.copy(dir).multiplyScalar(span).add(eye);
+  for(let i=0;i<2;i++)drawLaser(i,ride.head.localToWorld(laserFrom[i].set(...laserEyes[i])),laserHit);
+  laserHum-=dt;
+  if(laserHum<=0){
+    laserHum=.2;soundFX('laser');
+    if(!prey&&aimed)burst({x:Math.round(laserHit.x),y:Math.round(laserHit.y),z:Math.round(laserHit.z),id:aimed.b.id});
+  }
+  if(prey){hitAnimal(prey,LASER_DPS*dt);laserKey=null;laserCharge=0;$('miningProgress').style.display='none';return}
+  if(!aimed){laserKey=null;laserCharge=0;return}
+  const k=key(aimed.b.x,aimed.b.y,aimed.b.z);
+  if(k!==laserKey){laserKey=k;laserCharge=0;laserRefused=false}
+  laserCharge=Math.min(LASER_HOLD,laserCharge+dt);
+  $('miningProgress').style.display='block';$('miningProgress').firstElementChild.style.width=(laserCharge/LASER_HOLD*100)+'%';
+  if(laserCharge<LASER_HOLD)return;
+  if(laserShatters(aimed.b)){laserKey=null;laserCharge=0;$('miningProgress').style.display='none';retarget()}
+  else if(!laserRefused){laserRefused=true;notify(ITEMS[aimed.b.id].name+' · лазерам не піддається')}
 }
 function driveMount(dt){
   const a=ride;if(!a)return;const d=SPECIES[a.species],fly=airborneSpecies.has(a.species);
@@ -6727,7 +6783,8 @@ document.addEventListener('keydown',e=>{
     case 'KeyY':if(e.shiftKey)callWalker();else openWalker(aimedCreature(4));break;
     case 'KeyL':if(redRide){
       if(actionDelay<=0&&!redRide.volley){redRide.volley=3;redRide.shotWait=0;actionDelay=.55}break;
-    }if(ride?.species==='bird'&&actionDelay<=0&&shots.length<40){
+    }if(tinyRider()){laserHum=0;soundFX('laser');notify('Лазери з очей · тримай L, щоб палити');break}
+    if(ride?.species==='bird'&&actionDelay<=0&&shots.length<40){
       launchBolt(54);const bolt=shots[shots.length-1];bolt.guided=true;bolt.damage=0;bolt.ttl=3;bolt.mesh.scale.setScalar(2);actionDelay=1.4;gameClip('birdLaunch',.7,()=>soundFX('spell'));
     }break;
     case 'KeyK':openCamp();break;
@@ -6802,7 +6859,7 @@ function frame(now){
   fpsFrames++;fpsClock+=Math.min(.5,(now-last)/1000);if(fpsClock>=.5){fpsLive=Math.round(fpsFrames/fpsClock);fpsFrames=0;fpsClock=0}
   last=now;
   if(view==='game'||view==='dialog'&&['device','signal'].includes(dialogType))tickRed(dt);
-  if(view!=='game')repeatingFire=false;
+  if(view!=='game'){repeatingFire=false;stopLaser()}
   if(view==='dialog'&&dialogType==='device')state.elapsed+=dt;
   if(view==='dialog'&&dialogType==='device'&&networkTick(dt)){const n=activeTerminal();if(n){const focused=document.activeElement;const editing=focused&&['SELECT','INPUT'].includes(focused.tagName);
     if(editing||$('labControls').contains(focused))deviceStatus(n,gridFor(n));else deviceBody(n)}}
@@ -6812,7 +6869,7 @@ function frame(now){
   if(view==='game'){
     applyLook(dt);cameraRise*=Math.exp(-dt*16);const prevX=player.x,prevZ=player.z;
     const steps=Math.max(1,Math.ceil(dt/.02));for(let i=0;i<steps;i++)physics(dt/steps);
-    updateCamera();movementSounds(Math.hypot(player.x-prevX,player.z-prevZ),dt);state.elapsed+=dt;networkTick(dt);liveSurvival(dt);if(repeatingFire&&GUNS[selectedItem()?.id]?.auto)useRanged(selectedItem().id);moveAnimals(dt,false,fuseStep);retarget();tickMine(dt);tickShots(dt);tickChips(dt);tickCampWaves(dt);updateGlow(dt);
+    updateCamera();movementSounds(Math.hypot(player.x-prevX,player.z-prevZ),dt);state.elapsed+=dt;networkTick(dt);liveSurvival(dt);if(repeatingFire&&GUNS[selectedItem()?.id]?.auto)useRanged(selectedItem().id);moveAnimals(dt,false,fuseStep);retarget();tickMine(dt);tickLaser(dt);tickShots(dt);tickChips(dt);tickCampWaves(dt);updateGlow(dt);
     hudClock+=dt;saveClock+=dt;shadowClock+=dt;if(hudClock>.23){hudClock=0;updateHud()}
     if(saveClock>35){saveClock=0;trySave()}
     if(shadowClock>2){shadowClock=0;renderer.shadowMap.needsUpdate=true}
