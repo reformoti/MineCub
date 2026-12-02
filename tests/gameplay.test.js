@@ -194,12 +194,16 @@ test('the blast is seen as well as heard',()=>{
   assert.match(game,/repeatingFire=false;stopLaser\(\);calmBlast\(\)/,'leaving the game clears the fire');
 });
 
-test('wild fauna arrives from further out and never at your feet',()=>{
-  assert.match(game,/const FAUNA_REACH=62,FAUNA_MIN=24;/);
+test('wild fauna arrives from further out and stays once you meet it',()=>{
+  assert.match(game,/const FAUNA_REACH=62,FAUNA_MIN=24,FAUNA_HUNT=28;/);
   const offer=/function offer\(id,species,x,z,scale=1,look=0,foot=null,travel=false\)\{[\s\S]*?\n  \}/.exec(game)[0];
+  assert.match(game,/const candidates=\[\],present=new Set\(animals\.map\(a=>a\.id\)\)/,'every creature already alive is known');
   assert.match(offer,/Math\.abs\(x-player\.x\)>FAUNA_REACH\|\|Math\.abs\(z-player\.z\)>FAUNA_REACH/,'the leash reaches 62 blocks');
-  assert.match(offer,/if\(!travel&&!isResident\(species\)&&!redSummons\.has\(id\)&&!id\.startsWith\('home:'\)&&distance<FAUNA_MIN\)return/,
-    'companions, summons and the camp menagerie keep their places, wildborn do not');
+  assert.match(offer,/if\(!travel&&!present\.has\(id\)&&!isResident\(species\)&&!redSummons\.has\(id\)&&!id\.startsWith\('home:'\)&&distance<FAUNA_MIN\)return/,
+    'only a brand-new arrival is pushed out — one you met never despawns');
+  assert.match(game,/Number\(present\.has\(b\.id\)\)-Number\(present\.has\(a\.id\)\)\|\|a\.distance-b\.distance/,
+    'the wildlife cap fills with the animals already standing, so they do not pop elsewhere');
   assert.match(game,/for\(let cx=streamCX-3;cx<=streamCX\+3;cx\+\+\)for\(let cz=streamCZ-3;cz<=streamCZ\+3;cz\+\+\)/,'the search reaches three chunks out');
+  assert.match(game,/state\.difficulty!=='peaceful'&&dist<FAUNA_HUNT/,'hostiles close the distance from 28 blocks');
   assert.doesNotMatch(game,/Math\.abs\(x-player\.x\)>39/,'the old 39-block leash is gone');
 });
