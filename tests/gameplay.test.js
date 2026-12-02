@@ -83,7 +83,7 @@ test('the gallop is announced on the mount and documented in the help sheet',()=
 test('the whip is a crafted tool of two grass fibers and one wool',()=>{
   assert.match(game,/\[397,'Плеть','whip','melee',1,120\]/);
   assert.match(game,/addRecipe\(397,\[\[37,37\],\[259,0\]\],1,'hand'\)/,'two fibers over one wool, by hand');
-  assert.match(game,/const WHIP=397,WHIP_CALMS=10,WHIP_GAP=7,WHIP_CHIP=\.01,WHIP_PUSH=\.06/,'a lash chips and barely nudges');
+  assert.match(game,/const WHIP=397,WHIP_CALMS=10,WHIP_BOOMS=3,WHIP_GAP=7,WHIP_CHIP=\.01,WHIP_PUSH=\.06/,'a lash chips and barely nudges');
   assert.match(game,/const addRecipe=\(out,p,n=1,station='bench'\)/);
   assert.match(game,/397:'ЛКМ по зомбі — удар плеттю: ледь щипле й відкидає\./,'the book has to explain the lash');
 });
@@ -91,11 +91,13 @@ test('the whip is a crafted tool of two grass fibers and one wool',()=>{
 test('ten lashes in a row calm a zombie and every other blow resets them',()=>{
   const lash=/function lashWithWhip\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(lash,/hitAnimal\(a,WHIP_CHIP,false,WHIP_PUSH,true\)/,'the soothe flag keeps the lash off the counter');
-  assert.match(lash,/if\(a\.hp<=0\|\|!isZombie\(a\.species\)\)return/,'a fell or startled creature never counts toward the calm');
-  assert.match(lash,/a\.whip=state\.elapsed-\(a\.whipAt\|\|-99\)>WHIP_GAP\?1:\(a\.whip\|\|0\)\+1/,'a pause restarts the count');
-  assert.match(lash,/if\(a\.whip<WHIP_CALMS\)\{notify\(/);
+  assert.match(lash,/if\(a\.hp<=0\)return;/,'a fell creature never counts toward anything');
+  assert.match(lash,/const boom=a\.species==='elephant',need=boom\?WHIP_BOOMS:WHIP_CALMS,stamp=boom\?'boom':'whip'/);
+  assert.match(lash,/if\(!boom&&!isZombie\(a\.species\)\)return/,'other creatures only get stung');
+  assert.match(lash,/a\[stamp\]=state\.elapsed-\(a\[stamp\+'At'\]\|\|-99\)>WHIP_GAP\?1:\(a\[stamp\]\|\|0\)\+1/,'a pause restarts the count');
+  assert.match(lash,/if\(a\[stamp\]<need\)\{notify\(/);
   assert.match(lash,/wearTool\(selectedItem\(\)\)/);
-  assert.match(lash,/calmZombie\(a\)/);
+  assert.match(lash,/boom\?detonateElephant\(a\):calmZombie\(a\)/);
   const calm=/function calmZombie\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(calm,/a\.species='kindWalker'/);
   assert.match(calm,/Object\.assign\(a,modelAnimal\('kindWalker',look,false,0\)\)/,'the calm walker needs her own rig');
@@ -104,8 +106,8 @@ test('ten lashes in a row calm a zombie and every other blow resets them',()=>{
   assert.match(calm,/setWalkerOrder\(a,'wander'\);rememberWalker\(a\)/,'she is remembered so she survives the chunk stream');
   assert.match(calm,/markGoal\('whip'\)/);
   assert.match(game,/function hitAnimal\(a,amount,frost=false,push=0,soothe=false\)/);
-  assert.match(game,/a\.hp-=amount;a\.flash=\.16;a\.panic=4;if\(!soothe\)a\.whip=0/,'a weapon blow breaks the streak');
-  assert.match(game,/if\(attacker\?\.whip\)attacker\.whip=0/,'being struck back breaks the streak');
+  assert.match(game,/a\.hp-=amount;a\.flash=\.16;a\.panic=4;if\(!soothe\)\{a\.whip=0;a\.boom=0\}/,'a weapon blow breaks both streaks');
+  assert.match(game,/if\(attacker\?\.whip\)attacker\.whip=0;if\(attacker\?\.boom\)attacker\.boom=0/,'being struck back breaks both streaks');
   const primary=/function primaryAction\(\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(primary,/aimedCreature\(id===53\?3\.8:id===WHIP\?4\.3:3\.1\)/,'a lash reaches further than a sword');
   assert.match(primary,/if\(id===WHIP\)\{lashWithWhip\(a\);return true\}/);
@@ -150,4 +152,20 @@ test('a mounted crumb under half a block fires eye lasers on held L',()=>{
   assert.match(game,/laser:\[1560,300,\.16,'sawtooth'\]/);
   assert.match(game,/\['L · утримуй верхи','Крихітка зростом нижче 0\.5/);
   assert.match(game,/tinyRider\(\)\?' · L — лазери з очей'/,'the ride label announces the beams');
+});
+
+test('three lashes in a row turn an elephant into a crater',()=>{
+  assert.match(game,/const WHIP=397,WHIP_CALMS=10,WHIP_BOOMS=3,/);
+  assert.match(game,/const BOOM_R=3,BOOM_RANGE=5,BOOM_DMG=14,BOOM_PUSH=1\.6,BOOM_SELF=3\.4/);
+  const boom=/function detonateElephant\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(boom,/hitAnimal\(a,9999\)/,'the beast dies through the ordinary loot and despawn path');
+  assert.match(boom,/dx\*dx\+dy\*dy\+dz\*dz>BOOM_R\*BOOM_R\)continue/,'the crater is a sphere, not a cube');
+  assert.match(boom,/if\(id&&!redImmovable\(id\)&&id!==RS\.block\)del\(x,y,z\)/,'bedrock, fluids and redstone outlive the blast');
+  assert.match(boom,/hitAnimal\(other,BOOM_DMG,false,BOOM_PUSH\)/,'the shockwave throws and burns whatever is nearby');
+  assert.match(boom,/Math\.hypot\(player\.x-a\.x,player\.z-a\.z\)<BOOM_SELF\)damage\(9,'blast'\)/,'stand back or taste your own blast');
+  assert.match(boom,/burst\(\{\.\.\.center,id:RS\.charge\}\);blastSound\(center\.x,center\.y,center\.z\)/,'voice/boom.mp3 sells it');
+  assert.match(boom,/markGoal\('boom'\)/);
+  assert.match(game,/\['boom','Понадути слона плеттю',397,/,'the journal promises the crater');
+  assert.match(game,/creature\.boom\?' · надувся '\+creature\.boom\+'\/'\+WHIP_BOOMS:/,'the target shows how many stings are left');
+  assert.match(game,/\['ЛКМ · плеть по слону','3 удари поспіль — слон вибухає'\]/);
 });

@@ -212,7 +212,7 @@ const ITEM_HINTS={
   71:'Витрачає два іскрозаряди на подвійний залп.',75:'Їстівний. У печі з вугіллям дає юшку.',76:'Стріляє стрілами з рюкзака.',
   78:'Освітлює печери біля гравця.',80:'Повертає до спальника або на старт за 15 мани.',81:'Посади насіння правою кнопкою.',
   83:'Збери зерно та насіння.',84:'Посади в ріллю. Колосся дозріє за 75 ігрових секунд.',86:'Відновлює 6 ситості та 1 здоров’я.',
-  397:'ЛКМ по зомбі — удар плеттю: ледь щипле й відкидає. Десять ударів поспіль роблять із неї приязну мандрівницю. Удар зброєю або відповідь зомбі скидає лічильник.'
+  397:'ЛКМ по зомбі — удар плеттю: ледь щипле й відкидає. Десять ударів поспіль роблять із неї приязну мандрівницю. Удар зброєю або відповідь зомбі скидає лічильник. Три удари поспіль по слону — і він вибухає.'
 };
 const NEW_GOALS=[
  ['pebbles','Підняти камінець',34,'Шукай сірі камінці на землі. Наведи приціл і натисни ПКМ або ЛКМ.'],
@@ -1007,7 +1007,8 @@ function redIntersection(n,ox,oy,oz,dx,dy,dz,min,max){
 
 const isZombie=sp=>sp==='zombie'||sp==='zombieWoman';
 // The whip is the one thing that calms the undead: ten strikes in a row, each one barely a tap.
-const WHIP=397,WHIP_CALMS=10,WHIP_GAP=7,WHIP_CHIP=.01,WHIP_PUSH=.06;
+// Three on an elephant, though, and the beast has had enough of everything.
+const WHIP=397,WHIP_CALMS=10,WHIP_BOOMS=3,WHIP_GAP=7,WHIP_CHIP=.01,WHIP_PUSH=.06;
 const isRuinsShooter=sp=>sp==='raider'||sp==='mujahid';
 const isHumanoid=sp=>isZombie(sp)||isRuinsShooter(sp)||sp==='skeleton';
 // Two hands and an item share a pose. Animate the pose, then connect elbows to the hands.
@@ -1531,7 +1532,8 @@ const GOALS=[...NEW_GOALS,
   ['coal','Добути вугілля',11,'Знайди камінь із темними вкрапленнями. Утримуй ліву кнопку з киркою в руці.'],
   ['iron','Виплавити залізо',29,"Кам’яною киркою добудь залізну руду. Поклади її в піч і додай вугілля."],
   ['ironpick','Зробити залізну кирку',25,'Поєднай три злитки та дві палиці на верстаку.'],
-  ['whip','Заспокоїти зомбі плеттю',397,'Сплети плеть з двох трав’яних волокон і вовни. Десять ударів поспіль перетворюють зомбі на приязну мандрівницю.'],...INDUSTRY_GOALS
+  ['whip','Заспокоїти зомбі плеттю',397,'Сплети плеть з двох трав’яних волокон і вовни. Десять ударів поспіль перетворюють зомбі на приязну мандрівницю.'],
+  ['boom','Понадути слона плеттю',397,'Три удари плеттю поспіль по слону — і він вибухає, вириваючи кулю завширшки сім блоків.'],...INDUSTRY_GOALS
 ];
 
 const glyphs = {
@@ -2857,7 +2859,7 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
 }
 function hitAnimal(a,amount,frost=false,push=0,soothe=false){
   if(a.hp<=0||isResident(a.species))return;
-  a.hp-=amount;a.flash=.16;a.panic=4;if(!soothe)a.whip=0;if(frost)a.chill=4;
+  a.hp-=amount;a.flash=.16;a.panic=4;if(!soothe){a.whip=0;a.boom=0}if(frost)a.chill=4;
   if(push){const dx=a.x-player.x,dz=a.z-player.z,l=Math.hypot(dx,dz)||1,nx=a.x+dx/l*push,nz=a.z+dz/l*push;
     if(!solid(Math.round(nx),Math.round(a.y+.6),Math.round(nz))){a.x=nx;a.z=nz}}
   if(a.hp<=0){
@@ -3109,7 +3111,7 @@ function damage(amount,cause,attacker=null){
   if(HOSTILES.has(cause)&&hasImplant(98))amount=Math.max(1,Math.round(amount*.65));
   if(HOSTILES.has(cause)&&state.gear.armor)amount=Math.max(1,Math.round(amount*({70:.55,255:.35,256:.20}[state.gear.armor]||1)));
   if(attacker)markCampAttacker(attacker);
-  if(attacker?.whip)attacker.whip=0;
+  if(attacker?.whip)attacker.whip=0;if(attacker?.boom)attacker.boom=0;
   state.hp=Math.max(0,state.hp-amount);lastHurt=6;const flash=$('damageFlash');flash.classList.remove('hit');void flash.offsetWidth;flash.classList.add('hit');
   if(state.hp<=0){
     const pack=deathCache();state.hp=healthMax();state.hunger=15;state.mana=Math.min(12,manaMax());state.burn=0;fireTick=hungerTick=0;
@@ -4714,7 +4716,7 @@ function retarget(){
   if(aimed&&redBlocks[aimed.b.id])label+=redInfo(redAt(aimed.b.x,aimed.b.y,aimed.b.z));
   const creature=aimedCreature(aimed?Math.min(aimed.dist,10):10);
   const canTalk=creature?.species==='kindWalker'&&animalDistance(creature,eyePoint(),eyeRay(),4)<4;
-  if(creature){label=(creature.species==='campChild'?childName(creature.id):SPECIES[creature.species].name)+(creature.species==='kindWalker'?(canTalk?(coarse?' · Поговорити':' · Y — поговорити'):' · підійди ближче'):'')+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':HOSTILES.has(creature.species)?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.whip?' · плеть '+creature.whip+'/'+WHIP_CALMS:'')):'');selection.visible=false}
+  if(creature){label=(creature.species==='campChild'?childName(creature.id):SPECIES[creature.species].name)+(creature.species==='kindWalker'?(canTalk?(coarse?' · Поговорити':' · Y — поговорити'):' · підійди ближче'):'')+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':creature.species==='elephant'?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.boom?' · надувся '+creature.boom+'/'+WHIP_BOOMS:'')):HOSTILES.has(creature.species)?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.whip?' · плеть '+creature.whip+'/'+WHIP_CALMS:'')):'');selection.visible=false}
   const canRide=!!creature&&creature.dayExit==null&&animalDistance(creature,eyePoint(),eyeRay(),4.5)<4.5;
   if(ride)label=SPECIES[ride.species].name+' · G — злізти · Ctrl — галоп'+(tinyRider()?' · L — лазери з очей':'');
   else if(canRide)label+=' · G — осідлати';
@@ -5016,13 +5018,14 @@ function openJournal(){
     ['Довідник рецептів','У налаштуваннях O увімкни повний довідник. Відкрий E й наведи курсор на предмет.','R — де використовується предмет. T — як його отримати. У картці рецепта вказане робоче місце.'],
     ['Плеть для зомбі','Поклади два трав’яні волокна з диких трав над одним клубком вовни у сітці ручного крафту. Веди нею ЛКМ по зомбі.','Десять ударів поспіль перетворюють зомбі на приязну мандрівницю: Y — розмова, Shift + Y — поклик, G — осідлати. Удар будь-якою зброєю, удар у відповідь чи пауза понад сім секунд обнуляють лічильник.'],
     ['Лазери з очей','Осідлай дитину з поселення зростом нижче 0.5 блоків — зріст видно у підписі, коли наводиш на неї. Сядь верхи й тримай L.','Подвійний промінь спалює істоту по прицілу з 7 шкодою за секунду. Наведи на блок і тримай секунду — блок зникає. Вода, лава, корінь світу, машини з вмістом і редстоун не піддаються.'],
+    ['Вибуховий слон','Три удари плеттю поспіль по слону — він надувається й вибухає. Рахуються саме удари плеттю.','Куля вириває блоки завширшки сім блоків, завдає 14 шкоди та відкидає все живе в п’яти блоках. Стій далі: ближче ніж три блоки — дістанеться й тобі.'],
     ['Мінітанк','Зроби транспорт за рецептом у довіднику. Постав його ПКМ на землю або рейки, потім натисни ПКМ по корпусу.','WASD — рух. Утримуй напрямок до стіни, щоб видертися. H — розгорнути або скласти гвинти. У польоті пробіл і Shift змінюють висоту. ПКМ — зійти.']
   ].map(([title,...steps])=>'<details class="lab-details"><summary>'+title+'</summary><ol>'+steps.map(t=>'<li>'+t+'</li>').join('')+'</ol></details>').join('');
   const factoryHelp='<button id="journalRed" class="ghost red-guide-link">Редстоун · схеми та механізми</button><details class="lab-details"><summary>Як запустити завод і МЕ-мережу</summary><p>1. Знайди гевею в лісі. З колоди та камінця зроби латекс, у печі з вугіллям отримай гуму.</p><p>2. Скрафти паливний генератор і дробарку. Постав їх поруч або з’єднай мідним кабелем. Подай вугілля в генератор, а руду — у дробарку. Забери пил та виплав його в електропечі.</p><p>3. Заряди істинний кварц і зроби флюїкс. Надрукуй процесори в написувачі. З’єднай МЕ-приймач, накопичувач, комірку пам’яті й термінал із живленням.</p><p>4. Запиши рецепт у терміналі шаблонів. Під’єднай процесор та молекулярний складальник, поклади складники в МЕ і замов результат у терміналі крафту.</p></details>';
   openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+guides+factoryHelp+content+'</div>');$('journalRed').onclick=openRedGuide;
 }
 function openHelp(){
-  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['L · утримуй верхи','Крихітка зростом нижче 0.5: лазери з очей палять істот і зносять блок за секунду'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ПКМ','Їжа, спорядження, магія']];
+  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['M / J','Карта / журнал'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['L · утримуй верхи','Крихітка зростом нижче 0.5: лазери з очей палять істот і зносять блок за секунду'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ЛКМ · плеть по слону','3 удари поспіль — слон вибухає'],['ПКМ','Їжа, спорядження, магія']];
   openSheet('help','Керування','Блоковий світ 3D','keys','<div class="info-body"><div class="key-grid">'+bindings.map(([k,t])=>'<div class="key-row"><kbd>'+k+'</kbd><span>'+t+'</span></div>').join('')+'</div><p style="margin-top:12px">У рюкзаку ЛКМ переносить стопку, ПКМ бере половину або кладе один предмет. Shift + клік переносить між рюкзаком і панеллю. Натисни рецепт, а потім забери результат. Верстак і піч відкриваються правою кнопкою.</p><div class="settings-row"><button class="sound"></button></div></div>');
   if(dialogType==='help'){
     const p=document.createElement('p');p.className='expedition-note';p.textContent='Після видобутку чи зустрічі з істотами підійди до предметів на землі, щоб їх підібрати. Якщо рюкзак повний, речі залишаться на місці. Імпланти встановлюють і знімають на станції імплантації. Промислові машини з’єднуються гранями й кабелями. Вода гасить полум’я. Падіння з висоти понад три блоки завдає шкоди. Після відродження шукай мітку свого рюкзака. Увімкнути політ можна у творчому режимі.';$('sheetBody').querySelector('.info-body').appendChild(p);
@@ -6332,11 +6335,29 @@ function lashWithWhip(a){
   // The crack answers flesh, not air; the sting is a nettle's, so the soothe flag keeps it off the counter.
   gameClip('a',.9,()=>soundFX('lash'));
   hitAnimal(a,WHIP_CHIP,false,WHIP_PUSH,true);
-  if(a.hp<=0||!isZombie(a.species))return;
-  a.whip=state.elapsed-(a.whipAt||-99)>WHIP_GAP?1:(a.whip||0)+1;a.whipAt=state.elapsed;
+  if(a.hp<=0)return;
+  const boom=a.species==='elephant',need=boom?WHIP_BOOMS:WHIP_CALMS,stamp=boom?'boom':'whip';
+  if(!boom&&!isZombie(a.species))return;
+  a[stamp]=state.elapsed-(a[stamp+'At']||-99)>WHIP_GAP?1:(a[stamp]||0)+1;a[stamp+'At']=state.elapsed;
   wearTool(selectedItem());drawBelt();
-  if(a.whip<WHIP_CALMS){notify('Плеть · '+a.whip+' з '+WHIP_CALMS+' ударів поспіль');return}
-  calmZombie(a);
+  if(a[stamp]<need){notify('Плеть · '+a[stamp]+' з '+need+(boom?' надувань слона':' ударів поспіль'));return}
+  boom?detonateElephant(a):calmZombie(a);
+}
+// Three stings and the elephant has had enough of everything: crater, shockwave and a lot of ivory.
+const BOOM_R=3,BOOM_RANGE=5,BOOM_DMG=14,BOOM_PUSH=1.6,BOOM_SELF=3.4;
+function detonateElephant(a){
+  const center={x:Math.round(a.x),y:Math.round(a.y+1),z:Math.round(a.z)};
+  hitAnimal(a,9999);
+  for(let dx=-BOOM_R;dx<=BOOM_R;dx++)for(let dy=-BOOM_R;dy<=BOOM_R;dy++)for(let dz=-BOOM_R;dz<=BOOM_R;dz++){
+    if(dx*dx+dy*dy+dz*dz>BOOM_R*BOOM_R)continue;
+    const x=center.x+dx,y=center.y+dy,z=center.z+dz,id=idAt(x,y,z);
+    if(id&&!redImmovable(id)&&id!==RS.block)del(x,y,z);
+  }
+  for(const other of [...animals])if(other!==a&&Math.hypot(other.x-center.x,other.y-center.y,other.z-center.z)<BOOM_RANGE)hitAnimal(other,BOOM_DMG,false,BOOM_PUSH);
+  if(Math.hypot(player.x-a.x,player.z-a.z)<BOOM_SELF)damage(9,'blast');
+  burst({...center,id:RS.charge});blastSound(center.x,center.y,center.z);
+  markGoal('boom');drawBelt();updateHud();
+  notify('Слон вибухнув · вирвано кулю діаметром '+(BOOM_R*2+1)+' блоків');
 }
 function calmZombie(a){
   const look=Math.min(walkerOutfits.length-1,Math.floor(noise(Math.round(a.x),Math.round(a.z),917)*walkerOutfits.length));
