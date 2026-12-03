@@ -627,7 +627,10 @@ function swapBattery(n,g,discharge){
  if(state.creative)state.creativeBag=bag;else state.bag=bag;drawBelt();
 }
 
+const HUNT_MEAT=410,PATRON_CALL=411;
 const FIELD_GOODS = {
+  [HUNT_MEAT]:['М’ясо африканських мисливців · кабанина','food',['#773e36','#c56e54','#e5be85'],['    cc','  bbca',' abbba','abbbaa',' abba ','  aa  ']],
+  [PATRON_CALL]:['Поклик Патрона','part',['#895b31','#e4be66','#4f626b'],['     c','    cc','  abbc',' abbba',' abba ',' aa   ']],
   365:['Чорниці','food',['#47487e','#676bb0','#94aa5a'],['  cc  ',' abbab',' abbaa','baabbb','aabbaa',' aa a ']],
   366:['Шипшина','food',['#ae4c34','#e78944','#738746'],[' c  cc',' ab cb',' ab ab',' bb ab',' aa aa','      ']],
   367:['Дичина','food',['#95564e','#d88978','#eed1ad'],['   cc ','  cbba',' abbaa','abbbba',' abbba','  aaa ']],
@@ -648,6 +651,9 @@ function fieldGoodsSprite(id){
   }));
   return c;
 }
+addRecipe(PATRON_CALL,[[HUNT_MEAT,HUNT_MEAT,HUNT_MEAT],[HUNT_MEAT,0,HUNT_MEAT]],1,'bench');
+ITEM_HINTS[HUNT_MEAT]='Добудь кабана поруч із дитиною з твого загону й підбери мисливську здобич.';
+ITEM_HINTS[PATRON_CALL]='ПКМ по вільному місцю на землі, щоб покликати пса Патрона.';
 addRecipe(69,[[259,259]],2,'hand');
 addRecipe(397,[[37,37],[259,0]],1,'hand');
 addRecipe(69,[[261]],2,'primitive');
@@ -683,7 +689,7 @@ const redDirected=new Set([RS.repeater,RS.comparator,RS.observer,RS.piston,RS.st
 const redVertical=new Set([RS.observer,RS.piston,RS.sticky,RS.dispenser,RS.dropper,RS.hopper,RS.crafter,RS.relay]);
 const redGlass=new Set([RS.slime,RS.honey]);
 const redStatic=new Set([RS.ore,RS.slime,RS.honey,RS.hay]);
-const redNoCreative=new Set([RS.head,RS.upper]);
+const redNoCreative=new Set([RS.head,RS.upper,PATRON_CALL]);
 const redDefs=[
  ['ore','Редстоунова руда','ore','#786f68','Залягає під землею. Кам’яна кирка або краща дає 4–5 одиниць пилу.'],
  ['dust','Редстоуновий пил','wire','#99433e','Проклади доріжку по блоках. Сила слабшає на одиницю за кожну наступну ланку.'],
@@ -2639,6 +2645,7 @@ const SPECIES={
  zombie:{name:'Зомбі',hp:18,h:1.96,r:.43,speed:1.42},skeleton:{name:'Скелет',hp:13,h:1.96,r:.38,speed:1.10},raider:{name:'Рейдер із руїн',hp:17,h:1.96,r:.42,speed:1.54},
  giraffe:{name:'Жирафа',hp:18,h:4,r:.74,speed:.57},elephant:{name:'Слон',hp:30,h:2.95,r:1.15,speed:.43},
  sparrow:{name:'Горобець з торбинками',hp:4,h:.55,r:.35,speed:2.7},
+ patron:{name:'Пес Патрон',hp:14,h:.78,r:.28,speed:3.1},
  bird:{name:'Блакитна сиворакша',hp:4,h:.55,r:.35,speed:2.7},fox:{name:'Лисиця',hp:7,h:.86,r:.42,speed:.86},
  sheep:{name:'Вівця',hp:10,h:1.15,r:.58,speed:.52},hare:{name:'Заєць',hp:5,h:.65,r:.34,speed:.96},
  stag:{name:'Олень',hp:13,h:2.05,r:.66,speed:.72},wisp:{name:'Сутінковий вогник',hp:14,h:1.35,r:.68,speed:1.65},
@@ -2743,6 +2750,15 @@ function modelAnimal(spec,variant=0,compact=false,flower=0){
       }
       group.userData.rattle={joints,q:[-.35,.35],v:[0,0],cool:0};
     }
+  }else if(spec==='patron'){
+    const white='#eee4cd',tan='#a86a37',dark='#40332d';
+    bodyNode=P(.36,.30,.59,0,.37,0,white);legsFor(.12,.26,.206,.088,white,tan);
+    P(.25,.082,.206,.031,.505,-.13,tan);P(.366,.23,.218,0,.40,.091,'#56754f');
+    head.position.set(0,.57,.258);P(.294,.25,.238,0,0,0,white,'plain',head);
+    P(.119,.172,.111,-.091,.025,.075,tan,'plain',head);
+    for(const side of [-1,1]){P(.091,.144,.141,side*.145,.021,-.042,tan,'plain',head).rotation.z=side*.22;P(.031,.035,.025,side*.083,.022,.126,dark,'plain',head)}
+    P(.162,.105,.119,0,-.069,.146,white,'plain',head);P(.078,.055,.039,0,-.043,.21,dark,'plain',head);
+    tail.position.set(0,.445,-.29);P(.068,.22,.076,0,.088,-.026,white,'plain',tail).rotation.x=-.34;
   }else if(spec==='boar'){
     bodyNode=P(.76,.68,1.16,0,.72,0,'#715248');legsFor(.23,.49,.35,.16,'#65483a','#453a35');
     head.position.set(0,.77,.51);P(.48,.45,.49,0,0,.12,'#825f4e','plain',head);
@@ -2810,7 +2826,7 @@ function syncFauna(force=false){
   const stamp=streamCX+','+streamCZ+','+night+state.difficulty;
   if(!force&&stamp===faunaCell)return;faunaCell=stamp;
   for(const [key,until]of absentUntil)if(until<=state.elapsed)absentUntil.delete(key);
-  for(const a of animals)if(a.species==='kindWalker'&&riddenPlaces.has(a.id)&&a.hp>0)riddenPlaces.set(a.id,rideSnapshot(a));
+  for(const a of animals)if((a.species==='patron'||a.species==='kindWalker')&&riddenPlaces.has(a.id)&&a.hp>0)riddenPlaces.set(a.id,rideSnapshot(a));
   const candidates=[],present=new Set(animals.map(a=>a.id));
   function offer(id,species,x,z,scale=1,look=0,foot=null,travel=false){
     if(!travel&&species==='bird'&&noise(x,z,1709)<.25)species='sparrow';
@@ -2861,8 +2877,15 @@ function syncFauna(force=false){
   offerCampResidents(offer);
   for(const rec of riddenPlaces.values()){
     const a=ride?.id===rec.id?ride:rec;
-    if(rec.species==='kindWalker'&&rec.order==='follow'&&ride?.id!==rec.id&&Math.hypot(a.x-player.x,a.z-player.z)>30){
-      const site=campSites(1,0)[0];if(site)Object.assign(a,site);
+    if((rec.species==='patron'||rec.species==='kindWalker'&&rec.order==='follow')&&ride?.id!==rec.id&&Math.hypot(a.x-player.x,a.z-player.z)>30){
+      const site=campSites(1,0)[0];
+      if(site){
+        Object.assign(a,site);
+        if(rec.species==='patron'){
+          const dog=animals.find(other=>other.id===rec.id);
+          if(dog){Object.assign(dog,site);dog.campLeg=null;dog.campGoal=null}
+        }
+      }
     }
     offer(rec.id,rec.species,a.x,a.z,rec.scale,rec.look,a.y,true);
   }
@@ -2955,6 +2978,11 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
     if(a.dayExit!=null){yaw=leaveAtDawn(a,dt,ambient)}
     else if(a===ride){yaw=mountPose(a)}
     else if(a.knock>0){yaw=lieDown(a)}
+    else if(sp==='patron'){
+      const moving=!ambient&&guideCampMember(a,player,-1.45,1.15,dist>7?4.7:3.1,dt,.42);
+      yaw=a.heading;a.tail.rotation.z=Math.sin(t*9)*.38;
+      a.legs.forEach((leg,i)=>leg.rotation.x=moving?Math.sin(t*10)*(i===0||i===3?.42:-.42):0);
+    }
     else if(isResident(sp)){yaw=moveResident(a,dt,ambient)}
     else if(sp==='kindWalker'){
       const dancing=state.elapsed<(a.danceUntil||0),five=state.elapsed<(a.fiveUntil||0);
@@ -3108,6 +3136,11 @@ function spillBlock(b,loot,offset=null){
 }
 function spillCreature(a){
   if(state.creative)return;
+  if(a.species==='boar'){
+    const nearby=m=>m.species==='campChild'&&Math.hypot(a.x-m.x,a.y-m.y,a.z-m.z)<=12;
+    const hunter=animals.find(m=>m.hp>0&&nearby(m))||campExtras.find(m=>m.visible&&nearby(m));
+    if(hunter){createDrop(hunter.x,hunter.y+.25,hunter.z,newStack(HUNT_MEAT,1));notify('Здобич загону · кабанина')}
+  }
   for(const [id,low,high]of CREATURE_LOOT[a.species]||[]){
     const n=low+Math.floor(Math.random()*(high-low+1));
     createDrop(a.x,a.y+.22+(a.peekLift||0),a.z,newStack(id,n));
@@ -3261,7 +3294,7 @@ function growCrops(){for(const [k,when]of crops)if(when<=state.elapsed){
   const [x,y,z]=k.split(',').map(Number);put(x,y,z,83);crops.delete(k);
 }}
 function eat(id){
-  const food={365:[3,0],366:[2,1],367:[3,0],368:[9,3],62:[3,0],75:[2,0],64:[8,3],86:[6,1],262:[2,0],263:[8,2],369:[3,0]}[id];if(!food)return false;
+  const food={[HUNT_MEAT]:[3,0],365:[3,0],366:[2,1],367:[3,0],368:[9,3],62:[3,0],75:[2,0],64:[8,3],86:[6,1],262:[2,0],263:[8,2],369:[3,0]}[id];if(!food)return false;
   if(state.hunger>=20&&(!food[1]||state.hp>=healthMax())){notify('Ти ситий');return true}
   consumeSelected();state.hunger=Math.min(20,state.hunger+food[0]);state.hp=Math.min(healthMax(),state.hp+food[1]);swing=.7;soundFX('tap');drawBelt();updateHud();notify('Ситість +'+food[0]);return true;
 }
@@ -5063,6 +5096,15 @@ function tickMine(dt){
 function useWorld(){if(hareFilm)return;
   if(view!=='game')return;retarget();
   const s=selectedItem(),id=s?.id,b=aimed?.b,building=keys.has('ShiftLeft')||keys.has('ShiftRight');
+  if(id===PATRON_CALL){
+    if(!b||aimed.n[1]!==1){notify('Вибери верхню грань землі');return}
+    const y=campStepFloor(b.x,b.z,b.y+.5,campSizes[0]);
+    if(y===null){notify('Патрону потрібне вільне місце на землі');return}
+    const key='patron:'+String(++redSummonSeq);
+    riddenPlaces.set(key,{id:key,species:'patron',x:b.x,y,z:b.z,scale:1,look:0,hp:SPECIES.patron.hp,heading:player.yaw});
+    if(--s.n===0)slots()[state.selected]=null;
+    syncFauna(true);moveAnimals(0);drawBelt();trySave();notify('Патрон приєднався до тебе');return;
+  }
   if(redRide&&!building){redDismount();return}
   if(!building&&[365,366,85].includes(id)){
     const a=aimedCreature(4);
@@ -6639,7 +6681,7 @@ function movementSounds(distance,dt){
 }
 
 const airborneSpecies=new Set(['bird','sparrow','skyPony','wisp']);
-const seatHeights={sparrow:.20,bird:.20,skyPony:1.04,wisp:.84,giraffe:2.04,elephant:2.25,sheep:.97,fox:.64,hare:.44,stag:1.27,campChild:.76,campGuard:.76,echo:1.16,smuggler:1.34};
+const seatHeights={patron:.48,sparrow:.20,bird:.20,skyPony:1.04,wisp:.84,giraffe:2.04,elephant:2.25,sheep:.97,fox:.64,hare:.44,stag:1.27,campChild:.76,campGuard:.76,echo:1.16,smuggler:1.34};
 const riddenPlaces=new Map();
 let ride=null,resumeRide=null,rideLift=0,lastNight=null;
 function worldPhase(elapsed=state.elapsed){return (elapsed+(state.skyOffset||0))%360}
