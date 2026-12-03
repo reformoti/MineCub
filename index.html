@@ -651,7 +651,10 @@ const HUNT_MEAT=410,PATRON_CALL=411;
 const POPPY_ELIXIR=418,NAUSEA_TIME=9;
 addRecipe(POPPY_ELIXIR,[[356,356],[356,356]],1,'hand');
 ITEM_HINTS[POPPY_ELIXIR]='Відновлює 5 здоров’я. Викликає нудоту на 9 секунд.';
+const CARAVAN_PASS=420;
+ITEM_HINTS[CARAVAN_PASS]='ПКМ по землі у творчому режимі — викликати караван.';
 const FIELD_GOODS = {
+  [CARAVAN_PASS]:['Перепустка каравану','part',['#84603e','#eac681','#a64b3c'],['    aa',' bbbba','bbccba','bbccba','bbbbba','aaaaa ']],
   [POPPY_ELIXIR]:['Нестійкий маковий еліксир','food',['#cbb793','#e36171','#902943'],['  aa  ','  ab  ',' abba ','abbcba','acccca',' aaaa ']],
   [HUNT_MEAT]:['М’ясо африканських мисливців · кабанина','food',['#773e36','#c56e54','#e5be85'],['    cc','  bbca',' abbba','abbbaa',' abba ','  aa  ']],
   [PATRON_CALL]:['Поклик Патрона','part',['#895b31','#e4be66','#4f626b'],['     c','    cc','  abbc',' abbba',' abba ',' aa   ']],
@@ -703,7 +706,7 @@ const RS={
  actRail:295,cart:296,hook:297,string:298,trapped:299,sensor:300,crafter:301,bulb:302,bell:303,relay:304,
  charge:305,slime:306,honey:307,lectern:308,compost:309,woodDoor:310,calSensor:311,hay:312,upper:318
 };
-const redBlocks={},redTileIndex={},redParts=new Set(),redEggs={313:'zombie',314:'zombieWoman',315:'mujahid',316:'skeleton',317:'raider',319:'skyPony',320:'echo'};
+const redBlocks={},redTileIndex={},redParts=new Set(),redEggs={313:'zombie',314:'zombieWoman',315:'mujahid',316:'skeleton',317:'raider',319:'skyPony',320:'echo',419:'sparrow'};
 const redContainers=new Map([[RS.dispenser,9],[RS.dropper,9],[RS.hopper,5],[RS.trapped,18],[RS.crafter,9]]);
 const redRails=new Set([RS.rail,RS.powerRail,RS.detectRail,RS.actRail]);
 const redFloor=new Set([RS.dust,RS.plate,RS.woodPlate,RS.lightPlate,RS.heavyPlate,RS.repeater,RS.comparator,RS.daylight,...redRails,RS.string]);
@@ -713,7 +716,7 @@ const redDirected=new Set([RS.repeater,RS.comparator,RS.observer,RS.piston,RS.st
 const redVertical=new Set([RS.observer,RS.piston,RS.sticky,RS.dispenser,RS.dropper,RS.hopper,RS.crafter,RS.relay]);
 const redGlass=new Set([RS.slime,RS.honey]);
 const redStatic=new Set([RS.ore,RS.slime,RS.honey,RS.hay]);
-const redNoCreative=new Set([RS.head,RS.upper,PATRON_CALL]);
+const redNoCreative=new Set([RS.head,RS.upper]);
 const redDefs=[
  ['ore','Редстоунова руда','ore','#786f68','Залягає під землею. Кам’яна кирка або краща дає 4–5 одиниць пилу.'],
  ['dust','Редстоуновий пил','wire','#99433e','Проклади доріжку по блоках. Сила слабшає на одиницю за кожну наступну ланку.'],
@@ -775,8 +778,8 @@ for(const [key,colors]of Object.entries({rsDim:['#713735','#974447','#4c3031'],r
 }
 for(const id of [...redFloor,...redMount,RS.sensor,RS.calSensor,RS.bell])PASSABLE.add(id);
 EXTRA_ITEMS.push([RS.cart,'Мінітанк','rsCart','cart']);
-for(const [id,name]of [[313,'Зомбі'],[314,'Зомбі-мандрівниця'],[315,'Моджахед · афганський партизан'],[316,'Скелет'],[317,'Рейдер із руїн'],[319,'Крилатий поні'],[320,'Бабах']]){
- EXTRA_ITEMS.push([id,'Яйце виклику · '+name,'rsEgg','spawn']);ITEM_HINTS[id]=id===319?'Виклич крилатого поні на відкритій ділянці у творчому режимі.':'У творчому режимі використай на землі вночі за нормальної складності.';
+for(const [id,name]of [[313,'Зомбі'],[314,'Зомбі-мандрівниця'],[315,'Моджахед · афганський партизан'],[316,'Скелет'],[317,'Рейдер із руїн'],[319,'Крилатий поні'],[320,'Бабах'],[419,'Горобець із торбинками']]){
+ EXTRA_ITEMS.push([id,'Яйце виклику · '+name,'rsEgg','spawn']);ITEM_HINTS[id]=id===419?'Виклич горобця з торбинками на відкритій ділянці.':id===319?'Виклич крилатого поні на відкритій ділянці у творчому режимі.':'У творчому режимі використай на землі вночі за нормальної складності.';
 }
 const redRecipe=(id,rows,n=1,station='bench')=>addRecipe(id,rows,n,station);
 const D=RS.dust,T=RS.torch,B=7,S=3,I=29;
@@ -960,7 +963,7 @@ function redTile(name,g){
 function redItemIcon(item){
  const c=makeCanvas(24),g=c.getContext('2d'),r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
  if(item.id===RS.cart){r(7,4,10,4,'#82977a');r(4,8,16,4,'#667f63');r(2,11,20,3,'#c7c8b6');r(4,10,16,5,'#788783');r(6,15,12,3,'#4e5d59');r(5,18,4,3,'#494b48');r(15,18,4,3,'#494b48')}
- else{const color={zombie:'#739459',zombieWoman:'#ad7491',mujahid:'#b6986d',skeleton:'#c3c0a4',raider:'#688f91',skyPony:'#bbd6df',echo:'#aba3cf'}[redEggs[item.id]];
+ else{const color={zombie:'#739459',zombieWoman:'#ad7491',mujahid:'#b6986d',skeleton:'#c3c0a4',raider:'#688f91',skyPony:'#bbd6df',echo:'#aba3cf',sparrow:'#ad8e64'}[redEggs[item.id]];
   for(const [x,y,w,h]of [[9,2,6,3],[6,5,12,4],[4,9,16,8],[6,17,12,3],[9,20,6,2]])r(x,y,w,h,color);
   for(const [x,y]of [[8,6],[13,10],[7,15],[12,18]])r(x,y,3,2,'#555952')}
  return c;
@@ -2866,7 +2869,7 @@ function syncFauna(force=false){
   for(const a of animals)if((a.species==='patron'||a.species==='kindWalker')&&riddenPlaces.has(a.id)&&a.hp>0)riddenPlaces.set(a.id,rideSnapshot(a));
   const candidates=[],present=new Set(animals.map(a=>a.id));
   function offer(id,species,x,z,scale=1,look=0,foot=null,travel=false){
-    if(!travel&&species==='bird'&&noise(x,z,1709)<.25)species='sparrow';
+    if(!travel&&species==='bird'&&noise(x,z,1709)<.01)species='sparrow';
     if(!travel&&species==='zombieWoman'&&noise(x,z,912)<.015)species='kindWalker';
     if(!travel&&riddenPlaces.has(id)||!night&&HOSTILES.has(species))return;
     if(state.difficulty==='peaceful'&&HOSTILES.has(species)||absentUntil.has(id)||Math.abs(x-player.x)>FAUNA_REACH||Math.abs(z-player.z)>FAUNA_REACH)return;
@@ -5074,7 +5077,8 @@ function updateCamera(){
   if(blastShake>0){const s=blastShake*blastShake;
     camera.position.x+=Math.sin(state.elapsed*57)*s*.55;camera.position.y+=Math.sin(state.elapsed*71+1.7)*s*.46;camera.rotation.z+=Math.sin(state.elapsed*49)*s*.028}
   const kick=galloping()?4:0;
-  if(Math.abs(camera.fov-70-kick)>.02){camera.fov+=(kick-(camera.fov-70))*.12;camera.updateProjectionMatrix()}
+  const targetFov=view==='game'&&keys.has('KeyC')?30:70+kick;
+  if(Math.abs(camera.fov-targetFov)>.02){camera.fov+=(targetFov-camera.fov)*.2;camera.updateProjectionMatrix()}
 }
 function menuCamera(dt){
   menuAngle+=dt*.025;
@@ -5249,6 +5253,13 @@ function useWorld(){if(hareFilm||secret?.kind==='flight')return;
     }
   }
   if(!building&&redCartInteraction())return;
+  if(id===CARAVAN_PASS){
+    if(!state.creative||!b)return;
+    if(animals.some(a=>a.species==='smuggler')){notify('Караван уже поруч');return}
+    const y=groundForAnimal(b.x,b.z);
+    if(y===null){notify('Вибери рівну ділянку землі');return}
+    createCaravan(b.x,y,b.z,player.yaw,{x:b.x+Math.sin(player.yaw)*SMUGGLER_ROAD,z:b.z+Math.cos(player.yaw)*SMUGGLER_ROAD});return;
+  }
   if(redEggs[id]){redSummon(redEggs[id],b);return}
   if(id===RS.cart&&b){const y=b.y+(redRails.has(b.id)?0:1);if(!solid(b.x,y,b.z)&&redSpawnCart(b.x,y,b.z,redFacing(RS.rail))){consumeSelected();drawBelt()}return}
   if(b&&!building){
@@ -5323,7 +5334,7 @@ function updateMenu(){
 }
 function setView(value){
   canvas.style.filter='';
-  if(value!=='game'){endHareFilm();closeSecret();jumpChain=0}
+  if(value!=='game'){camera.fov=70;camera.updateProjectionMatrix();endHareFilm();closeSecret();jumpChain=0}
   resetLook();cameraRise=0;if(value!=='game'||view!=='game')lastGameFrame=null;
   if(value!=='game')for(const a of animals)if(a.species==='echo'&&a.fuse!=null)cancelEcho(a);
   view=value;dialogRendered=false;if(value!=='dialog'){activeChest=null;redFocus=null}document.body.dataset.view=value;$('dialog').hidden=value!=='dialog';selection.visible=false;
@@ -5506,7 +5517,7 @@ function openJournal(){
   openSheet('journal','Польовий журнал','Майстерня · '+state.goals.length+' / '+GOALS.length,'journal','<div class="info-body">'+guides+factoryHelp+content+'</div>');$('journalRed').onclick=openRedGuide;
 }
 function openHelp(){
-  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['Q','Викинути один предмет із вибраної комірки'],['M / J','Карта / журнал'],['J на зайці','Політ горобця · Esc — повернутися'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['L · утримуй верхи','Крихітка зростом нижче 0.5: лазери з очей палять істот і зносять блок за секунду'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['C / F','Творчість / політ'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ЛКМ · плеть по слону','3 удари поспіль — вибух: куля 17 блоків, хвиля на 34'],['ЛКМ · ішак-контрабандист','збий 3 пиньяти, доки караван не зник за горизонтом — дощ бонусів, рідше радужні поні на 75 с'],['ПКМ','Їжа, спорядження, магія']];
+  const bindings=[['W A S D','Переміщення'],['Миша / стрілки','Огляд'],['Пробіл / Shift','Стрибок / біг'],['ЛКМ · утримуй','Добувати блок'],['ПКМ','Поставити / відкрити'],['Shift + ПКМ','Будувати на верстаку'],['1–9 / коліщатко','Швидка панель'],['E','Рюкзак і крафт'],['Q','Викинути один предмет із вибраної комірки'],['M / J','Карта / журнал'],['J на зайці','Політ горобця · Esc — повернутися'],['K','Допомога поселенню'],['Y','Поговорити з мандрівницею поруч'],['Shift + Y','Покликати знайому мандрівницю (32 бл.)'],['L','Мінітанк: черга з трьох пострілів'],['L · утримуй верхи','Крихітка зростом нижче 0.5: лазери з очей палять істот і зносять блок за секунду'],['J','Верхи на жирафі: стрибок на 50 блоків, можна повторювати'],['G','Осідлати істоту / злізти'],['Ctrl','Галоп верхи · спочатку W, потім Ctrl'],['Пробіл / Shift','Верхи: стрибок або підйом / спуск'],['V / F','Творчість / політ'],['C · утримуй','Наблизити огляд'],['Пробіл / Shift','У польоті вгору / вниз'],['P / Esc','Зберегти / пауза'],['O','Налаштування та складність'],['ЛКМ','Атака або постріл'],['ЛКМ · плеть','10 ударів поспіль по зомбі — стане мандрівницею'],['ЛКМ · плеть по слону','3 удари поспіль — вибух: куля 17 блоків, хвиля на 34'],['ЛКМ · ішак-контрабандист','збий 3 пиньяти, доки караван не зник за горизонтом — дощ бонусів, рідше радужні поні на 75 с'],['ПКМ','Їжа, спорядження, магія']];
   openSheet('help','Керування','Блоковий світ 3D','keys','<div class="info-body"><div class="key-grid">'+bindings.map(([k,t])=>'<div class="key-row"><kbd>'+k+'</kbd><span>'+t+'</span></div>').join('')+'</div><p style="margin-top:12px">У рюкзаку ЛКМ переносить стопку, ПКМ бере половину або кладе один предмет. Shift + клік переносить між рюкзаком і панеллю. Натисни рецепт, а потім забери результат. Верстак і піч відкриваються правою кнопкою.</p><div class="settings-row"><button class="sound"></button></div></div>');
   if(dialogType==='help'){
     const p=document.createElement('p');p.className='expedition-note';p.textContent='Після видобутку чи зустрічі з істотами підійди до предметів на землі, щоб їх підібрати. Якщо рюкзак повний, речі залишаться на місці. Імпланти встановлюють і знімають на станції імплантації. Промислові машини з’єднуються гранями й кабелями. Вода гасить полум’я. Падіння з висоти понад три блоки завдає шкоди. Після відродження шукай мітку свого рюкзака. Увімкнути політ можна у творчому режимі.';$('sheetBody').querySelector('.info-body').appendChild(p);
@@ -6977,17 +6988,23 @@ function cargoRain(a,x,y,z,stacks){
 }
 function sendSmuggler(){
   if(view!=='game'||animals.some(a=>a.species==='smuggler'))return;
+  if(Math.random()>=.03)return;
   const angle=Math.random()*Math.PI*2,dirX=Math.sin(angle),dirZ=Math.cos(angle),shift=(Math.random()*2-1)*15;
   const startX=player.x-dirX*SMUGGLER_ROAD+dirZ*shift,startZ=player.z-dirZ*SMUGGLER_ROAD-dirX*shift;
   const ground=groundForAnimal(Math.round(startX),Math.round(startZ));
   if(ground===null){smugglerClock=20;return}
+  const road={route:{x:player.x+dirX*SMUGGLER_ROAD+dirZ*shift,z:player.z+dirZ*SMUGGLER_ROAD-dirX*shift}};
+  createCaravan(startX,ground,startZ,angle,road.route);
+  caravanTrack(true);soundFX('bray');
+}
+function createCaravan(startX,ground,startZ,angle,route){
   const rig=modelAnimal('smuggler',Math.floor(Math.random()*2),false,0);
   const a={id:'smuggler:'+(++smugglerSerial),species:'smuggler',x:startX,z:startZ,scale:1,look:0,foot:ground,...rig,
     hp:SPECIES.smuggler.hp,homeX:startX,homeZ:startZ,y:ground,phase:Math.random()*6,heading:angle,
     clock:0,panic:0,chill:0,flash:0,strike:0,moving:1,knock:0,broken:0,bray:2.4,stalled:0,
-    route:{x:player.x+dirX*SMUGGLER_ROAD+dirZ*shift,z:player.z+dirZ*SMUGGLER_ROAD-dirX*shift},
+    route,
     pins:rig.orbit.map(node=>({node,broken:false}))};
-  animals.push(a);caravanTrack(true);soundFX('bray');
+  animals.push(a);
   notify('Караван! Ішак-контрабандист перетинає карту · встигни збити '+SMUGGLER_PINATAS+' пиньят');
 }
 // Shot down before you reach the cargo? The piñatas still come off, minus the jackpot.
@@ -7577,8 +7594,8 @@ document.addEventListener('keydown',e=>{
       ride.jumpPeak=Math.min(ride.y+50,MAX_Y-Math.max(SPECIES.giraffe.h*ride.scale,body+seatHeight(ride))-1);
       rideLift=0;soundFX('jump');
     }else if(!startHareFilm())openJournal();break;case 'KeyH':if(redRide){redRide.flight=!redRide.flight;notify(redRide.flight?'Гвинти розгорнуто':'Гвинти складено')}else openHelp();break;
-    case 'KeyC':state.creative=!state.creative;state.flying=false;player.peak=player.feet;state.burn=0;drawBelt();updateHud();notify(state.creative?'Творчість · каталог у рюкзаку':'Виживання · твій рюкзак відновлено');break;
-    case 'KeyF':if(!state.creative){notify('Політ доступний у творчому режимі (C)');break}state.flying=!state.flying;player.peak=player.feet;player.vy=0;updateHud();notify(state.flying?'Політ · Пробіл вгору, Shift вниз':'Політ вимкнено');break;
+    case 'KeyV':state.creative=!state.creative;state.flying=false;player.peak=player.feet;state.burn=0;drawBelt();updateHud();notify(state.creative?'Творчість · каталог у рюкзаку':'Виживання · твій рюкзак відновлено');break;
+    case 'KeyF':if(!state.creative){notify('Політ доступний у творчому режимі (V)');break}state.flying=!state.flying;player.peak=player.feet;player.vy=0;updateHud();notify(state.flying?'Політ · Пробіл вгору, Shift вниз':'Політ вимкнено');break;
     case 'KeyP':trySave().then(ok=>{if(ok)notify('Світ збережено')});break;
   }
 });
