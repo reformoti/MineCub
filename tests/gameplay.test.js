@@ -334,14 +334,12 @@ test('a kill tears the body into chunks and marks the ground with a blast',()=>{
   const tick=/function tickGibs\(dt\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(tick,/if\(g\.vy<0&&pointSolid\(g\.x,g\.y-\.04,g\.z\)\)\{g\.rest=true/,'chunks settle on the floor instead of sinking');
   assert.match(tick,/gibMesh\.count=gibs\.length/,'only living chunks are drawn');
-  const blast=/function deathBlast\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
-  assert.match(blast,/shockwave\(a\.x,y,a\.z,power\)/,'every death leaves a wave');
-  assert.match(blast,/blastShake=Math\.min\(blastShake,\.16\+mass\*\.06\)/,'a hare does not shake the lens like an elephant');
-  assert.match(blast,/if\(mass>=1\.2\)blastSound\(a\.x,y,a\.z\)/,'only a heavy body thumps');
+  assert.doesNotMatch(game,/deathBlast\(/);
+  assert.match(game,/cancelEcho\(a\);shockwave\(x,y,z,2.2\)/);
   assert.match(game,/blastShake=0;blastLight\.intensity=0;gibs\.length=0;gibMesh\.count=0;/,'leaving the game sweeps the chunks away too');
   const hit=/function hitAnimal\(a,amount,frost=false,push=0,soothe=false\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(hit,/if\(a\.hp<=0\|\|isChild\(a\.species\)\)return;/,'environmental damage leaves children alone');
-  assert.match(hit,/spillCreature\(a\);\s*if\(isResident\(a\.species\)\)retireResident\(a\);\s*sprayGibs\(a\);deathBlast\(a\);/,'the mess follows the loot');
+  assert.match(hit,/spillCreature\(a\);\s*if\(isResident\(a\.species\)\)retireResident\(a\);\s*sprayGibs\(a\);/,'the mess follows the loot');
   assert.match(game,/const isResident=sp=>sp==='campChild'\|\|sp==='campGuard';\s*const isChild=sp=>sp==='campChild';/);
   assert.match(game,/playerHit\(a,power\+/, 'melee applies player damage to the selected creature');
   assert.match(game,/if\(a.hp>0\)\{member.hp=a.hp;return\}\s*dropPocketFood\(a,member\);/, 'pocket loot drops when the member leaves');

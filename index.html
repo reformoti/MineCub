@@ -93,7 +93,7 @@ body:not([data-view=game]) #damageFlash{display:none}
   <footer class="menu-foot"><button id="menuHelp"><i data-icon="keys"></i>Керування</button><button id="menuRed"><i data-icon="grid"></i>Редстоун</button><span class="seed-label" id="menuSeed"></span></footer>
 </div>
 <div id="damageFlash"></div>
-<div id="hareCaption" hidden lang="ru" style="position:fixed;bottom:23%;left:50%;transform:translateX(-50%);z-index:4;text-align:center;padding:8px 14px;background:#172921df;color:white;border-radius:6px;pointer-events:none">за двумя зайцами воробей с яйцами</div>
+<div id="hareCaption" hidden lang="ru" style="position:fixed;bottom:12%;width:max-content;max-width:90vw;box-sizing:border-box;font-size:clamp(22px,4vw,48px);font-weight:700;line-height:1.12;left:50%;transform:translateX(-50%);z-index:4;text-align:center;padding:8px 14px;background:#172921df;color:white;border-radius:6px;pointer-events:none">за двумя зайцами воробей с яйцами</div>
 <div id="hud">
   <div id="location" class="hudplate"><i data-icon="terrain"></i><div><b id="biome"></b><small id="coords"></small></div></div>
   <div id="compass"><span id="direction"></span><span class="compass-tick"></span><small id="bearing"></small></div>
@@ -2753,7 +2753,13 @@ function modelAnimal(spec,variant=0,compact=false,flower=0){
   }else if(spec==='patron'){
     const white='#eee4cd',tan='#a86a37',dark='#40332d';
     bodyNode=P(.36,.30,.59,0,.37,0,white);legsFor(.12,.26,.206,.088,white,tan);
-    P(.25,.082,.206,.031,.505,-.13,tan);P(.366,.23,.218,0,.40,.091,'#56754f');
+    P(.25,.082,.206,.031,.505,-.13,tan);P(.38,.24,.40,0,.42,.02,'#596746');
+    P(.39,.08,.38,0,.34,.02,'#404936');
+    for(const side of [-1,1]){
+      P(.024,.10,.11,side*.194,.40,-.09,'#78805a');
+      P(.018,.047,.14,side*.198,.49,.10,'#1876ce');
+      P(.018,.047,.14,side*.198,.443,.10,'#ffcf36');
+    }
     head.position.set(0,.57,.258);P(.294,.25,.238,0,0,0,white,'plain',head);
     P(.119,.172,.111,-.091,.025,.075,tan,'plain',head);
     for(const side of [-1,1]){P(.091,.144,.141,side*.145,.021,-.042,tan,'plain',head).rotation.z=side*.22;P(.031,.035,.025,side*.083,.022,.126,dark,'plain',head)}
@@ -2925,7 +2931,7 @@ let hareFilm=null;
 function filmActors(){return hareFilm?animals.concat(hareFilm.actor):animals}
 function startHareFilm(){
   const hare=aimedCreature(7);if(hare?.species!=='hare')return false;
-  const actor={...modelAnimal('sparrow'),species:'sparrow',x:hare.x,y:hare.y+8,z:hare.z,scale:1};
+  const actor={...modelAnimal('sparrow'),species:'sparrow',x:hare.x,y:hare.y+14,z:hare.z,scale:1};
   hareFilm={actor,x:hare.x,y:hare.y,z:hare.z,time:0};
   stopDig();keys.clear();$('hareCaption').hidden=false;return true;
 }
@@ -2935,11 +2941,11 @@ function endHareFilm(){
 function tickHareFilm(dt){
   const f=hareFilm,a=f.actor;f.time+=dt;
   const t=Math.min(1,f.time/3.65),angle=t*3.6-1.4;
-  a.x=f.x+4.2*Math.sin(angle);a.z=f.z+2.8*Math.cos(angle);a.y=f.y+3.7+.55*Math.sin(f.time*2);
+  a.x=f.x+4.2*Math.sin(angle);a.z=f.z+2.8*Math.cos(angle);a.y=Math.max(f.y,heightAt(Math.round(a.x),Math.round(a.z))+.5)+14+.7*Math.sin(f.time*2);
   a.group.position.set(a.x,a.y,a.z);a.group.rotation.y=Math.atan2(4.2*Math.cos(angle),-2.8*Math.sin(angle));
   a.wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*(.18+.6*Math.sin(f.time*12)));
   swingRattles(a,dt,f.time,true);
-  camera.position.set(f.x+5,f.y+9,f.z+8);camera.lookAt((a.x+f.x)/2,f.y+1+(1-t)*3,f.z);
+  camera.position.set(f.x+6,Math.max(f.y+19,a.y+5),f.z+10);camera.lookAt(a.x*.75+f.x*.25,a.y-2,a.z*.75+f.z*.25);
   animalBatches();if(f.time>=3.65)endHareFilm();
 }
 function animalBatches(){
@@ -2980,7 +2986,16 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
     else if(a.knock>0){yaw=lieDown(a)}
     else if(isResident(sp)){yaw=moveResident(a,dt,ambient)}
     else if(sp==='patron'){
-      const moving=!ambient&&guideCampMember(a,player,-1.45,1.15,dist>7?4.7:3.1,dt,.42);
+      let target=null,nearest=16;
+      if(!ambient&&nightTime()&&state.difficulty!=='peaceful')for(const mob of animals){
+        if(mob.species!=='echo'||mob.hp<=0||mob===ride||mob.dayExit!=null)continue;
+        const range=Math.hypot(a.x-mob.x,a.y-mob.y,a.z-mob.z);
+        if(range<nearest&&campCanSee(a.x,a.y+.52,a.z,mob.x,mob.y+.8,mob.z)){target=mob;nearest=range}
+      }
+      if(target&&nearest<=1.25){
+        hitAnimal(a,a.hp);echoBurst(target);continue;
+      }
+      const moving=!ambient&&(target?guideCampMember(a,target,0,0,6.5,dt,.3):guideCampMember(a,player,-1.45,1.15,dist>7?4.7:3.1,dt,.42));
       yaw=a.heading;a.tail.rotation.z=Math.sin(t*9)*.38;
       a.legs.forEach((leg,i)=>leg.rotation.x=moving?Math.sin(t*10)*(i===0||i===3?.42:-.42):0);
     }
@@ -3083,7 +3098,7 @@ function hitAnimal(a,amount,frost=false,push=0,soothe=false){
     if(a.species==='smuggler')spillCargo(a);
     spillCreature(a);
     if(isResident(a.species))retireResident(a);
-    sprayGibs(a);deathBlast(a);
+    sprayGibs(a);
     animalBatches();
   }
 }
@@ -3447,7 +3462,7 @@ function tickShots(dt){
           if(id&&!redImmovable(id)&&id!==RS.block)del(x,y,z);
         }
         for(const a of [...animals])if(a!==ride&&HOSTILES.has(a.species)&&Math.hypot(a.x-pos.x,a.y+1-pos.y,a.z-pos.z)<3)hitAnimal(a,7);
-        burst({...center,id:RS.charge});blastSound(pos.x,pos.y,pos.z);
+        shockwave(pos.x,pos.y,pos.z,2);burst({...center,id:RS.charge});blastSound(pos.x,pos.y,pos.z);
       }
       scene.remove(s.mesh);shots.splice(i,1)}else s.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),zapDir);
   }
@@ -4159,7 +4174,7 @@ function redBlast(n){
    if(dx*dx+dy*dy+dz*dz>5)continue;const p=[x+dx,y+dy,z+dz],id=idAt(...p);
    if(!id||redImmovable(id)||id===RS.block)continue;del(...p);if(!state.creative)createDrop(...p,newStack(id===RS.ore?RS.dust:id));
  }
- burst({x,y,z,id:RS.charge});redVibration(x,y,z,15);blastSound(x,y,z);
+ shockwave(x,y,z,2);burst({x,y,z,id:RS.charge});redVibration(x,y,z,15);blastSound(x,y,z);
 }
 function redActuate(n){
  const id=n.id;
@@ -4868,7 +4883,7 @@ function tickBlast(dt){
     mesh.count=list.length;if(list.length){mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true}
   }
 }
-// Death leaves a mess: the body bursts into chunks that tumble, land and cool, and a small blast marks where it fell.
+// Death leaves a mess: the body bursts into chunks that tumble, land and cool, leaving a short particle trail.
 const GIB_MAX=150;
 const gibMesh=new THREE.InstancedMesh(unitCube,new THREE.MeshLambertMaterial({color:0xffffff}),GIB_MAX);
 gibMesh.count=0;gibMesh.frustumCulled=false;scene.add(gibMesh);
@@ -4897,14 +4912,6 @@ function sprayGibs(a){
     const n=mince[0]+Math.floor(Math.random()*(mince[1]-mince[0]+1))+Math.floor(mass);
     createDrop(a.x,a.y+.28,a.z,newStack(369,n));
   }
-}
-function deathBlast(a){
-  const sp=SPECIES[a.species],mass=gibMass(a),y=a.y+sp.h*a.scale*.42,power=.5+mass*.34;
-  shockwave(a.x,y,a.z,power);
-  for(let i=0;i<3;i++)burst({x:a.x,y,z:a.z,id:RS.charge});
-  redVibration(Math.round(a.x),Math.round(y),Math.round(a.z),Math.round(power*8));
-  blastShake=Math.min(blastShake,.16+mass*.06);
-  if(mass>=1.2)blastSound(a.x,y,a.z);
 }
 function tickGibs(dt){
   for(let i=gibs.length-1;i>=0;i--){
@@ -6589,7 +6596,7 @@ function echoBurst(a){
   if(!redSummons.delete(a.id))absentUntil.set(a.id,state.elapsed+360);
   animals=animals.filter(other=>other!==a);
   const x=a.x,y=a.y+.88,z=a.z;
-  cancelEcho(a);blastSound(x,y,z);
+  cancelEcho(a);shockwave(x,y,z,2.2);blastSound(x,y,z);
   for(let i=0;i<28;i++){
     const angle=2*Math.PI*i/28,high=i%4,speed=high===0?3.7:5.1;
     if(chips.length>=48)chips.shift();
