@@ -652,7 +652,7 @@ function fieldGoodsSprite(id){
   return c;
 }
 addRecipe(PATRON_CALL,[[HUNT_MEAT,HUNT_MEAT,HUNT_MEAT],[HUNT_MEAT,0,HUNT_MEAT]],1,'bench');
-ITEM_HINTS[HUNT_MEAT]='У кишені кожної дитини з поселення є порція кабанини. ПКМ порожньою рукою — попросити поділитися.';
+ITEM_HINTS[HUNT_MEAT]='Порція кабанини для рецепта «Поклик Патрона».';
 ITEM_HINTS[PATRON_CALL]='ПКМ по вільному місцю на землі, щоб покликати пса Патрона.';
 addRecipe(69,[[259,259]],2,'hand');
 addRecipe(397,[[37,37],[259,0]],1,'hand');
@@ -5066,7 +5066,6 @@ function retarget(){
   if(creature){label=(creature.species==='campChild'?childName(creature.id):SPECIES[creature.species].name)+(creature.species==='kindWalker'?(canTalk?(coarse?' · Поговорити':' · Y — поговорити'):' · підійди ближче'):'')+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':creature.species==='smuggler'?(' · пиньят '+Math.max(0,SMUGGLER_PINATAS-creature.broken)+' з '+SMUGGLER_PINATAS+' · ЛКМ — збити'):creature.species==='elephant'?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.boom?' · надувся '+creature.boom+'/'+WHIP_BOOMS:'')):HOSTILES.has(creature.species)?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.whip?' · плеть '+creature.whip+'/'+WHIP_CALMS:'')):'');selection.visible=false}
   if(isChild(creature?.species)){
     label+=' · '+Math.ceil(creature.hp)+' ❤';
-    if(!selectedItem()&&!state.creative&&!state.camp.members[partyIndex.get(creature.id)]?.pocketTaken&&animalDistance(creature,eyePoint(),eyeRay(),3.1)<3.1)label+=' · '+(coarse?'Дія':'ПКМ')+' — попросити кабанину';
   }
   if(creature?.species==='hare'&&animalDistance(creature,eyePoint(),eyeRay(),7)<7)label+=' · J — горобець з торбинками';
   const canRide=!!creature&&creature.dayExit==null&&animalDistance(creature,eyePoint(),eyeRay(),4.5)<4.5;
@@ -5126,13 +5125,6 @@ function useWorld(){if(hareFilm)return;
     syncFauna(true);moveAnimals(0);drawBelt();trySave();notify('Патрон приєднався до тебе');return;
   }
   if(redRide&&!building){redDismount();return}
-  if(!building&&!s&&!state.creative){
-    const child=aimedCreature(3.1);
-    if(isChild(child?.species)){
-      const member=state.camp.members[partyIndex.get(child.id)];
-      if(member&&dropPocketFood(child,member)){notify('Тримай кабанину з полювання!');trySave();return}
-    }
-  }
   if(!building&&[365,366,85].includes(id)){
     const a=aimedCreature(4);
     if(a&&['boar','hare','stag','sheep','bird','sparrow'].includes(a.species)){
@@ -7425,7 +7417,19 @@ document.addEventListener('keydown',e=>{
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab','Escape'].includes(code))e.preventDefault();
   // Ctrl+S/D/J/P… would open browser dialogs mid-gallop; the game still reads the key.
   if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&/^Key[WASDFGJMP]$/.test(code))e.preventDefault();
-  keys.add(code);if(e.repeat)return;
+  keys.add(code);
+  if((code==='KeyY'||code==='KeyP')&&(e.ctrlKey||keys.has('ControlLeft')||keys.has('ControlRight'))){
+    e.preventDefault();
+    if(!e.repeat&&keys.has('KeyY')&&keys.has('KeyP')&&!state.creative&&!selectedItem()){
+      const child=aimedCreature(3.1);
+      if(isChild(child?.species)){
+        const member=state.camp.members[partyIndex.get(child.id)];
+        if(member&&dropPocketFood(child,member)){notify('Тримай кабанину з полювання!');trySave()}
+      }
+    }
+    return;
+  }
+  if(e.repeat)return;
   if(/^Digit[1-9]$/.test(code)||/^Numpad[1-9]$/.test(code)){selectSlot(Number(code.slice(-1))-1);return}
   switch(code){
     case 'Escape':pause();break;case 'Space':jump();break;case 'KeyE':openInventory();break;
