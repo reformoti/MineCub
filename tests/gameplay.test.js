@@ -69,7 +69,8 @@ test('galloping shows up in the legs, the hooves and the lens',()=>{
   assert.match(game,/footDistance>\(ride\?\(galloping\(\)\?1\.02:1\.42\):1\.9\)/,'hoof steps come thicker at a gallop');
   const camera=/function updateCamera\(\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(camera,/const kick=galloping\(\)\?4:0/);
-  assert.match(camera,/camera\.fov\+=\(kick-\(camera\.fov-70\)\)\*\.12;camera\.updateProjectionMatrix\(\)/,'the lens eases back to 70');
+  assert.match(camera,/keys\.has\('KeyC'\)\?30:70\+kick/,'zoom overrides the gallop field of view while held');
+  assert.match(camera,/camera\.fov\+=\(targetFov-camera\.fov\)\*\.2;camera\.updateProjectionMatrix\(\)/,'the lens eases to its target');
 });
 
 test('the gallop is announced on the mount and documented in the help sheet',()=>{
@@ -142,7 +143,7 @@ test('a mounted crumb under half a block fires eye lasers on held L',()=>{
   const laser=/function tickLaser\(dt\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(laser,/if\(!tinyRider\(\)\|\|!keys\.has\('KeyL'\)\)\{stopLaser\(\);return\}/,'the beams need the key held');
   assert.match(laser,/ride\.head\.localToWorld\(laserFrom\[i\]\.set\(\.\.\.laserEyes\[i\]\)\)/,'the beams leave her eyes, not the camera');
-  assert.match(laser,/hitAnimal\(prey,LASER_DPS\*dt\)/,'creatures cook by the second, not by the click');
+  assert.match(laser,/playerHit\(prey,LASER_DPS\*dt\)/,'creatures cook by the second, not by the click');
   assert.match(laser,/laserCharge\/LASER_HOLD\*100/,'the block charge rides the mining meter');
   assert.match(laser,/if\(laserShatters\(aimed\.b\)\)/);
   const shatter=/function laserShatters\(b\)\{[\s\S]*?\n\}/.exec(game)[0];
@@ -187,7 +188,7 @@ test('the blast is seen as well as heard',()=>{
   const boom=/function detonateElephant\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(boom,/shockwave\(center\.x,center\.y,center\.z,BOOM_R\)/,'the elephant gets the full treatment');
   assert.match(boom,/redVibration\(center\.x,center\.y,center\.z,BOOM_R\*2\)/,'the network feels it too');
-  assert.match(game,/tickChips\(dt\);tickBlast\(dt\);/,'the effect ticks on every frame');
+  assert.match(game,/tickChips\(dt\);tickGibs\(dt\);tickBlast\(dt\);/,'the effect ticks on every frame');
   const camera=/function updateCamera\(\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(camera,/if\(blastShake>0\)\{const s=blastShake\*blastShake;/);
   assert.match(camera,/camera\.rotation\.z\+=Math\.sin\(state\.elapsed\*49\)\*s\*\.028/,'the horizon tilts with the blast');
@@ -327,17 +328,23 @@ test('the caravan is written into the journal, the goals and the help',()=>{
 test('the wanderer is built as a woman: shoulders, bust, cinched waist and hips',()=>{
   const rig=/function mintWanderer\(P,joint,group,head,legs,arms,look,flower,orbit\)\{/.exec(game);
   assert.ok(rig,'the rig has to receive the orbit array so her plait can hang on it');
-  const body=/const torso=P\(([\d.,]+),([\d.,]+),([\d.,]+),([\d.,-]+),([\d.]+),[\d.,-]+,[^)]*\);\s*\n\s*P\([\d.,]+,[\d.,]+,[\d.,]+,[\d.,-]+,[\d.]+,[\d.,-]+,[^)]*\);\s*\n\s*P\(([\d.,]+),([\d.,]+),([\d.,]+),[\d.,-]+,([\d.]+),[\d.,-]+,[^)]*\);\s*\n\s*P\(([\d.,]+),([\d.,]+),([\d.,]+),[\d.,-]+,([\d.]+),[\d.,-]+,[^)]*\);/.exec(game);
-  assert.ok(body,'the body must be chest, collar, waist and hip boxes in that order');
-  const chest=Number(body[1]),waist=Number(body[6]),hip=Number(body[9]);
-  const chestY=Number(body[5]),waistY=Number(body[8]),hipY=Number(body[11]);
-  assert.ok(waist<chest&&waist<hip,'the waist is the narrowest line of the body ('+waist+' < '+chest+' / '+hip+')');
-  assert.ok(chestY>waistY&&waistY>hipY,'the three boxes stack chest, waist, hip from top to bottom');
-  assert.ok(Number(body[2])<.30,'the chest is short so the waist can show through (got '+body[2]+')');
-  assert.match(game,/P\(\.205,\.19,\.225,side\*\.10,1\.318,\.128,fabric\)\.rotation\.z=-side\*\.11/,
-    'the bust tilts outward instead of sitting flat on the chest');
-  assert.match(game,/const arm=joint\(group,side\*\.262,1\.405,0\)/,'shoulders sit narrower than the hips');
-  assert.match(game,/const leg=joint\(group,side\*\.125,\.80,0\)/,'the stance is a little wider than the waist');
+  assert.match(game,/const contour=\(w,h,d,x,y,z,c,parent=group\)=>\{[\s\S]*?P\(w\*\.59,h,d,x,y,z,c,'plain',parent\);\s*\n\s*return middle;/,
+    'every body slice is an oval of three nested boxes, so the silhouette has no flat slab sides');
+  const start=game.indexOf('const torso=contour('),stop=game.indexOf('// Hair:',start);
+  assert.ok(start>0&&stop>start,'the torso is drawn from contour slices before the hair');
+  const slices=[...game.slice(start,stop).matchAll(/contour\(([\d.]+),([\d.]+),[\d.]+,[\d.,-]+,([\d.-]+),[\d.,-]+,/g)]
+    .map(m=>({w:Number(m[1]),h:Number(m[2]),y:Number(m[3])})).filter(s=>s.y>.7);
+  const band=(lo,hi)=>slices.filter(s=>s.y>=lo&&s.y<hi).map(s=>s.w);
+  const chest=band(1.25,9),waist=band(.95,1.25),hip=band(.7,.95);
+  assert.ok(chest.length&&waist.length&&hip.length,'chest, waist and hip slices all exist ('+chest.length+'/'+waist.length+'/'+hip.length+')');
+  assert.ok(Math.max(...waist)<Math.max(...chest)&&Math.max(...waist)<Math.max(...hip),
+    'the waist is the narrowest line of the body ('+Math.max(...waist)+' < '+Math.max(...chest)+' / '+Math.max(...hip)+')');
+  const torso=/const torso=contour\(([\d.]+),([\d.]+),/.exec(game);
+  assert.ok(Number(torso[2])<.30,'the chest is short so the waist can show through (got '+torso[2]+')');
+  assert.match(game,/contour\(\.249,\.158,\.245,side\*\.109,1\.303,\.129,fabric\)/,
+    'the bust is pushed forward off the chest plane instead of sitting flat on it');
+  assert.match(game,/const arm=joint\(group,side\*\.285,1\.39,0\)/,'shoulders sit narrower than the hips');
+  assert.match(game,/const leg=joint\(group,side\*\.127,\.80,0\)/,'the stance is a little wider than the waist');
 });
 
 test('her face and hair read as a person rather than a sack',()=>{
@@ -399,4 +406,38 @@ test('a warm gesture that closes the panel still reaches the player',()=>{
   assert.match(unflower,/if\(insertStack\(slots\(\),newStack\(a\.flower,1\)\)\)return 'Звільни місце в рюкзаку/,'the flower is only removed once it fits');
   assert.match(game,/\['Прихильність мандрівниці'/,'the journal explains the ladder');
   assert.match(game,/\['Y','Поговорити з мандрівницею поруч · подарунки й танці ростять прихильність/);
+});
+
+test('a kill tears the body into chunks and marks the ground with a blast',()=>{
+  assert.match(game,/const GIB_MAX=150;/,'the chunk pool is bounded');
+  assert.match(game,/gibMesh\.count=0;gibMesh\.frustumCulled=false;scene\.add\(gibMesh\)/);
+  const spray=/function sprayGibs\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(spray,/if\(gibs\.length===GIB_MAX\)gibs\.shift\(\)/,'the oldest chunk gives way to the newest');
+  assert.match(spray,/color:pal\[i%pal\.length\],rest:false\}/,'chunks borrow the colour of the body');
+  assert.match(spray,/if\(mince&&!state\.creative\)/,'creative keeps the ground clean');
+  const tick=/function tickGibs\(dt\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(tick,/if\(g\.vy<0&&pointSolid\(g\.x,g\.y-\.04,g\.z\)\)\{g\.rest=true/,'chunks settle on the floor instead of sinking');
+  assert.match(tick,/gibMesh\.count=gibs\.length/,'only living chunks are drawn');
+  assert.doesNotMatch(game,/deathBlast\(/);
+  assert.match(game,/cancelEcho\(a\);shockwave\(x,y,z,2.2\)/);
+  assert.match(game,/blastShake=0;blastLight\.intensity=0;gibs\.length=0;gibMesh\.count=0;/,'leaving the game sweeps the chunks away too');
+  const hit=/function hitAnimal\(a,amount,frost=false,push=0,soothe=false\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(hit,/if\(a\.hp<=0\|\|isChild\(a\.species\)\)return;/,'environmental damage leaves children alone');
+  assert.match(hit,/spillCreature\(a\);\s*if\(isResident\(a\.species\)\)retireResident\(a\);\s*sprayGibs\(a\);/,'the mess follows the loot');
+  assert.match(game,/const isResident=sp=>sp==='campChild'\|\|sp==='campGuard';\s*const isChild=sp=>sp==='campChild';/);
+  assert.match(game,/playerHit\(a,power\+/, 'melee applies player damage to the selected creature');
+  assert.match(game,/if\(a.hp>0\)\{member.hp=a.hp;return\}\s*dropPocketFood\(a,member\);/, 'pocket loot drops when the member leaves');
+  assert.match(game,/if\(state.creative\|\|member.pocketTaken\)return false;/, 'one ration per member');
+  const retire=/function retireResident\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(retire,/state\.camp\.members=rest;refreshParty\(\);invalidateCampPaths\(\);trySave\(\)/,'a fallen defender leaves the roster for good');
+  assert.match(game,/const food=\{[^}]*369:\[3,0\]\}?\[id\];if\(!food\)return false;/,'mince is edible raw');
+});
+
+test('the night breacher answers to Бабах everywhere',()=>{
+  assert.match(game,/echo:\{name:'Бабах',hp:13,h:1\.72,r:\.40,speed:1\.38\}/);
+  assert.match(game,/\[320,'Бабах'\]/,'the spawn egg carries the new name');
+  assert.match(game,/echo:'вибух Бабаха'/,'a blast from it is signed with the new name');
+  assert.match(game,/вогники та бабахи\./,'the difficulty hint lists it');
+  assert.match(game,/Уночі бабах розгортає плащ/);
+  assert.doesNotMatch(game,/лунник/i,'the old name is gone from the page');
 });
