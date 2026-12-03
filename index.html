@@ -2978,12 +2978,12 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
     if(a.dayExit!=null){yaw=leaveAtDawn(a,dt,ambient)}
     else if(a===ride){yaw=mountPose(a)}
     else if(a.knock>0){yaw=lieDown(a)}
+    else if(isResident(sp)){yaw=moveResident(a,dt,ambient)}
     else if(sp==='patron'){
       const moving=!ambient&&guideCampMember(a,player,-1.45,1.15,dist>7?4.7:3.1,dt,.42);
       yaw=a.heading;a.tail.rotation.z=Math.sin(t*9)*.38;
       a.legs.forEach((leg,i)=>leg.rotation.x=moving?Math.sin(t*10)*(i===0||i===3?.42:-.42):0);
     }
-    else if(isResident(sp)){yaw=moveResident(a,dt,ambient)}
     else if(sp==='kindWalker'){
       const dancing=state.elapsed<(a.danceUntil||0),five=state.elapsed<(a.fiveUntil||0);
       const walking=!ambient&&!dancing&&!five&&moveWalker(a,dt,dist);
