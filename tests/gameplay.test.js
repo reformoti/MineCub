@@ -323,3 +323,80 @@ test('the caravan is written into the journal, the goals and the help',()=>{
     'the retarget label counts the piñatas left');
   assert.match(game,/bray:\[286,120,\.34,'sawtooth'\],knock:\[118,58,\.17,'triangle'\],pinata:\[720,180,\.16,'square'\]/);
 });
+
+test('the wanderer is built as a woman: shoulders, bust, cinched waist and hips',()=>{
+  const rig=/function mintWanderer\(P,joint,group,head,legs,arms,look,flower,orbit\)\{/.exec(game);
+  assert.ok(rig,'the rig has to receive the orbit array so her plait can hang on it');
+  const body=/const torso=P\(([\d.,]+),([\d.,]+),([\d.,]+),([\d.,-]+),([\d.]+),[\d.,-]+,[^)]*\);\s*\n\s*P\([\d.,]+,[\d.,]+,[\d.,]+,[\d.,-]+,[\d.]+,[\d.,-]+,[^)]*\);\s*\n\s*P\(([\d.,]+),([\d.,]+),([\d.,]+),[\d.,-]+,([\d.]+),[\d.,-]+,[^)]*\);\s*\n\s*P\(([\d.,]+),([\d.,]+),([\d.,]+),[\d.,-]+,([\d.]+),[\d.,-]+,[^)]*\);/.exec(game);
+  assert.ok(body,'the body must be chest, collar, waist and hip boxes in that order');
+  const chest=Number(body[1]),waist=Number(body[6]),hip=Number(body[9]);
+  const chestY=Number(body[5]),waistY=Number(body[8]),hipY=Number(body[11]);
+  assert.ok(waist<chest&&waist<hip,'the waist is the narrowest line of the body ('+waist+' < '+chest+' / '+hip+')');
+  assert.ok(chestY>waistY&&waistY>hipY,'the three boxes stack chest, waist, hip from top to bottom');
+  assert.ok(Number(body[2])<.30,'the chest is short so the waist can show through (got '+body[2]+')');
+  assert.match(game,/P\(\.205,\.19,\.225,side\*\.10,1\.318,\.128,fabric\)\.rotation\.z=-side\*\.11/,
+    'the bust tilts outward instead of sitting flat on the chest');
+  assert.match(game,/const arm=joint\(group,side\*\.262,1\.405,0\)/,'shoulders sit narrower than the hips');
+  assert.match(game,/const leg=joint\(group,side\*\.125,\.80,0\)/,'the stance is a little wider than the waist');
+});
+
+test('her face and hair read as a person rather than a sack',()=>{
+  assert.match(game,/H\(\.075,\.022,\.022,0,-\.108,\.196,'#b76a76'\);H\(\.094,\.026,\.024,0,-\.13,\.194,'#d1808a'\)/,
+    'lips need an upper line and a fuller lower one');
+  assert.match(game,/for\(const side of \[-1,1\]\)H\(\.062,\.036,\.03,side\*\.122,-\.058,\.178,'#f2a2ab'\)/,'cheeks carry a blush');
+  assert.match(game,/P\(\.104,\.016,\.022,0,\.031,\.028,ink,'plain',eyeSocket\)/,'lashes live inside the blinking socket so they close with the eye');
+  assert.match(game,/H\(\.305,\.14,\.295,0,-\.10,\.012,mint\);H\(\.185,\.08,\.21,0,-\.175,\.062,light\)/,'the skull tapers into a jaw and a small chin');
+  assert.match(game,/const braid=joint\(group,0,1\.545,-\.14\);braid\.rotation\.x=\.30;orbit\.push\(braid\)/,
+    'the plait is one joint, so swinging it costs a single rotation');
+  assert.match(game,/bodyNode=mintWanderer\(P,joint,group,head,legs,ears,variant,flower,orbit\)/);
+  assert.match(game,/if\(forest\|\|star\)H\(\.42,\.14,\.38,0,\.185,-\.016,shine\);/,'a hat pushes the crown down instead of sitting inside it');
+});
+
+test('she moves like her model: plait, hips and a seated rest',()=>{
+  const walker=/else if\(sp==='kindWalker'\)\{[\s\S]*?\n    \}/.exec(game)[0];
+  assert.match(walker,/for\(const plait of a\.orbit\)\{/,
+    'the plait keeps moving a beat after the body stops');
+  assert.match(walker,/a\.group\.rotation\.z=dancing\?\.085\*beat:walking\?\.032\*Math\.sin\(t\*7\):0/,
+    'her hips sway on the stride and the dance overrides it');
+  assert.match(walker,/leg\.rotation\.z=\(i\?1:-1\)\*\.16\*a\.seated/,'she closes her knees when she sits');
+  assert.match(walker,/const rest=-\.12-\.62\*a\.seated;[\s\S]*?arm\.rotation\.x=walking\?\(i\?-1:1\)\*\.25\*Math\.sin\(t\*7\)\*\(1-a\.seated\):rest/);
+  assert.match(walker,/const blink=clamp\(Math\.abs\(\(t%4\.2\)-2\.1\)\*11,\.07,1\);/,'she still blinks');
+});
+
+test('affection is earned, remembered and changes how she behaves',()=>{
+  assert.match(game,/const BOND_TITLES=\[\[0,'Знайомі'\],\[25,'Подруга'\],\[50,'Найкраща подруга'\],\[80,'Кохана'\]\];/);
+  const raise=/function raiseBond\(a,amount,kind\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(raise,/now-a\.bondSeen\[kind\]<45;\s*a\.bondSeen\[kind\]=now;\s*if\(repeat\)return 0;/,
+    'the same gesture repeated at once earns nothing');
+  assert.match(raise,/a\.bond=clamp\(before\+amount,0,100\)/);
+  assert.match(raise,/Math\.floor\(a\.bond\/25\)>Math\.floor\(before\/25\)\)soundFX\('chirp'\)/);
+  assert.match(game,/if\(\(a\.bond\|\|0\)<50\)return 'Ми ще надто мало знайомі/,'dating needs a real friendship first');
+  assert.match(game,/const lines=b>=80\?\[[\s\S]*?b>=50\?\[[\s\S]*?b>=25\?\[[\s\S]*?\];/,
+    'four dialogue tiers answer back, so talking at the start is not the same as talking later');
+  assert.match(game,/Math\.hypot\(a\.x-player\.x,a\.y-player\.feet,a\.z-player\.z\)<=8\+\(a\.bond\|\|0\)\/25/,
+    'a closer friend carries finds from further away');
+  assert.match(game,/guideCampMember\(a,player,1\.4-\.42\*trust,1,dist>7\?5\+\.7\*trust:3\.2,dt,\.35\)/);
+  assert.match(game,/if\(topic==='plans'\)\{[\s\S]*?want=\[62,365,366,259,78,37,55\]\.filter\(id=>stock\[id\]\)/,
+    'the packing question answers from the real backpack');
+});
+
+test('affection survives a save and a hostile import cannot forge it',()=>{
+  assert.match(game,/flower:a\.flower\|\|0,bond:Math\.round\(a\.bond\|\|0\)/);
+  assert.match(game,/walker\.bond=Number\.isFinite\(a\.bond\)\?clamp\(Math\.round\(a\.bond\),0,100\):0;/);
+  assert.match(game,/a\.flower=record\.flower;a\.bond=record\.bond\|\|0;/);
+  assert.match(game,/a\.species='kindWalker';a\.look=look;a\.flower=0;a\.bond=0;a\.bondSeen=\{\};/);
+});
+
+test('a warm gesture that closes the panel still reaches the player',()=>{
+  assert.match(game,/function bondNote\(a,gain,what\)\{notify\(gain>0\?what\+' · прихильність \+'\+gain:what\)\}/);
+  const action=/function walkerAction\(a,button\)\{[\s\S]*?\n\}/.exec(game)[0];
+  for(const gesture of ['walk','fire','five','dance','wave'])
+    assert.ok(action.includes('raiseBond(a,'),'the '+gesture+' gesture has to earn affection');
+  assert.match(action,/closeSheet\(\);bondNote\(a,gain,label\);return;/,
+    'no reply is written into a panel that is already gone');
+  assert.match(action,/case 'unflower':return walkerUnflower\(a\);/);
+  const unflower=/function walkerUnflower\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(unflower,/if\(insertStack\(slots\(\),newStack\(a\.flower,1\)\)\)return 'Звільни місце в рюкзаку/,'the flower is only removed once it fits');
+  assert.match(game,/\['Прихильність мандрівниці'/,'the journal explains the ladder');
+  assert.match(game,/\['Y','Поговорити з мандрівницею поруч · подарунки й танці ростять прихильність/);
+});
