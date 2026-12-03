@@ -93,6 +93,10 @@ body:not([data-view=game]) #damageFlash{display:none}
   <footer class="menu-foot"><button id="menuHelp"><i data-icon="keys"></i>Керування</button><button id="menuRed"><i data-icon="grid"></i>Редстоун</button><span class="seed-label" id="menuSeed"></span></footer>
 </div>
 <div id="damageFlash"></div>
+<div id="secretScreen" hidden style="position:fixed;inset:0;z-index:8;background:#050709;pointer-events:none;color:white;text-align:center">
+<img id="secretImage" alt="" style="width:100%;height:100%;object-fit:contain">
+<div id="flightQuote" hidden lang="uk" style="position:absolute;bottom:5%;left:5%;right:5%;padding:12px;background:#071019dc;font:bold clamp(17px,3vw,34px)/1.3 system-ui">«У мить перед проривом звукового бар'єра тряска стає просто нестерпною. Але щойно ти долаєш цю межу, настає абсолютна, дзвінка тиша».<br><small>— Чак Єгер</small></div>
+</div>
 <div id="hareCaption" hidden lang="ru" style="position:fixed;bottom:12%;width:max-content;max-width:90vw;box-sizing:border-box;font-size:clamp(22px,4vw,48px);font-weight:700;line-height:1.12;left:50%;transform:translateX(-50%);z-index:4;text-align:center;padding:8px 14px;background:#172921df;color:white;border-radius:6px;pointer-events:none">за двумя зайцами воробей с яйцами</div>
 <div id="hud">
   <div id="location" class="hudplate"><i data-icon="terrain"></i><div><b id="biome"></b><small id="coords"></small></div></div>
@@ -2706,7 +2710,7 @@ for(const [name,mat]of Object.entries({plain:skinMaterial,...skins})){
 }
 let animals=[],faunaCell='',faunaCheck=0;
 const absentUntil=new Map();
-function clearEcology(){endHareFilm();invalidateCampPaths();clearCampWaves();clearTravel();caravanTrack(false);smugglerClock=60;animals=[];absentUntil.clear();faunaCell='';faunaCheck=0;for(const m of Object.values(skinBatches))m.count=0}
+function clearEcology(){wolf=null;closeSecret();jumpChain=0;endHareFilm();invalidateCampPaths();clearCampWaves();clearTravel();caravanTrack(false);smugglerClock=60;animals=[];absentUntil.clear();faunaCell='';faunaCheck=0;for(const m of Object.values(skinBatches))m.count=0}
 function modelAnimal(spec,variant=0,compact=false,flower=0){
   const group=new THREE.Group(),parts=[],legs=[],ears=[],wings=[],trunk=[],orbit=[];
   function joint(parent,x,y,z){const n=new THREE.Group();n.position.set(x,y,z);parent.add(n);return n}
@@ -2800,16 +2804,16 @@ function modelAnimal(spec,variant=0,compact=false,flower=0){
     P(.23,.20,.12,0,.06,.27,'#e4eabd','plain',head);
     for(let i=0;i<5;i++){const n=joint(group,0,.67,0);n.rotation.y=i*1.257;const bit=P(.11,.26,.14,.52,0,0,'#8a8bc5','plain',n);bit.rotation.z=.35;orbit.push(n)}
   }else{
-    const hare=spec==='hare',fox=spec==='fox',stag=spec==='stag';
+    const hare=spec==='hare',fox=spec==='fox'||spec==='wolf',stag=spec==='stag';
     const w=hare?.33:stag?.62:.59,l=hare?.49:stag?1.17:.93,legsH=hare?.20:stag?.82:fox?.33:.42;
-    const coat=fox?'#c88255':hare?'#b69c79':stag?'#bc9869':'#dfd8bb',skin=spec==='sheep'?'wool':'plain';
+    const coat=spec==='wolf'?'#777e84':fox?'#c88255':hare?'#b69c79':stag?'#bc9869':'#dfd8bb',skin=spec==='sheep'?'wool':'plain';
     bodyNode=P(w,w*.91,l,0,legsH+w*.38,0,coat,skin);legsFor(w*.32,legsH,l*.31,Math.max(.086,w*.23),coat,fox?'#715747':'#827766');
     head.position.set(0,legsH+w*.69,l*.43);P(w*.68,w*.61,w*.66,0,.02,.04,coat,skin,head);P(w*.4,w*.29,w*.37,0,-.06,w*.46,fox?'#eee2bb':coat,'plain',head);
     eyes(head,w*.33,w*.14,w*.19,w*.115);
     for(const a of [-1,1]){const e=joint(head,a*w*.22,w*.28,0);P(w*.17,hare?.32:.15,w*.18,0,hare?.14:.06,0,coat,'plain',e);ears.push(e);
       if(stag){P(.07,.39,.07,a*.15,.36,-.06,'#87704e','plain',head);P(.20,.06,.07,a*.19,.47,-.05,'#a68a60','plain',head)}
     }
-    tail.position.set(0,legsH+w*.48,-l*.48);P(w*.28,w*.30,fox?.48:.18,0,0,fox?-.23:-.07,fox?'#cb8a58':coat,skin,tail);if(fox)P(.14,.14,.17,0,.02,-.49,'#e1cead','plain',tail);
+    tail.position.set(0,legsH+w*.48,-l*.48);P(w*.28,w*.30,fox?.48:.18,0,0,fox?-.23:-.07,spec==='wolf'?'#606a73':fox?'#cb8a58':coat,skin,tail);if(fox)P(.14,.14,.17,0,.02,-.49,'#e1cead','plain',tail);
   }
   return {group,parts,legs,ears,wings,trunk,orbit,head,neck,tail,bodyNode};
 }
@@ -2950,8 +2954,50 @@ function syncFauna(force=false){
   animals=next;
 }
 const paleColor=new THREE.Color('#f1dec6'),iceColor=new THREE.Color('#92d7df'),mixColor=new THREE.Color(),batchMatrix=new THREE.Matrix4();
+let wolf=null,secret=null,jumpChain=0;
+function closeSecret(){
+  if(!secret)return;
+  if(secret.audio){secret.audio.pause();secret.audio.currentTime=0}
+  secret=null;$('secretScreen').hidden=true;
+}
+function showSecret(kind){
+  closeSecret();
+  const flight=kind==='flight',screen=$('secretScreen');
+  secret={kind,age:0,audio:null};
+  $('secretImage').src=flight?'images/flight.jpg':'images/wolf.jpg';$('flightQuote').hidden=!flight;
+  screen.style.opacity='1';screen.hidden=false;
+  if(flight&&soundOn&&window.Audio){const audio=new window.Audio('voice/g9.mp3');secret.audio=audio;audio.play().catch(()=>{})}
+}
+function toggleWolf(){
+  if(wolf){wolf=null;closeSecret();updateCamera();animalBatches();return}
+  if(!nightTime())state.skyOffset=(360-state.elapsed%360)%360;
+  wolf={...modelAnimal('wolf'),species:'fox',scale:1.32};
+  syncFauna(true);lightWorld();showSecret('wolf');updateCamera();animalBatches();
+}
+function finishFlight(){
+  const a=ride;
+  let landing=null;
+  for(let r=0;r<=12&&!landing;r++)for(let dx=-r;dx<=r&&!landing;dx++)for(let dz=-r;dz<=r;dz++){
+    if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;
+    const x=Math.round(a.x)+dx,z=Math.round(a.z)+dz,y=groundForAnimal(x,z);
+    if(y!==null&&!collides(x,y+.005,z)){landing={x,y,z};break}
+  }
+  if(landing)Object.assign(a,landing);
+  unseat(true);
+  if(landing){Object.assign(player,{x:landing.x,z:landing.z,feet:landing.y+.005,peak:landing.y+.005,vy:0,onGround:true});updateCamera()}
+  else spawn();
+  state.flying=false;showSecret('flight');trySave();
+}
 let hareFilm=null;
-function filmActors(){return hareFilm?animals.concat(hareFilm.actor):animals}
+function filmActors(){
+  if(hareFilm)return animals.concat(hareFilm.actor);
+  if(!wolf||view!=='game')return animals;
+  Object.assign(wolf,{x:player.x,y:player.feet,z:player.z});
+  wolf.group.position.set(wolf.x,wolf.y,wolf.z);wolf.group.rotation.y=player.yaw+Math.PI;wolf.group.scale.setScalar(wolf.scale);
+  const moving=['KeyW','KeyA','KeyS','KeyD'].some(k=>keys.has(k));
+  wolf.legs.forEach((leg,i)=>leg.rotation.x=moving?Math.sin(state.elapsed*12)*(i===0||i===3?.48:-.48):0);
+  return animals.concat(wolf);
+}
 function startHareFilm(){
   const hare=aimedCreature(7);if(hare?.species!=='hare')return false;
   const actor={...modelAnimal('sparrow'),species:'sparrow',x:hare.x,y:hare.y+14,z:hare.z,scale:1};
@@ -4832,12 +4878,12 @@ function gradeFor(light,vivid){
   brightMaterial.uniforms.knee.value=.3;
 }
 function paintWorld(dt){
-  if(renderer.software||shaderMode==='off'){renderer.clear();renderer.render(scene,camera);if(view==='game'&&!hareFilm)renderHeld(dt);return}
+  if(renderer.software||shaderMode==='off'){renderer.clear();renderer.render(scene,camera);if(view==='game'&&!hareFilm&&!wolf)renderHeld(dt);return}
   sizePost();
   const vivid=shaderMode==='vivid',u=gradeMaterial.uniforms;
   gradeFor(skyUniforms.light.value,vivid);u.time.value=(u.time.value+dt)%1000;
   renderer.setRenderTarget(sceneTarget);renderer.clear();renderer.render(scene,camera);
-  if(view==='game'&&!hareFilm)renderHeld(dt);
+  if(view==='game'&&!hareFilm&&!wolf)renderHeld(dt);
   if(vivid){
     postQuad.material=brightMaterial;brightMaterial.uniforms.tSrc.value=sceneTarget.texture;
     renderer.setRenderTarget(glowA);renderer.render(postScene,postCam);
@@ -4995,6 +5041,17 @@ function applyLook(dt){
 }
 function updateCamera(){
   camera.position.set(player.x,player.feet+eye-cameraRise,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
+  if(wolf&&view==='game'){
+    const dx=Math.sin(player.yaw)*Math.cos(player.pitch),dy=.27-Math.sin(player.pitch),dz=Math.cos(player.yaw)*Math.cos(player.pitch);
+    const focus=new THREE.Vector3(player.x,player.feet+1,player.z);
+    camera.position.copy(focus);
+    for(let d=.16;d<=4.4;d+=.16){
+      const x=focus.x+dx*d,y=focus.y+dy*d,z=focus.z+dz*d;
+      if(bodyHits(x,y-.12,z,.14,.24))break;
+      camera.position.set(x,y,z);
+    }
+    camera.lookAt(focus);
+  }
   if(blastShake>0){const s=blastShake*blastShake;
     camera.position.x+=Math.sin(state.elapsed*57)*s*.55;camera.position.y+=Math.sin(state.elapsed*71+1.7)*s*.46;camera.rotation.z+=Math.sin(state.elapsed*49)*s*.028}
   const kick=galloping()?4:0;
@@ -5152,7 +5209,7 @@ function tickMine(dt){
   crops.delete(k);del(b.x,b.y,b.z);redVibration(b.x,b.y,b.z,12);burst(b);if(!silentOres.has(b.id))soundFX('mine');swing=1;cooldown=state.creative?.16:.10;
   mineKey=null;mineTime=0;$('miningProgress').style.display='none';drawBelt();updateHud();retarget();
 }
-function useWorld(){if(hareFilm)return;
+function useWorld(){if(hareFilm||secret?.kind==='flight')return;
   if(view!=='game')return;retarget();
   const s=selectedItem(),id=s?.id,b=aimed?.b,building=keys.has('ShiftLeft')||keys.has('ShiftRight');
   if(id===PATRON_CALL){
@@ -5246,7 +5303,7 @@ function updateMenu(){
   document.querySelectorAll('button.sound').forEach(b=>{b.innerHTML=glyph(soundOn?'sound':'mute')+(soundOn?'Звук увімкнено':'Звук вимкнено');b.setAttribute('aria-pressed',String(soundOn))});
 }
 function setView(value){
-  if(value!=='game')endHareFilm();
+  if(value!=='game'){endHareFilm();closeSecret();jumpChain=0}
   resetLook();cameraRise=0;if(value!=='game'||view!=='game')lastGameFrame=null;
   if(value!=='game')for(const a of animals)if(a.species==='echo'&&a.fuse!=null)cancelEcho(a);
   view=value;dialogRendered=false;if(value!=='dialog'){activeChest=null;redFocus=null}document.body.dataset.view=value;$('dialog').hidden=value!=='dialog';selection.visible=false;
@@ -6688,6 +6745,14 @@ function gameClip(name,volume,fallback){
   if(!soundOn||volume<=0)return;
   if(missingClips.has(name)||!window.Audio){fallback();return}
   const clip=new window.Audio('voice/'+name+'.mp3');clip.volume=Math.min(1,volume);
+  if(name==='pes'&&window.AudioContext){
+    try{
+      const ctx=audioContext||(audioContext=new window.AudioContext()),gain=ctx.createGain();
+      const source=ctx.createMediaElementSource(clip);gain.gain.value=2;
+      source.connect(gain);gain.connect(ctx.destination);if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+      clip.onended=()=>{source.disconnect();gain.disconnect()};
+    }catch{}
+  }
   clip.play().catch(error=>{if(error.name==='NotSupportedError')missingClips.add(name);if(soundOn)fallback()});
 }
 function blastSound(x,y,z){
@@ -7233,7 +7298,7 @@ function mountAlign(){
 }
 function unseat(quiet=false){
   const a=ride;if(!a)return;
-  delete a.jumpPeak;ride=null;resumeRide=null;rideLift=0;cameraRise=0;placeHome(a);if(a.hp>0)riddenPlaces.set(a.id,rideSnapshot(a));
+  jumpChain=0;delete a.jumpPeak;ride=null;resumeRide=null;rideLift=0;cameraRise=0;placeHome(a);if(a.hp>0)riddenPlaces.set(a.id,rideSnapshot(a));
   const camp=state.camp.members.find(m=>m.id===a.id);
   if(camp)Object.assign(camp,{x:Math.round(a.x),y:a.y,z:Math.round(a.z)});
   for(const ang of [1.57,-1.57,3.14,0]){
@@ -7453,6 +7518,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(view!=='game')return;
+  if(secret?.kind==='flight'){e.preventDefault();return}
   if(hareFilm){if(code==='Escape')endHareFilm();return}
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab','Escape'].includes(code))e.preventDefault();
   // Ctrl+S/D/J/P… would open browser dialogs mid-gallop; the game still reads the key.
@@ -7471,6 +7537,7 @@ document.addEventListener('keydown',e=>{
   }
   if(e.repeat)return;
   if(/^Digit[1-9]$/.test(code)||/^Numpad[1-9]$/.test(code)){selectSlot(Number(code.slice(-1))-1);return}
+  if(code!=='KeyJ'&&!['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ControlLeft','ControlRight'].includes(code))jumpChain=0;
   switch(code){
     case 'Escape':pause();break;case 'Space':jump();break;case 'KeyE':openInventory();break;
     case 'KeyQ':e.preventDefault();throwPlayerItem();break;
@@ -7484,7 +7551,9 @@ document.addEventListener('keydown',e=>{
     }break;
     case 'KeyK':openCamp();break;
     case 'KeyR':if(aimed)redRotate(redAt(aimed.b.x,aimed.b.y,aimed.b.z));break;
+    case 'KeyN':toggleWolf();break;
     case 'KeyO':openSettings();break;case 'KeyM':openMap();break;case 'KeyJ':if(ride?.species==='giraffe'){
+      if(++jumpChain===12){jumpChain=0;finishFlight();break}
       ride.jumpPeak=Math.min(ride.y+50,MAX_Y-Math.max(SPECIES.giraffe.h*ride.scale,body+seatHeight(ride))-1);
       rideLift=0;soundFX('jump');
     }else if(!startHareFilm())openJournal();break;case 'KeyH':if(redRide){redRide.flight=!redRide.flight;notify(redRide.flight?'Гвинти розгорнуто':'Гвинти складено')}else openHelp();break;
@@ -7516,7 +7585,7 @@ canvas.addEventListener('pointermove',e=>{
   pendingLook.x=e.clientX;pendingLook.y=e.clientY;
 });
 let repeatingFire=false;
-function beginPrimary(){if(hareFilm)return;repeatingFire=!!GUNS[selectedItem()?.id]?.auto;if(primaryAction()){mining=false;return}mining=true;retarget();tickMine(0)}
+function beginPrimary(){if(hareFilm||secret?.kind==='flight')return;repeatingFire=!!GUNS[selectedItem()?.id]?.auto;if(primaryAction()){mining=false;return}mining=true;retarget();tickMine(0)}
 function endPointer(e){if(e.button===0||e.pointerType==='touch')repeatingFire=false;
   if(pendingLook?.id===e.pointerId){
     clearTimeout(fallbackTimer);
@@ -7553,6 +7622,12 @@ function frame(now){
   const dt=Math.min(.066,Math.max(0,(now-last)/1000));
   fpsFrames++;fpsClock+=Math.min(.5,(now-last)/1000);if(fpsClock>=.5){fpsLive=Math.round(fpsFrames/fpsClock);fpsFrames=0;fpsClock=0}
   last=now;
+  if(secret){
+    secret.age+=fuseStep;
+    if(secret.kind==='wolf')$('secretScreen').style.opacity=String(Math.max(0,1-secret.age/3));
+    if(secret.age>=(secret.kind==='wolf'?3:6))closeSecret();
+    else if(secret.kind==='flight')return;
+  }
   if(view==='game'||view==='dialog'&&['device','signal'].includes(dialogType))tickRed(dt);
   if(view!=='game'){repeatingFire=false;stopLaser();calmBlast();caravanTrack(false)}
   if(view==='dialog'&&dialogType==='device')state.elapsed+=dt;
