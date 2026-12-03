@@ -142,7 +142,7 @@ test('a mounted crumb under half a block fires eye lasers on held L',()=>{
   const laser=/function tickLaser\(dt\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(laser,/if\(!tinyRider\(\)\|\|!keys\.has\('KeyL'\)\)\{stopLaser\(\);return\}/,'the beams need the key held');
   assert.match(laser,/ride\.head\.localToWorld\(laserFrom\[i\]\.set\(\.\.\.laserEyes\[i\]\)\)/,'the beams leave her eyes, not the camera');
-  assert.match(laser,/hitAnimal\(prey,LASER_DPS\*dt\)/,'creatures cook by the second, not by the click');
+  assert.match(laser,/playerHit\(prey,LASER_DPS\*dt\)/,'creatures cook by the second, not by the click');
   assert.match(laser,/laserCharge\/LASER_HOLD\*100/,'the block charge rides the mining meter');
   assert.match(laser,/if\(laserShatters\(aimed\.b\)\)/);
   const shatter=/function laserShatters\(b\)\{[\s\S]*?\n\}/.exec(game)[0];
@@ -340,10 +340,12 @@ test('a kill tears the body into chunks and marks the ground with a blast',()=>{
   assert.match(blast,/if\(mass>=1\.2\)blastSound\(a\.x,y,a\.z\)/,'only a heavy body thumps');
   assert.match(game,/blastShake=0;blastLight\.intensity=0;gibs\.length=0;gibMesh\.count=0;/,'leaving the game sweeps the chunks away too');
   const hit=/function hitAnimal\(a,amount,frost=false,push=0,soothe=false\)\{[\s\S]*?\n\}/.exec(game)[0];
-  assert.match(hit,/if\(a\.hp<=0\|\|isChild\(a\.species\)\)return;/,'children stay untouchable, everyone else bleeds');
+  assert.match(hit,/if\(a\.hp<=0\|\|isChild\(a\.species\)\)return;/,'environmental damage leaves children alone');
   assert.match(hit,/spillCreature\(a\);\s*if\(isResident\(a\.species\)\)retireResident\(a\);\s*sprayGibs\(a\);deathBlast\(a\);/,'the mess follows the loot');
   assert.match(game,/const isResident=sp=>sp==='campChild'\|\|sp==='campGuard';\s*const isChild=sp=>sp==='campChild';/);
-  assert.match(game,/if\(a&&isChild\(a\.species\)\)\{notify\(SPECIES\[a\.species\]\.name\);return true\}/,'a bare hand still stops at a child');
+  assert.match(game,/playerHit\(a,power\+/, 'melee applies player damage to the selected creature');
+  assert.match(game,/if\(a.hp>0\)\{member.hp=a.hp;return\}\s*dropPocketFood\(a,member\);/, 'pocket loot drops when the member leaves');
+  assert.match(game,/if\(state.creative\|\|member.pocketTaken\)return false;/, 'one ration per member');
   const retire=/function retireResident\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(retire,/state\.camp\.members=rest;refreshParty\(\);invalidateCampPaths\(\);trySave\(\)/,'a fallen defender leaves the roster for good');
   assert.match(game,/const food=\{[^}]*369:\[3,0\]\}?\[id\];if\(!food\)return false;/,'mince is edible raw');

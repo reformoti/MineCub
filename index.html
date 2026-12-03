@@ -652,7 +652,7 @@ function fieldGoodsSprite(id){
   return c;
 }
 addRecipe(PATRON_CALL,[[HUNT_MEAT,HUNT_MEAT,HUNT_MEAT],[HUNT_MEAT,0,HUNT_MEAT]],1,'bench');
-ITEM_HINTS[HUNT_MEAT]='Добудь кабана поруч із дитиною з твого загону й підбери мисливську здобич.';
+ITEM_HINTS[HUNT_MEAT]='У кишені кожної дитини з поселення є порція кабанини. ПКМ порожньою рукою — попросити поділитися.';
 ITEM_HINTS[PATRON_CALL]='ПКМ по вільному місцю на землі, щоб покликати пса Патрона.';
 addRecipe(69,[[259,259]],2,'hand');
 addRecipe(397,[[37,37],[259,0]],1,'hand');
@@ -2905,7 +2905,7 @@ function syncFauna(force=false){
     if(!resident)wildCount++;
     const record=riddenPlaces.get(s.id);
     const phase=noise(Math.floor(s.x),Math.floor(s.z),53)*6.28,rig=modelAnimal(s.species,s.look,resident&&!partyByLead.get(s.id)?.detail,record?.flower);
-    next.push({...s,...rig,hp:SPECIES[s.species].hp,homeX:s.x,homeZ:s.z,y:land??heightAt(s.x,s.z)+1,
+    next.push({...s,...rig,hp:(resident?state.camp.members[partyIndex.get(s.id)]?.hp:undefined)??SPECIES[s.species].hp,homeX:s.x,homeZ:s.z,y:land??heightAt(s.x,s.z)+1,
       phase,heading:phase,clock:0,panic:0,chill:0,flash:0,strike:0,moving:0});
     if(record){const a=next[next.length-1];a.order=record.order;a.partner=record.partner===true;a.gather=record.gather===true;a.fire=record.fire;a.flower=record.flower;a.hp=record.hp;a.heading=record.heading;placeHome(a)}
   }
@@ -3053,6 +3053,25 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
     a.group.position.set(a.x,a.y+(a.peekLift||0)+(sp==='wisp'?Math.sin(t*3)*.13:sp==='hare'?Math.abs(Math.sin(t*4))*.15*a.moving:.014*Math.sin(t*3)),a.z);
   }animalBatches();
 }
+function dropPocketFood(a,member){
+  if(state.creative||member.pocketTaken)return false;
+  createDrop(a.x,a.y+.48*a.scale,a.z,newStack(HUNT_MEAT,1));
+  member.pocketTaken=true;
+  return true;
+}
+function playerHit(a,amount,frost=false,push=0){
+  if(!isChild(a.species)){hitAnimal(a,amount,frost,push);return}
+  const member=state.camp.members[partyIndex.get(a.id)];
+  if(!member||a.hp<=0)return;
+  a.hp=Math.max(0,a.hp-amount);a.flash=.16;
+  if(a.hp>0){member.hp=a.hp;return}
+  dropPocketFood(a,member);
+  a.visible=false;
+  if(a===ride)unseat(true);
+  riddenPlaces.delete(a.id);
+  animals=animals.filter(other=>other!==a);
+  retireResident(a);syncFauna(true);animalBatches();
+}
 function hitAnimal(a,amount,frost=false,push=0,soothe=false){
   if(a.hp<=0||isChild(a.species))return;
   a.hp-=amount;a.flash=.16;a.panic=4;if(!soothe){a.whip=0;a.boom=0}if(frost)a.chill=4;
@@ -3136,11 +3155,6 @@ function spillBlock(b,loot,offset=null){
 }
 function spillCreature(a){
   if(state.creative)return;
-  if(a.species==='boar'){
-    const nearby=m=>m.species==='campChild'&&Math.hypot(a.x-m.x,a.y-m.y,a.z-m.z)<=12;
-    const hunter=animals.find(m=>m.hp>0&&nearby(m))||campExtras.find(m=>m.visible&&nearby(m));
-    if(hunter){createDrop(hunter.x,hunter.y+.25,hunter.z,newStack(HUNT_MEAT,1));notify('Здобич загону · кабанина')}
-  }
   for(const [id,low,high]of CREATURE_LOOT[a.species]||[]){
     const n=low+Math.floor(Math.random()*(high-low+1));
     createDrop(a.x,a.y+.22+(a.peekLift||0),a.z,newStack(id,n));
@@ -3380,7 +3394,10 @@ function animalDistance(a,start,dir,range){
 }
 const eyePoint=()=>new THREE.Vector3(player.x,player.feet+eye-cameraRise,player.z);
 function aimedCreature(reach){
-  const block=castBlock(reach,true),ray=eyeRay(),pos=eyePoint();let best=block?.dist??reach,target=null;
+  return nearestCreature(eyePoint(),eyeRay(),castBlock(reach,true)?.dist??reach);
+}
+function nearestCreature(pos,ray,reach){
+  let best=reach,target=null;
   for(const a of animals){if(a===ride)continue;const d=animalDistance(a,pos,ray,reach);if(d<best){target=a;best=d}}
   for(const a of campExtras)if(a.visible&&Math.abs(a.x-pos.x)<reach+1&&Math.abs(a.z-pos.z)<reach+1){
     const d=animalDistance(a,pos,ray,best);if(d<best){target=a;best=d}
@@ -3406,7 +3423,7 @@ function tickShots(dt){
     zapDir.copy(s.v).normalize();let end=s.ttl<=0;
     for(let j=0;j<steps&&!end;j++){
       let target=null,near=length/steps+.001;
-      if(!s.enemy)for(const a of animals){if(isChild(a.species)||a===ride)continue;const d=animalDistance(a,pos,zapDir,near);if(d<near){near=d;target=a}}
+      if(!s.enemy)target=nearestCreature(pos,zapDir,near);
       pos.add(move);const x=Math.round(pos.x),y=Math.round(pos.y),z=Math.round(pos.z),id=idAt(x,y,z);
       if(id===RS.target||id===RS.woodButton){
         const n=redAt(x,y,z);if(id===RS.target||redIntersection(n,pos.x-move.x,pos.y-move.y,pos.z-move.z,zapDir.x,zapDir.y,zapDir.z,0,move.length())){redHit(n,pos,s.v);end=true;break}
@@ -3416,7 +3433,7 @@ function tickShots(dt){
         burst({x:pos.x,y:pos.y,z:pos.z,id:s.id===56?79:43});end=true;
       }else if(s.enemy&&!state.creative&&Math.abs(pos.x-player.x)<.38&&Math.abs(pos.z-player.z)<.38&&pos.y>=player.feet&&pos.y<=player.feet+body){
         damage(s.damage,s.enemy,s.shooter);end=true;
-      }else if(target){if(!s.guided)hitAnimal(target,s.damage,s.id===56||GUNS[s.id]?.ice);
+      }else if(target){if(!s.guided)playerHit(target,s.damage,s.id===56||GUNS[s.id]?.ice);
         if(GUNS[s.id]?.arc){const next=animals.find(a=>a!==target&&!isChild(a.species)&&Math.hypot(a.x-target.x,a.y-target.y,a.z-target.z)<3.5);if(next){
           const from=new THREE.Vector3(target.x,target.y+.6,target.z),d=new THREE.Vector3(next.x,next.y+.6,next.z).sub(from),len=d.length();if(clearLine(from,d.normalize(),len))hitAnimal(next,3)
         }}burst({x:pos.x,y:pos.y,z:pos.z,id:s.id===56?79:45});end=true}
@@ -3463,12 +3480,11 @@ function primaryAction(){
   const a=aimedCreature(id===53?3.8:id===WHIP?4.3:3.1);
   // His cargo is the point of the encounter: a strike on the donkey tears a piñata off, not the donkey.
   if(a&&a.species==='smuggler'){smashPinata(a);return true}
-  if(a&&isChild(a.species)){notify(SPECIES[a.species].name);return true}
   if(id===WHIP){lashWithWhip(a);return true}
   if(a){
     if(actionDelay<=0){
       const power=id===53?9:id===52?6:held?.kind==='axe'?3:held?.kind==='knife'?2:1;
-      hitAnimal(a,power+(hasImplant(93)?3:0),false,id===53?1.4:.12);wearTool(selectedItem());swing=1;actionDelay=id===53?.9:.44;soundFX('mine');drawBelt();
+      playerHit(a,power+(hasImplant(93)?3:0),false,id===53?1.4:.12);wearTool(selectedItem());swing=1;actionDelay=id===53?.9:.44;soundFX('mine');drawBelt();
     }return true;
   }
   return false;
@@ -5048,6 +5064,10 @@ function retarget(){
   const creature=aimedCreature(aimed?Math.min(aimed.dist,10):10);
   const canTalk=creature?.species==='kindWalker'&&animalDistance(creature,eyePoint(),eyeRay(),4)<4;
   if(creature){label=(creature.species==='campChild'?childName(creature.id):SPECIES[creature.species].name)+(creature.species==='kindWalker'?(canTalk?(coarse?' · Поговорити':' · Y — поговорити'):' · підійди ближче'):'')+(creature.species==='campChild'?' · зріст '+creature.scale.toLocaleString('uk-UA')+' бл.':creature.species==='echo'&&creature.fuse!=null?' · TNT блимає':creature.species==='smuggler'?(' · пиньят '+Math.max(0,SMUGGLER_PINATAS-creature.broken)+' з '+SMUGGLER_PINATAS+' · ЛКМ — збити'):creature.species==='elephant'?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.boom?' · надувся '+creature.boom+'/'+WHIP_BOOMS:'')):HOSTILES.has(creature.species)?(' · '+Math.ceil(creature.hp)+' ❤'+(creature.whip?' · плеть '+creature.whip+'/'+WHIP_CALMS:'')):'');selection.visible=false}
+  if(isChild(creature?.species)){
+    label+=' · '+Math.ceil(creature.hp)+' ❤';
+    if(!selectedItem()&&!state.creative&&!state.camp.members[partyIndex.get(creature.id)]?.pocketTaken&&animalDistance(creature,eyePoint(),eyeRay(),3.1)<3.1)label+=' · '+(coarse?'Дія':'ПКМ')+' — попросити кабанину';
+  }
   if(creature?.species==='hare'&&animalDistance(creature,eyePoint(),eyeRay(),7)<7)label+=' · J — горобець з торбинками';
   const canRide=!!creature&&creature.dayExit==null&&animalDistance(creature,eyePoint(),eyeRay(),4.5)<4.5;
   if(ride)label=SPECIES[ride.species].name+' · G — злізти · Ctrl — галоп'+(tinyRider()?' · L — лазери з очей':'');
@@ -5106,6 +5126,13 @@ function useWorld(){if(hareFilm)return;
     syncFauna(true);moveAnimals(0);drawBelt();trySave();notify('Патрон приєднався до тебе');return;
   }
   if(redRide&&!building){redDismount();return}
+  if(!building&&!s&&!state.creative){
+    const child=aimedCreature(3.1);
+    if(isChild(child?.species)){
+      const member=state.camp.members[partyIndex.get(child.id)];
+      if(member&&dropPocketFood(child,member)){notify('Тримай кабанину з полювання!');trySave();return}
+    }
+  }
   if(!building&&[365,366,85].includes(id)){
     const a=aimedCreature(4);
     if(a&&['boar','hare','stag','sheep','bird','sparrow'].includes(a.species)){
@@ -6122,9 +6149,10 @@ function readCamp(data){
       !Number.isFinite(m.y)||m.y<MIN_Y-.5||m.y>MAX_Y-.5||!Number.isFinite(m.height)||
       (m.spec==='campChild'?(m.height<.4||m.height>1.5):m.height!==1.84)||
       !Number.isInteger(m.look)||m.look<0||m.look>=campLooks.length)throw Error('Пошкоджено мешканця табору');
+    if(m.hp!==undefined&&(!Number.isFinite(m.hp)||m.hp<=0||m.hp>SPECIES[m.spec].hp))throw Error('Пошкоджено здоров’я мешканця');
     lastId=seq;
     const gift=m.spec==='campChild'&&campGifts.find(g=>g.id===m.paidGift);
-    return {...(m.spec==='campGuard'&&m.freeGuard===true?{freeGuard:true}:{}),...(gift?{paidGift:gift.id}:{}),...(childNames.includes(m.name)?{name:m.name}:{}),id:m.id,spec:m.spec,x:m.x,y:m.y,z:m.z,height:m.height,look:m.look};
+    return {...(isChild(m.spec)&&m.pocketTaken===true?{pocketTaken:true}:{}),...(isChild(m.spec)&&m.hp!==undefined?{hp:m.hp}:{}),...(m.spec==='campGuard'&&m.freeGuard===true?{freeGuard:true}:{}),...(gift?{paidGift:gift.id}:{}),...(childNames.includes(m.name)?{name:m.name}:{}),id:m.id,spec:m.spec,x:m.x,y:m.y,z:m.z,height:m.height,look:m.look};
   });
   return {members,healAt:data.healAt,rallyUntil,childMode:data.childMode==='wander'?'wander':'follow'};
 }
@@ -6449,7 +6477,8 @@ function rebuildCampExtras(groups,sameWorld){
       if(spread>reach+6){more=false;break}
       const angle=(Number(m.id.slice(5))+index*.17)*2.39996323;
       const a=old.get(m.id)??{id:m.id,species:m.spec,scale:m.height,look:m.look,x:m.x,y:m.y,z:m.z,
-        hp:SPECIES[m.spec].hp,heading:0,proxy:true,newPosition:true};
+        hp:m.hp??SPECIES[m.spec].hp,heading:0,proxy:true,newPosition:true};
+      a.hp=m.hp??SPECIES[m.spec].hp;
       Object.assign(a,{lead:group.lead.id,dx:Math.cos(angle)*spread,dz:Math.sin(angle)*spread,visible:false});
       rows.push(a);next.set(m.id,a);
     }
@@ -6738,6 +6767,7 @@ function lashWithWhip(a){
   if(actionDelay>0)return;
   swing=1;actionDelay=.46;drawBelt();
   if(!a)return;
+  if(isChild(a.species)){playerHit(a,WHIP_CHIP);wearTool(selectedItem());return}
   // The crack answers flesh, not air; the sting is a nettle's, so the soothe flag keeps it off the counter.
   gameClip('a',.9,()=>soundFX('lash'));
   hitAnimal(a,WHIP_CHIP,false,WHIP_PUSH,true);
@@ -7243,7 +7273,7 @@ function tickLaser(dt){
     laserHum=.2;soundFX('laser');
     if(!prey&&aimed)burst({x:Math.round(laserHit.x),y:Math.round(laserHit.y),z:Math.round(laserHit.z),id:aimed.b.id});
   }
-  if(prey){hitAnimal(prey,LASER_DPS*dt);laserKey=null;laserCharge=0;$('miningProgress').style.display='none';return}
+  if(prey){playerHit(prey,LASER_DPS*dt);laserKey=null;laserCharge=0;$('miningProgress').style.display='none';return}
   if(!aimed){laserKey=null;laserCharge=0;return}
   const k=key(aimed.b.x,aimed.b.y,aimed.b.z);
   if(k!==laserKey){laserKey=k;laserCharge=0;laserRefused=false}
