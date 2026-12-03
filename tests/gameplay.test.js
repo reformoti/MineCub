@@ -102,7 +102,8 @@ test('ten lashes in a row calm a zombie and every other blow resets them',()=>{
   const calm=/function calmZombie\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(calm,/a\.species='kindWalker'/);
   assert.match(calm,/Object\.assign\(a,modelAnimal\('kindWalker',look,false,0\)\)/,'the calm walker needs her own rig');
-  assert.match(calm,/Math\.min\(walkerOutfits\.length-1,Math\.floor\(noise\(/,'the outfit index stays inside the wardrobe');
+  assert.match(calm,/const dressed=walkerOutfits\.filter\(outfit=>outfit\.style!=='bare'\);/,'a wanderer met in the world is never born without clothes');
+  assert.match(calm,/Math\.min\(dressed\.length-1,Math\.floor\(noise\(Math\.round\(a\.x\),Math\.round\(a\.z\),917\)\*dressed\.length\)\)/,'the outfit index stays inside the wardrobe');
   assert.match(calm,/delete a\.dayExit/,'a calmed zombie must not leave with the dawn');
   assert.match(calm,/setWalkerOrder\(a,'wander'\);rememberWalker\(a\)/,'she is remembered so she survives the chunk stream');
   assert.match(calm,/markGoal\('whip'\)/);
@@ -345,6 +346,17 @@ test('the wanderer is built as a woman: shoulders, bust, cinched waist and hips'
     'the bust is pushed forward off the chest plane instead of sitting flat on it');
   assert.match(game,/const arm=joint\(group,side\*\.285,1\.39,0\)/,'shoulders sit narrower than the hips');
   assert.match(game,/const leg=joint\(group,side\*\.127,\.80,0\)/,'the stance is a little wider than the waist');
+});
+
+test('she can be dressed in nothing but her own skin, and the shape holds',()=>{
+  assert.match(game,/\{name:'Без вбрання',style:'bare',section:'undress',cloth:'#76edbd',light:'#a5f3ce',bottom:'#8df2c8'\}/,
+    'the bare entry carries skin colours, so any leftover garment reference still renders as skin');
+  assert.match(game,/const style=outfit\.style,base=style==='base',nightdress=style==='lavender',bare=style==='bare';/);
+  assert.match(game,/const bareLeg=beach\|\|surf\|\|coast\|\|base\|\|nightdress\|\|bare;/,'bare look means bare legs too');
+  assert.match(game,/if\(!bare\)P\(\.46,\.045,\.344,0,\.965,-\.01,/,'no belt is left riding on her hips');
+  assert.match(game,/if\(bareLeg&&!base&&!nightdress&&!bare\)P\(\.172,\.033,\.078/,'and no ankle strap');
+  assert.match(game,/const shoe=bare\?light:/,'her feet stay skin, not sandals');
+  assert.match(game,/<legend>Без вбрання<\/legend>'\+outfits\('undress'\)/,'the closet is where the look is offered');
 });
 
 test('her face and hair read as a person rather than a sack',()=>{

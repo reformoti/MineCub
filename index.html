@@ -1097,7 +1097,8 @@ const walkerOutfits=[
  {name:'Смугаста піжама',style:'stripes',section:'sleep',cloth:'#587397',light:'#8da8c8',bottom:'#536b8b'},
  {name:'Нічна сорочка «Лаванда»',style:'lavender',section:'sleep',cloth:'#a084b3',light:'#c6adce',bottom:'#a084b3'},
  {name:'Кігурумі «Лисиця»',style:'fox',section:'sleep',cloth:'#c17743',light:'#e5ae72',bottom:'#ad673d'},
- {name:'Спортивна білизна',style:'base',section:'base',cloth:'#425878',light:'#657f9c',bottom:'#40536f'}
+ {name:'Спортивна білизна',style:'base',section:'base',cloth:'#425878',light:'#657f9c',bottom:'#40536f'},
+ {name:'Без вбрання',style:'bare',section:'undress',cloth:'#76edbd',light:'#a5f3ce',bottom:'#8df2c8'}
 ];
 const walkerFlowers=[15,356,357,358];
 function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
@@ -1106,8 +1107,8 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  const mint='#76edbd',light='#a5f3ce',ink='#283b40',teal=outfit.cloth,gold=star?'#d3e2f5':'#e9bb69';
  const plum='#653d81',silver='#c5d8e2',coral='#df6a60',cream='#fff1bb';
  const fabric=outfit.cloth,highlight=outfit.light,bottom=outfit.bottom;
- const style=outfit.style,base=style==='base',nightdress=style==='lavender';
- const bareLeg=beach||surf||coast||base||nightdress;
+ const style=outfit.style,base=style==='base',nightdress=style==='lavender',bare=style==='bare';
+ const bareLeg=beach||surf||coast||base||nightdress||bare;
  // Overlapping narrow slices approximate an oval using the same primitives in both renderers.
  const contour=(w,h,d,x,y,z,c,parent=group)=>{
    const middle=P(w,h,d*.62,x,y,z,c,'plain',parent);
@@ -1156,7 +1157,7 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
      contour(.446,.051,.335,0,1.207,.013,bottom);
      for(const side of [-1,1])P(.071,.145,.30,side*.135,1.411,0,fabric);
    }
-   P(.46,.045,.344,0,.965,-.01,coast?'#85a79c':surf?'#e9df9b':'#49484b');
+   if(!bare)P(.46,.045,.344,0,.965,-.01,coast?'#85a79c':surf?'#e9df9b':'#49484b');
    if(coast||winter){
      P(.49,.20,.36,0,.855,0,coast?fabric:highlight);
      P(.53,.12,.38,0,.73,0,coast?bottom:fabric);
@@ -1194,9 +1195,9 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    contour(.173,.111,.204,0,-.463,-.012,lower,leg);
    contour(.161,.117,.186,0,-.562,-.018,lower,leg);
    contour(.126,.125,.149,0,-.665,-.01,lower,leg);
-   const shoe=outfit.section==='sleep'?highlight:base?light:bareLeg?'#ae8d67':boot;
+   const shoe=bare?light:outfit.section==='sleep'?highlight:base?light:bareLeg?'#ae8d67':boot;
    contour(.18,.095,.263,0,-.746,.033,shoe,leg);
-   if(bareLeg&&!base&&!nightdress)P(.172,.033,.078,0,-.697,.094,fabric,'plain',leg);
+   if(bareLeg&&!base&&!nightdress&&!bare)P(.172,.033,.078,0,-.697,.094,fabric,'plain',leg);
    if(shod)contour(.177,.034,.21,0,-.431,-.010,club?plum:winter?cream:highlight,leg);
    if(surf)P(.035,.206,.112,side*.107,-.129,0,'#36b5bc','plain',leg);
    if(style==='stripes')for(const y of [-.18,-.47,-.59])P(.087,.027,.019,0,y,.094,highlight,'plain',leg);
@@ -7012,7 +7013,8 @@ function detonateElephant(a){
   notify('Слон вибухнув · куля '+(BOOM_R*2+1)+' блоків завширшки · ударна хвиля на '+BOOM_RANGE+' блоків');
 }
 function calmZombie(a){
-  const look=Math.min(walkerOutfits.length-1,Math.floor(noise(Math.round(a.x),Math.round(a.z),917)*walkerOutfits.length));
+  const dressed=walkerOutfits.filter(outfit=>outfit.style!=='bare');
+  const look=Math.min(dressed.length-1,Math.floor(noise(Math.round(a.x),Math.round(a.z),917)*dressed.length));
   a.species='kindWalker';a.look=look;a.flower=0;a.bond=0;a.bondSeen={};a.hp=SPECIES.kindWalker.hp;
   delete a.dayExit;delete a.whip;delete a.whipAt;
   a.strike=0;a.panic=0;a.chill=0;a.flash=.5;a.seated=0;a.peekLift=0;
@@ -7442,7 +7444,7 @@ function openWalker(a){
     '<fieldset class="walker-controls"><legend>Поведінка</legend>'+Object.entries(orders).map(([key,label])=>'<button type="button" class="ghost" aria-pressed="'+((a.order||'wander')===key)+'" data-order="'+key+'">'+label+'</button>').join('')+'</fieldset>'+
     '<fieldset class="walker-controls"><legend>Разом</legend>'+actions(together)+'<div class="walker-topics" id="walkerTopics" role="group" aria-label="Теми розмови" hidden>'+actions(topics)+'</div></fieldset><fieldset class="walker-controls"><legend>У поході</legend>'+actions(trail)+'</fieldset>'+
     '<details class="walker-closet"><summary>Вбрання · <span id="walkerLook">'+walkerOutfits[a.look||0].name+'</span></summary><fieldset class="walker-controls"><legend>Повсякденні та пригодницькі</legend>'+outfits('day')+'</fieldset>'+
-    '<fieldset class="walker-controls"><legend>Пляжні</legend>'+outfits('beach')+'</fieldset><fieldset class="walker-controls"><legend>Для сну</legend>'+outfits('sleep')+'</fieldset><fieldset class="walker-controls"><legend>Білизна</legend>'+outfits('base')+'</fieldset></details></div>');
+    '<fieldset class="walker-controls"><legend>Пляжні</legend>'+outfits('beach')+'</fieldset><fieldset class="walker-controls"><legend>Для сну</legend>'+outfits('sleep')+'</fieldset><fieldset class="walker-controls"><legend>Білизна</legend>'+outfits('base')+'</fieldset><fieldset class="walker-controls"><legend>Без вбрання</legend>'+outfits('undress')+'</fieldset></details></div>');
   const panel=$('sheetBody').querySelector('.walker-panel');
   $('walkerReply').textContent=bondGreeting(a);
   panel.onclick=e=>{
