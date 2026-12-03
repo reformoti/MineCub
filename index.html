@@ -648,7 +648,11 @@ for(const [key,[name,material,damage,life]] of Object.entries(oreSwords)){
   meleeDamage[id]=damage;
 }
 const HUNT_MEAT=410,PATRON_CALL=411;
+const POPPY_ELIXIR=418,NAUSEA_TIME=9;
+addRecipe(POPPY_ELIXIR,[[356,356],[356,356]],1,'hand');
+ITEM_HINTS[POPPY_ELIXIR]='Відновлює 5 здоров’я. Викликає нудоту на 9 секунд.';
 const FIELD_GOODS = {
+  [POPPY_ELIXIR]:['Нестійкий маковий еліксир','food',['#cbb793','#e36171','#902943'],['  aa  ','  ab  ',' abba ','abbcba','acccca',' aaaa ']],
   [HUNT_MEAT]:['М’ясо африканських мисливців · кабанина','food',['#773e36','#c56e54','#e5be85'],['    cc','  bbca',' abbba','abbbaa',' abba ','  aa  ']],
   [PATRON_CALL]:['Поклик Патрона','part',['#895b31','#e4be66','#4f626b'],['     c','    cc','  abbc',' abbba',' abba ',' aa   ']],
   365:['Чорниці','food',['#47487e','#676bb0','#94aa5a'],['  cc  ',' abbab',' abbaa','baabbb','aabbaa',' aa a ']],
@@ -1798,7 +1802,7 @@ function freshState(){
   const bag=blankSlots(36),creativeBag=blankSlots(36);
   [1,2,3,4,7,9,18,21,30].forEach((id,i)=>creativeBag[i]=newStack(id,ITEMS[id].limit));
   return {bag,creativeBag,camp:emptyCamp(),reserve:[],creativeReserve:[],creative:false,flying:false,selected:0,
-    hp:20,hunger:18,mana:24,burn:0,grassMisses:0,checkpoint:null,creativeGear:{legs:null,core:null,arms:null,optic:null,skin:null,nerve:null},difficulty:difficultyValue(),packCharge:1,packClock:0,gear:{back:null,legs:null,core:null,optic:null,arms:null,skin:null,nerve:null,armor:null},
+    hp:20,hunger:18,mana:24,nausea:0,burn:0,grassMisses:0,checkpoint:null,creativeGear:{legs:null,core:null,arms:null,optic:null,skin:null,nerve:null},difficulty:difficultyValue(),packCharge:1,packClock:0,gear:{back:null,legs:null,core:null,optic:null,arms:null,skin:null,nerve:null,armor:null},
     goals:[],elapsed:124,skyOffset:0,dripRolls:0,waypoint:null,markers:[],station:'hand',grid:blankSlots(4),hand:null};
 }
 const slots=()=>state.creative?state.creativeBag:state.bag;
@@ -2099,7 +2103,7 @@ class CanvasWorldView{
       const center=this.projected(a.x,a.y+SPECIES[a.species].h*a.scale*.5,a.z);
       if(!center||center[0]<-70||center[0]>this.w+70||center[1]<-80||center[1]>this.h+80)continue;
       for(const p of a.parts){
-        const col=this.palette.copy(p.color);if(a.glow)col.lerp(echoWhite,a.glow);if(a.flash>0)col.lerp(paleColor,.7);else if(a.chill>0)col.lerp(iceColor,.48);
+        const col=this.palette.copy(p.color);if(state.nausea>0&&view==='game')col.offsetHSL(.28*Math.sin(state.elapsed*1.5+a.x),.24,0);if(a.glow)col.lerp(echoWhite,a.glow);if(a.flash>0)col.lerp(paleColor,.7);else if(a.chill>0)col.lerp(iceColor,.48);
         this.box(p.node.matrixWorld,col.getHex(),p.skin==='plain'?null:skins[p.skin].map?.image);
       }
     }
@@ -3024,7 +3028,7 @@ function animalBatches(){
     a.group.updateMatrixWorld(true);
     for(const p of a.parts){
       const m=batchWithRoom(p.skin),i=m.count++;batchMatrix.copy(p.node.matrixWorld);batchMatrix.elements[12]-=ox;batchMatrix.elements[14]-=oz;m.setMatrixAt(i,batchMatrix);
-      mixColor.copy(p.color);if(a.rainbow>0)mixColor.setHSL((state.elapsed*.55+p.hue)%1,.7,.6);if(a.glow)mixColor.lerp(echoWhite,a.glow);if(a.chill>0)mixColor.lerp(iceColor,.48);if(a.flash>0)mixColor.lerp(paleColor,.7);m.setColorAt(i,mixColor);
+      mixColor.copy(p.color);if(state.nausea>0&&view==='game')mixColor.offsetHSL(.28*Math.sin(state.elapsed*1.5+a.x),.24,0);if(a.rainbow>0)mixColor.setHSL((state.elapsed*.55+p.hue)%1,.7,.6);if(a.glow)mixColor.lerp(echoWhite,a.glow);if(a.chill>0)mixColor.lerp(iceColor,.48);if(a.flash>0)mixColor.lerp(paleColor,.7);m.setColorAt(i,mixColor);
     }
   }
   drawCampExtras(ox,oz);
@@ -3397,6 +3401,11 @@ function growCrops(){for(const [k,when]of crops)if(when<=state.elapsed){
   const [x,y,z]=k.split(',').map(Number);put(x,y,z,83);crops.delete(k);
 }}
 function eat(id){
+  if(id===POPPY_ELIXIR){
+    if(state.hp>=healthMax()){notify('Здоров’я вже повне');return true}
+    consumeSelected();state.hp=Math.min(healthMax(),state.hp+5);state.nausea=NAUSEA_TIME;
+    swing=.7;soundFX('tap');drawBelt();updateHud();notify('Нудота · 9 с');return true;
+  }
   const food={[HUNT_MEAT]:[3,0],365:[3,0],366:[2,1],367:[3,0],368:[9,3],62:[3,0],75:[2,0],64:[8,3],86:[6,1],262:[2,0],263:[8,2],369:[3,0]}[id];if(!food)return false;
   if(state.hunger>=20&&(!food[1]||state.hp>=healthMax())){notify('Ти ситий');return true}
   consumeSelected();state.hunger=Math.min(20,state.hunger+food[0]);state.hp=Math.min(healthMax(),state.hp+food[1]);swing=.7;soundFX('tap');drawBelt();updateHud();notify('Ситість +'+food[0]);return true;
@@ -3454,6 +3463,11 @@ function sleepAt(b){
 }
 function waterAtFeet(x,y,z){return idAt(Math.round(x),Math.floor(y+.62),Math.round(z))===16}
 function liveSurvival(dt){
+  if(state.nausea>0){
+    state.nausea=Math.max(0,state.nausea-dt);
+    const k=Math.min(1,state.nausea,(NAUSEA_TIME-state.nausea)*2);
+    canvas.style.filter=state.nausea?'blur('+((.7+.4*Math.sin(state.elapsed*2))*k)+'px) saturate(1.35)':'';
+  }
   actionDelay=Math.max(0,actionDelay-dt);lastHurt=Math.max(0,lastHurt-dt);cropClock+=dt;
   if(cropClock>1){cropClock=0;growCrops()}
   if(state.creative){state.burn=0;$('damageFlash').classList.remove('burning');return}
@@ -4573,7 +4587,7 @@ function parseRecord(record){
   d.markers=readMarkers(record.markers);if(!d.waypoint&&d.markers.length)d.waypoint=d.markers.at(-1);
   const v=record.vitals||{};d.difficulty=record.difficulty==='peaceful'?'peaceful':record.difficulty==='normal'?'normal':difficultyValue();
   for(const where of Object.keys(d.gear)){const id=v.gear?.[where];if(EQUIP_SLOT[id]===where&&Number.isInteger(id))d.gear[where]=id}
-  d.hp=finiteIn(v.hp,20,1,healthMax(d));d.hunger=finiteIn(v.hunger,18,0,20);d.mana=finiteIn(v.mana,24,0,d.gear.core===60?42:24);d.burn=finiteIn(v.burn,0,0,4.1);
+  d.hp=finiteIn(v.hp,20,1,healthMax(d));d.hunger=finiteIn(v.hunger,18,0,20);d.mana=finiteIn(v.mana,24,0,d.gear.core===60?42:24);d.nausea=finiteIn(v.nausea,0,0,NAUSEA_TIME);d.burn=finiteIn(v.burn,0,0,4.1);
   d.packCharge=d.gear.back===254?finiteIn(Math.floor(v.packCharge),1,1,POWERED[254][3]):1;
   for(const slot of Object.keys(sockets)){
     const id=record.creativeImplants?.[slot];if(Number.isInteger(id)&&IMPLANTS[id]?.[0]===slot)d.creativeGear[slot]=id;
@@ -4613,7 +4627,7 @@ function recordWorld(){
     visited:Array.from(visited).slice(-4000).flatMap(id=>id.split(',').map(Number)),
     bag:state.bag,creativeBag:state.creativeBag,reserve:state.reserve,creativeReserve:state.creativeReserve,selectedSlot:state.selected,
     creative:state.creative,flying:state.flying,elapsed:state.elapsed,skyOffset:state.skyOffset,dripRolls:state.dripRolls,goals:state.goals,waypoint:state.waypoint,markers:state.markers,checkpoint:state.checkpoint,
-    draft:{station:state.station,grid:state.grid,hand:state.hand},vitals:{packCharge:state.packCharge,hp:state.hp,hunger:state.hunger,mana:state.mana,burn:state.burn,grassMisses:state.grassMisses,gear:state.gear},
+    draft:{station:state.station,grid:state.grid,hand:state.hand},vitals:{packCharge:state.packCharge,hp:state.hp,hunger:state.hunger,mana:state.mana,nausea:state.nausea,burn:state.burn,grassMisses:state.grassMisses,gear:state.gear},
     boxes:objectRows(chests),packs:objectRows(lostPacks),plants:objectRows(crops),absent:Array.from(absentUntil),
     player:{x:player.x,z:player.z,feet:player.feet,yaw:player.yaw,pitch:player.pitch,vy:player.vy,peak:player.peak}};
 }
@@ -5052,6 +5066,11 @@ function updateCamera(){
     }
     camera.lookAt(focus);
   }
+  if(state.nausea>0){
+    const k=Math.min(1,state.nausea,(NAUSEA_TIME-state.nausea)*2);
+    camera.rotateZ(.038*k*Math.sin(state.elapsed*1.8));
+    camera.rotateY(.018*k*Math.sin(state.elapsed*2.3));
+  }
   if(blastShake>0){const s=blastShake*blastShake;
     camera.position.x+=Math.sin(state.elapsed*57)*s*.55;camera.position.y+=Math.sin(state.elapsed*71+1.7)*s*.46;camera.rotation.z+=Math.sin(state.elapsed*49)*s*.028}
   const kick=galloping()?4:0;
@@ -5303,6 +5322,7 @@ function updateMenu(){
   document.querySelectorAll('button.sound').forEach(b=>{b.innerHTML=glyph(soundOn?'sound':'mute')+(soundOn?'Звук увімкнено':'Звук вимкнено');b.setAttribute('aria-pressed',String(soundOn))});
 }
 function setView(value){
+  canvas.style.filter='';
   if(value!=='game'){endHareFilm();closeSecret();jumpChain=0}
   resetLook();cameraRise=0;if(value!=='game'||view!=='game')lastGameFrame=null;
   if(value!=='game')for(const a of animals)if(a.species==='echo'&&a.fuse!=null)cancelEcho(a);
