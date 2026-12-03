@@ -373,7 +373,7 @@ function specialSprite(item){
     if(art==='primitiveAxe')poly([[8,5],[14,3],[20,8],[20,13],[14,12],[12,8]],stone);
     if(art==='primitivePick'){poly([[3,6],[8,4],[14,5],[19,8],[21,15],[17,11],[12,8],[7,7]],stone);line([[6,5],[12,5],[17,8]],edge)}
     if(art==='knife'||art==='blade'){
-      poly([[8,14],[art==='knife'?15:20,art==='knife'?6:2],[21,2],[18,10],[11,17]],art==='knife'?stone:bronze);line([[10,14],[19,5]],art==='knife'?edge:gold,2);
+      poly([[8,14],[art==='knife'?15:20,art==='knife'?6:2],[21,2],[18,10],[11,17]],art==='knife'?stone:(oreSwords[item.id]?.[4]??bronze));line([[10,14],[19,5]],art==='knife'?edge:(oreSwords[item.id]?.[5]??gold),2);
       if(art==='blade')line([[6,13],[13,19]],gold,2);
     }
     if(art==='hammer'){poly([[6,6],[10,2],[21,9],[18,15]],'#8b729c');line([[8,5],[18,12]],'#dec3dc',2)}
@@ -627,6 +627,22 @@ function swapBattery(n,g,discharge){
  if(state.creative)state.creativeBag=bag;else state.bag=bag;drawBelt();
 }
 
+const oreSwords={
+  412:['Олов’яний меч',48,3,75,'#859b9a','#d7e6de'],
+  413:['Мідний меч',47,4,100,'#b26746','#eda278'],
+  414:['Залізний меч',29,7,220,'#819192','#dfe9e2'],
+  415:['Золотий меч',13,5,60,'#d89c27','#ffdf76'],
+  416:['Аметистовий меч',50,8,185,'#8c56aa','#dfb6fa'],
+  417:['Смарагдовий меч',14,10,290,'#299273','#83ecc1']
+};
+const meleeDamage={23:2,24:3,25:4,26:3,27:5,28:2.5,38:2,41:2.5,42:1.5,52:6,53:9,250:4.5,251:6.5,252:7.5,253:2.25,257:1.75,258:1.25};
+const pickSpeed={42:1.8,23:2.6,24:3.9,25:5.1,250:6.3,251:8};
+for(const [key,[name,material,damage,life]] of Object.entries(oreSwords)){
+  const id=Number(key);
+  EXTRA_ITEMS.push([id,name,'blade','melee',2,life]);
+  addRecipe(id,[[material],[material],[40]]);
+  meleeDamage[id]=damage;
+}
 const HUNT_MEAT=410,PATRON_CALL=411;
 const FIELD_GOODS = {
   [HUNT_MEAT]:['М’ясо африканських мисливців · кабанина','food',['#773e36','#c56e54','#e5be85'],['    cc','  bbca',' abbba','abbbaa',' abba ','  aa  ']],
@@ -1582,6 +1598,13 @@ for (const [id,name,art,kind,tier=0,life=0] of [
   [26,"Дерев’яна сокира",'axe','axe',1,52],[27,"Кам’яна сокира",'axe','axe',2,120],
   [28,"Кам’яна лопата",'shovel','shovel',2,100],[29,'Залізний злиток','ingot','part'], ...EXTRA_ITEMS
 ]) ITEMS[id]={id,name,art,kind,tier,life,limit:life?1:64};
+for(const item of Object.values(ITEMS)){
+  const damage=meleeDamage[item.id]??GUNS[item.id]?.damage??({56:5,76:4,[WHIP]:WHIP_CHIP})[item.id];
+  if(damage!==undefined){
+    const speed=pickSpeed[item.id];
+    ITEM_HINTS[item.id]=[ITEM_HINTS[item.id],'Шкода: '+damage+'.',speed?'Швидкість видобутку: ×'+speed+'.':''].filter(Boolean).join(' ');
+  }
+}
 const STATIONS = {
   primitive:{name:'Первісний верстак',w:2,h:2,icon:'grid'},
   hand:{name:'Ручний крафт',w:2,h:2,icon:'bag'},bench:{name:'Верстак',w:3,h:3,icon:'grid'},
@@ -3498,7 +3521,7 @@ function primaryAction(){
   if(id===WHIP){lashWithWhip(a);return true}
   if(a){
     if(actionDelay<=0){
-      const power=id===53?9:id===52?6:held?.kind==='axe'?3:held?.kind==='knife'?2:1;
+      const power=meleeDamage[id]??1;
       playerHit(a,power+(hasImplant(93)?3:0),false,id===53?1.4:.12);wearTool(selectedItem());swing=1;actionDelay=id===53?.9:.44;soundFX('mine');drawBelt();
     }return true;
   }
@@ -5061,7 +5084,7 @@ function digInfo(id){
   if(preferred==='pick'&&(held?.kind!=='pick'||held.tier<required))return {seconds:Infinity,hint:'Потрібна '+(required===1?'кирка':required===2?'кам’яна кирка':'залізна кирка')};
   if(LOG_IDS.has(id)&&held?.kind!=='axe')return {seconds:Infinity,hint:'Потрібна сокира'};
   const base=stoneIds.has(id)?1.62:woodIds.has(id)?1.08:softIds.has(id)?.48:id===33||id===35?.09:.22;
-  return {seconds:(held?.kind===preferred?base/(2+held.tier*.95):base)*(hasImplant(92)?.70:1),hint:''};
+  return {seconds:(held?.kind===preferred?base/(pickSpeed[held.id]??(2+held.tier*.95)):base)*(hasImplant(92)?.70:1),hint:''};
 }
 function retarget(){
   aimed=castBlock();selection.visible=!!aimed;let label='';
