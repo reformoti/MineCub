@@ -69,7 +69,8 @@ test('galloping shows up in the legs, the hooves and the lens',()=>{
   assert.match(game,/footDistance>\(ride\?\(galloping\(\)\?1\.02:1\.42\):1\.9\)/,'hoof steps come thicker at a gallop');
   const camera=/function updateCamera\(\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(camera,/const kick=galloping\(\)\?4:0/);
-  assert.match(camera,/camera\.fov\+=\(kick-\(camera\.fov-70\)\)\*\.12;camera\.updateProjectionMatrix\(\)/,'the lens eases back to 70');
+  assert.match(camera,/keys\.has\('KeyC'\)\?30:70\+kick/,'zoom overrides the gallop field of view while held');
+  assert.match(camera,/camera\.fov\+=\(targetFov-camera\.fov\)\*\.2;camera\.updateProjectionMatrix\(\)/,'the lens eases to its target');
 });
 
 test('the gallop is announced on the mount and documented in the help sheet',()=>{
