@@ -3015,10 +3015,15 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
         const range=Math.hypot(a.x-mob.x,a.y-mob.y,a.z-mob.z);
         if(range<nearest&&campCanSee(a.x,a.y+.52,a.z,mob.x,mob.y+.8,mob.z)){target=mob;nearest=range}
       }
-      if(target&&nearest<=1.25){
+      if(target&&a.pursuitId!==target.id){
+        a.pursuitId=target.id;
+        gameClip('pes',1,()=>{});
+      }
+      if(!target)a.pursuitId=null;
+      const moving=!ambient&&(target?guideCampMember(a,target,0,0,13,dt,.3):guideCampMember(a,player,-1.45,1.15,dist>7?4.7:3.1,dt,.42));
+      if(target&&Math.hypot(a.x-target.x,a.y-target.y,a.z-target.z)<=1.25){
         hitAnimal(a,a.hp);echoBurst(target);continue;
       }
-      const moving=!ambient&&(target?guideCampMember(a,target,0,0,6.5,dt,.3):guideCampMember(a,player,-1.45,1.15,dist>7?4.7:3.1,dt,.42));
       yaw=a.heading;a.tail.rotation.z=Math.sin(t*9)*.38;
       a.legs.forEach((leg,i)=>leg.rotation.x=moving?Math.sin(t*10)*(i===0||i===3?.42:-.42):0);
     }
