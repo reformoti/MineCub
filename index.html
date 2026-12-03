@@ -4174,7 +4174,12 @@ function redActuate(n){
  else if((id===RS.sticky||id===RS.piston)&&!!input!==n.extended)redPiston(n,!!input);
  else if((id===RS.note||id===RS.bell)&&rising)redNote(n,id===RS.bell);
  else if((id===RS.dispenser||id===RS.dropper||id===RS.crafter)&&rising)redOutput(n);
- else if(id===RS.charge){if(rising&&!n.timer)n.timer=25;else if(n.timer&&--n.timer===0){redBlast(n);return}}
+ else if(id===RS.charge){
+   if((rising||n.timer)&&animals.some(a=>a.species==='patron'&&a.hp>0&&Math.hypot(a.x-n.x,a.y+.35-n.y,a.z-n.z)<=3)){
+     del(n.x,n.y,n.z);notify('Патрон знешкодив заряд');return;
+   }
+   if(rising&&!n.timer)n.timer=25;else if(n.timer&&--n.timer===0){redBlast(n);return}
+ }
  else if(id===RS.relay){
    const m=machines.get(key(...redPos(n,n.dir)));if(m&&m.id!==88){
      if(n.wasEnabled===undefined)n.wasEnabled=m.enabled;
