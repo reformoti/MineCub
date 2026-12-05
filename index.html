@@ -69,15 +69,43 @@ body:not([data-view=game]) #damageFlash{display:none}
 .camp-rally{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:8px 0 13px}.camp-rally button{min-height:36px}.camp-rally button:disabled{opacity:.52}.camp-rally small{color:#b7c6b6;font-size:12px}
 </style>
 <style>.toggle-line input{appearance:none;width:42px;height:24px;border:1px solid #8eab98;border-radius:12px;cursor:pointer;background:radial-gradient(circle at 10px 50%,#eef1de 0 7px,transparent 8px),#384a41}.toggle-line input:checked{background:radial-gradient(circle at 30px 50%,#eff9da 0 7px,transparent 8px),#547d49}button[data-order]{margin:5px;min-height:42px}button[data-order][aria-pressed=true]{outline:2px solid #9ad5a0}</style><style>.walker-wardrobe{margin:16px 0 4px;border:1px solid #68786b;border-radius:8px;padding:9px}.walker-wardrobe legend{padding:0 6px}.walker-wardrobe button{min-height:42px;margin:3px}.walker-wardrobe [aria-pressed=true]{outline:2px solid #a5d8ad}</style><style>
-.walker-panel .walker-vitals{margin:0 0 10px;color:#cad4c4;font-size:13px}
-.walker-reply{position:sticky;top:0;z-index:1;padding:10px 14px;margin:0;background:#29463a;border-left:3px solid #a9d9a7;border-radius:4px;color:#f3f3df}
-.walker-reply:empty{display:none}
-.walker-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px;margin:10px 0;padding:9px 10px 12px;border:1px solid #647869;border-radius:7px;min-width:0}
-.walker-controls legend{padding:0 6px;color:#d8dfc8}.walker-controls button{min-height:40px;margin:0;line-height:1.2;text-wrap:balance}
-.walker-controls [aria-pressed=true]{background:#355344;outline:2px solid #a5d8ad;outline-offset:-2px}
-.walker-controls [data-social=gather][aria-pressed=true]::before,.walker-controls [data-outfit][aria-pressed=true]::before{content:'✓ ';color:#c1e9ac}
-.walker-closet>summary{cursor:pointer;padding:10px 0;font-weight:600}.walker-closet [data-outfit] i{display:inline-block;width:.75em;height:.75em;margin-right:.45em;border:1px solid #eee8;vertical-align:baseline}
-.walker-topics{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid #526b58;padding-top:8px}.walker-topics[hidden]{display:none}
+#sheet.walker-sheet{width:min(845px,100%);background:#152a2a;border-color:#778b7a}
+.walker-sheet .sheet-head{background:#203831;border-bottom-color:#426155}
+.walker-panel{display:grid;grid-template-columns:minmax(160px,205px) minmax(0,1fr);color:#eef4de}
+.walker-profile{padding:18px;background:linear-gradient(155deg,#35584b 0%,#244039 57%,#1b302f);border-right:1px solid #4a6657}
+.walker-portrait{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:8px 8px 2px 2px;border:1px solid #7d9c80;background:radial-gradient(ellipse at 46% 37%,#638978 0%,#3d6659 47%,#29473d 95%);image-rendering:pixelated}
+.walker-profile strong{display:block;font-size:17px;color:#fff1cf;margin:12px 0}
+.walker-stat{display:grid;grid-template-columns:1fr auto;gap:4px;margin:10px 0;font-size:12px;align-items:center}
+.walker-stat output{color:#fff8df;font-variant-numeric:tabular-nums}
+.walker-stat meter{width:100%;height:6px;grid-column:1/-1;appearance:none;border:0;background:#142c29;border-radius:3px}
+.walker-stat meter::-webkit-meter-bar{background:#142c29;border:0;height:6px}
+.walker-stat meter::-webkit-meter-optimum-value{background:var(--bar);border-radius:3px}
+.walker-stat meter::-moz-meter-bar{background:var(--bar);border-radius:3px}
+.walker-key{display:block;margin-top:16px;color:#ccdbcb;font-size:11px;line-height:1.5}
+.walker-content{padding:16px 18px 18px;min-width:0}
+.walker-reply{padding:12px 14px 13px;background:#253e38;border-inline-start:3px solid #e0bd77;color:#fcf1d6;margin:0 0 12px;line-height:1.45;font-size:14px}
+.walker-tabs{display:flex;border-bottom:1px solid #557064;margin:0 0 14px;gap:2px}
+.walker-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:7px 9px;color:#bccfc0;font-weight:bold;background:transparent;border-bottom:3px solid transparent}
+.walker-tabs button[aria-selected=true]{color:#ffe4a6;border-bottom-color:#e6bb6d}
+.walker-tabs button:focus-visible,.walker-panel button:focus-visible{outline-color:#ffdc97}
+.walker-panel [role=tabpanel][hidden],.walker-panel button[hidden],.walker-topics[hidden]{display:none}
+.walker-controls,.walker-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.walker-controls{border:0;margin:13px 0 0;min-width:0;padding:0}
+.walker-controls legend{font-size:12px;color:#e2cd9e;font-weight:bold;padding:0 0 7px}
+.walker-panel button.ghost{justify-content:flex-start;min-height:39px;padding:7px 10px;margin:0;font-size:13px;background:#203730;border:1px solid #526d5e;color:#eef1df;line-height:1.22;text-align:left;overflow-wrap:anywhere}
+.walker-panel button.ghost:hover,.walker-panel button.ghost[aria-pressed=true]{background:#354e3f;border-color:#a6bc8e}
+.walker-panel button.walker-romance{width:100%;margin-top:12px;justify-content:center;background:#584b34;border-color:#c7a772;color:#ffe5b4;font-weight:bold}
+.walker-topics{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}
+.walker-topics button.ghost{font-size:12px;background:#2c4842}
+.walker-closet .walker-controls{grid-template-columns:repeat(auto-fit,minmax(123px,1fr))}
+.walker-closet button i{display:inline-block;flex:0 0 .8em;width:.8em;height:.8em;border:1px solid #d3ddc68c}
+.walker-wearing{margin:0 0 10px;color:#d9e1ce;font-size:13px}
+@media(max-width:585px){
+  .walker-panel{display:block}.walker-profile{display:grid;grid-template-columns:78px 1fr;gap:0 12px;padding:10px 12px;border-right:0;border-bottom:1px solid #476759}
+  .walker-portrait{grid-row:1/5;width:78px;align-self:center}.walker-profile strong{margin:0;font-size:15px}.walker-stat{margin:3px 0;gap:2px;font-size:11px}.walker-key{display:none}
+  .walker-content{padding:10px}.walker-tabs button{flex:1;padding:5px 3px;font-size:12px}.walker-reply{font-size:13px;padding:8px 10px;margin-bottom:6px}
+}
+
 #hotbar[hidden],#openBag[hidden]{display:none}
 </style></head>
 <body data-view="menu">
@@ -2092,6 +2120,11 @@ class CanvasWorldView{
           if(src[off+3]>33||mat.spr){
             const glow=id===347||redTex==='rsLight'||redTex==='rsLit'||id===66||id===18||id===195||id===65||id===78;
             let shade=(plane===1?1.05:plane===0?.81:plane===2?.92:.68)*(glow?1.12:Math.min(1.12,this.ambient+(this.lamp?Math.max(0,1-hit/12)*.35:0)));
+            if(walkerLight.intensity){
+              const lamp=walkerLight.position;
+              const range=(ox+hit*dx-lamp.x)**2+(oy+hit*dy-lamp.y)**2+(oz+hit*dz-lamp.z)**2;
+              shade+=.50*Math.max(0,1-range/64)**2;
+            }
             const a=aimed?.b;
             if(view==='game'&&selection.visible&&a&&a.x===x&&a.y===y&&a.z===z&&Math.min(u,v,1-u,1-v)<.034)shade*=1.42;
             const fog=Math.min(.91,Math.max(0,(hit-19)/35));const pi=4*i;
@@ -2308,8 +2341,17 @@ terrainMats.push(new THREE.MeshBasicMaterial({map:tex,vertexColors:true,side:THR
 animatedSurface(terrainMats[4],'fire');animatedSurface(terrainMats[5],'water');
 const opticLight=new THREE.PointLight(0xc1e9d8,0,15,1.15);scene.add(opticLight);
 const glowLight=new THREE.PointLight(0xffc779,0,10,1.1);scene.add(glowLight);
+const walkerLight=new THREE.PointLight(0xffcf89,0,8,1.2);scene.add(walkerLight);
 let glowClock=0;
 function updateGlow(dt){
+  let wick=null,nearest=18*18;
+  for(const a of animals){
+    if(!a.lantern||!a.group.userData.wick||a.hp<=0)continue;
+    const distance=(a.x-player.x)**2+(a.y-player.feet)**2+(a.z-player.z)**2;
+    if(distance<nearest){nearest=distance;wick=a.group.userData.wick}
+  }
+  walkerLight.intensity=wick?4:0;
+  if(wick)wick.getWorldPosition(walkerLight.position);
   opticLight.intensity=hasImplant(95)?4:0;if(opticLight.intensity)opticLight.position.copy(camera.position);
   glowClock-=dt;
   if(glowClock<=0){
@@ -2736,7 +2778,7 @@ for(const [name,mat]of Object.entries({plain:skinMaterial,...skins})){
 let animals=[],faunaCell='',faunaCheck=0;
 const absentUntil=new Map();
 function clearEcology(){if(wolf){wolf=null;drawBelt()}stopWolfHowl();closeSecret();jumpChain=0;endHareFilm();invalidateCampPaths();clearCampWaves();clearTravel();caravanTrack(false);smugglerClock=60;animals=[];absentUntil.clear();faunaCell='';faunaCheck=0;for(const m of Object.values(skinBatches))m.count=0}
-function modelAnimal(spec,variant=0,compact=false,flower=0){
+function modelAnimal(spec,variant=0,compact=false,flower=0,walkerGear=null){
   const group=new THREE.Group(),parts=[],legs=[],ears=[],wings=[],trunk=[],orbit=[];
   function joint(parent,x,y,z){const n=new THREE.Group();n.position.set(x,y,z);parent.add(n);return n}
   function box(parent,size,pos,color,skin='plain'){
@@ -2752,7 +2794,26 @@ function modelAnimal(spec,variant=0,compact=false,flower=0){
   const eyes=(p,x,y,z,s)=>{for(const a of [-1,1])P(s*.7,s,s,a*x,y,z,'#393b30','plain',p)};
   let bodyNode=null;
   if(isResident(spec)){bodyNode=(compact?compactResidentRig:residentRig)(spec,variant,P,joint,group,head,legs,ears)}
-  else if(spec==='kindWalker'){bodyNode=mintWanderer(P,joint,group,head,legs,ears,variant,flower,orbit)}
+  else if(spec==='kindWalker'){
+    bodyNode=mintWanderer(P,joint,group,head,legs,ears,variant,flower,orbit);
+    if(walkerGear?.married){
+      const hand=ears[1];
+      P(.055,.029,.056,.041,-.554,.062,'#edbc62','plain',hand);
+      P(.028,.028,.018,.041,-.551,.093,'#b2ffe1','plain',hand);
+    }
+    if(walkerGear?.lantern){
+      const lamp=joint(ears[0],-.03,-.54,.06);
+      ears[0].userData.lamp=lamp;
+      const metal='#47544f',brass='#c69352';
+      P(.13,.019,.022,0,-.025,0,brass,'plain',lamp);
+      for(const side of [-1,1])P(.021,.106,.022,side*.063,-.071,0,brass,'plain',lamp);
+      P(.18,.045,.15,0,-.134,0,metal,'plain',lamp);
+      P(.13,.177,.108,0,-.23,0,'#ffd98a','plain',lamp);
+      group.userData.wick=P(.063,.125,.12,0,-.236,0,'#fff2bb','plain',lamp);
+      for(const side of [-1,1])P(.025,.18,.13,side*.078,-.231,0,brass,'plain',lamp);
+      P(.18,.044,.15,0,-.332,0,metal,'plain',lamp);
+    }
+  }
   else if(spec==='skyPony'){bodyNode=ponyRig(variant,P,joint,group,head,tail,legs,wings)}
   else if(spec==='smuggler'){bodyNode=smugglerRig(variant,P,joint,group,head,tail,legs,ears,orbit)}
   else if(spec==='echo'){bodyNode=echoRig(P,joint,group,head,wings,orbit)}
@@ -2948,10 +3009,8 @@ function syncFauna(force=false){
       const site=campSites(1,0)[0];
       if(site){
         Object.assign(a,site);
-        if(rec.species==='patron'){
-          const dog=animals.find(other=>other.id===rec.id);
-          if(dog){Object.assign(dog,site);dog.campLeg=null;dog.campGoal=null}
-        }
+        const follower=animals.find(other=>other.id===rec.id);
+        if(follower){Object.assign(follower,site);follower.campLeg=null;follower.campGoal=null;follower.lootTarget=null;placeHome(follower)}
       }
     }
     offer(rec.id,rec.species,a.x,a.z,rec.scale,rec.look,a.y,true);
@@ -2971,10 +3030,10 @@ function syncFauna(force=false){
     if(land===null&&!flying)continue;
     if(!resident)wildCount++;
     const record=riddenPlaces.get(s.id);
-    const phase=noise(Math.floor(s.x),Math.floor(s.z),53)*6.28,rig=modelAnimal(s.species,s.look,resident&&!partyByLead.get(s.id)?.detail,record?.flower);
+    const phase=noise(Math.floor(s.x),Math.floor(s.z),53)*6.28,rig=modelAnimal(s.species,s.look,resident&&!partyByLead.get(s.id)?.detail,record?.flower,record);
     next.push({...s,...rig,hp:(resident?state.camp.members[partyIndex.get(s.id)]?.hp:undefined)??SPECIES[s.species].hp,homeX:s.x,homeZ:s.z,y:land??heightAt(s.x,s.z)+1,
       phase,heading:phase,clock:0,panic:0,chill:0,flash:0,strike:0,moving:0});
-    if(record){const a=next[next.length-1];a.order=record.order;a.partner=record.partner===true;a.gather=record.gather===true;a.fire=record.fire;a.flower=record.flower;a.bond=record.bond||0;a.hp=record.hp;a.heading=record.heading;placeHome(a)}
+    if(record){const a=next[next.length-1];a.order=record.order;a.partner=record.partner===true;a.gather=record.gather===true;a.fire=record.fire;a.flower=record.flower;a.bond=record.bond||0;a.married=record.married===true;a.lantern=record.lantern===true;a.hp=record.hp;a.heading=record.heading;placeHome(a)}
   }
   for(const a of next){
     if(a.id===resumeRide&&!ride){ride=a;resumeRide=null;mountAlign()}
@@ -3148,15 +3207,23 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
         plait.rotation.x=.30+(walking?.10:.035)*Math.sin(t*(dancing?7.5:3.5))+(dancing?.12*beat:0);
         plait.rotation.z=(walking?.12:.05)*Math.sin(t*(dancing?7.5:2.4)+1.2);
       }
+      const vow=Math.max(0,(a.vowUntil||0)-state.elapsed);
+      if(vow)a.head.rotation.x+=.13*Math.sin(Math.PI*vow/2.2);
       a.ears.forEach((arm,i)=>{
-        if(five||wave||dancing){
+        if(vow&&i===1){
+          const lift=Math.sin(Math.PI*vow/2.2);
+          arm.rotation.x=-.12-.95*lift;arm.rotation.z=-.68*lift;
+        }else if(five||wave||dancing){
           const side=i?1:-1;
           arm.rotation.x=dancing?-.52+side*.28*beat:i?(five?-2.08:-.65):-.12;
           arm.rotation.z=dancing?side*(.71+.38*beat):i?(five?.34:2.25+.24*Math.sin(t*12)):0;
         }else{
           const rest=-.12-.62*a.seated;
           arm.rotation.x=walking?(i?-1:1)*.25*Math.sin(t*7)*(1-a.seated):rest;arm.rotation.z=0;
+          if(a.lantern&&i===0){arm.rotation.x=-.48+(walking?.12*Math.sin(t*7):0);arm.rotation.z=-.15}
         }
+        const lamp=arm.userData.lamp;
+        if(lamp)lamp.rotation.set(-arm.rotation.x+.075*Math.sin(t*(walking?7:2)),-arm.rotation.y,-arm.rotation.z,'ZYX');
       });
     }
     else if(sp==='smuggler'){yaw=moveSmuggler(a,dt,ambient)}
@@ -5409,7 +5476,7 @@ function updateMenu(){
 }
 function setView(value){
   canvas.style.filter='';
-  if(value!=='game'){camera.fov=70;camera.updateProjectionMatrix();endHareFilm();closeSecret();jumpChain=0}
+  if(value!=='game'){walkerLight.intensity=0;camera.fov=70;camera.updateProjectionMatrix();endHareFilm();closeSecret();jumpChain=0}
   resetLook();cameraRise=0;if(value!=='game'||view!=='game')lastGameFrame=null;
   if(value!=='game')for(const a of animals)if(a.species==='echo'&&a.fuse!=null)cancelEcho(a);
   view=value;dialogRendered=false;if(value!=='dialog'){activeChest=null;redFocus=null}document.body.dataset.view=value;$('dialog').hidden=value!=='dialog';selection.visible=false;
@@ -5429,6 +5496,7 @@ function pause(){
 }
 function openSheet(type,title,kicker,icon,bodyHTML){
   returnView=view==='menu'?'menu':'game';setView('dialog');dialogType=type;unlock();
+  $('sheet').classList.toggle('walker-sheet',type==='walker');
   $('sheet').classList.toggle('lab-sheet',type==='device'||type==='implant'||type==='signal'||type==='redguide');
   $('sheet').classList.toggle('compact',type!=='inventory');$('sheet').classList.toggle('chest-open',type==='inventory'&&!!activeChest);$('sheetTitle').textContent=title;$('sheetKicker').textContent=kicker;
   $('sheetIcon').dataset.icon=icon;$('sheetBody').innerHTML=bodyHTML;$('sheetBody').scrollTop=0;$('close').focus({preventScroll:true});
@@ -6922,7 +6990,7 @@ function worldPhase(elapsed=state.elapsed){return (elapsed+(state.skyOffset||0))
 const nightTime=(elapsed=state.elapsed)=>{const t=worldPhase(elapsed);return t<90||t>=270};
 const seatHeight=a=>(seatHeights[a.species]??1.43)*a.scale;
 function rideSnapshot(a){
-  const walker=a.species==='kindWalker'?{order:a.order||'stand',partner:a.partner===true,gather:a.gather===true,flower:a.flower||0,bond:Math.round(a.bond||0)}:{};
+  const walker=a.species==='kindWalker'?{order:a.order||'stand',partner:a.partner===true,gather:a.gather===true,flower:a.flower||0,bond:Math.round(a.bond||0),married:a.married===true,lantern:a.lantern===true}:{};
   if(a.order==='campfire'&&a.fire)walker.fire={x:a.fire.x,y:a.fire.y,z:a.fire.z};
   return {...walker,id:a.id,species:a.species,x:a.x,y:a.y,z:a.z,scale:a.scale,look:a.look||0,hp:a.hp,heading:a.heading||0};
 }
@@ -6940,7 +7008,7 @@ function readTravel(data){
       a.y<MIN_Y-1||a.y>MAX_Y+1||a.scale<.39||a.scale>2||a.hp<=0||a.hp>SPECIES[a.species].hp||!Number.isInteger(a.look)||a.look<0||a.look>=(a.species==='kindWalker'?walkerOutfits.length:6))throw Error('Пошкоджено дані їздової істоти');
     const walker={};
     if(a.species==='kindWalker'){
-      walker.partner=a.partner===true;walker.gather=a.gather===true;walker.flower=walkerFlowers.includes(a.flower)?a.flower:0;
+      walker.married=a.married===true;walker.partner=walker.married||a.partner===true;walker.lantern=a.lantern===true;walker.gather=a.gather===true;walker.flower=walkerFlowers.includes(a.flower)?a.flower:0;
       walker.bond=Number.isFinite(a.bond)?clamp(Math.round(a.bond),0,100):0;
       walker.order=['follow','sit','stand','wander'].includes(a.order)?a.order:'stand';
       const f=a.fire;
@@ -7286,7 +7354,7 @@ function callWalker(){
   setWalkerOrder(a,'follow');rememberWalker(a);soundFX('chirp');notify('Мандрівниця почула поклик і йде до тебе');
 }
 function changeWalkerAppearance(a){
-  Object.assign(a,modelAnimal('kindWalker',a.look||0,false,a.flower));
+  Object.assign(a,modelAnimal('kindWalker',a.look||0,false,a.flower,a));
   moveAnimals(0);dialogRendered=false;
 }
 // How close you have become. She remembers it across saves and answers differently at each rung.
@@ -7305,6 +7373,7 @@ function raiseBond(a,amount,kind){
 // The warm gestures close the sheet, so the answer has to reach the player as a toast.
 function bondNote(a,gain,what){notify(gain>0?what+' · прихильність +'+gain:what)}
 function bondGreeting(a){
+  if(a.married)return 'Рада тебе бачити, любий мій мандрівнику. Куди підемо цього разу?';
   const b=a.bond||0;
   if(b>=80)return 'Ти повернувся! Я вже скучила. Куди підемо сьогодні?';
   if(b>=50)return 'Рада тебе бачити. Маю цілий день для прогулянки.';
@@ -7364,7 +7433,7 @@ function walkerReplyTo(a,topic){
     if(a.hp<SPECIES.kindWalker.hp*.7)return 'Я трохи втомилася. Знайдемо дві ягоди й улаштуємо привал?';
     const b=a.bond||0,flower=a.flower?' '+ITEMS[a.flower].name+' досі в мене у волоссі.':'';
     if(b>=80)return 'Мені тепло, коли ти поруч.'+flower;
-    if(b>=50)return 'Чудово. Уперте я не була сама так довго.'+flower;
+    if(b>=50)return 'Чудово. Приємно знову подорожувати разом.'+flower;
     if(a.flower)return 'Мені добре. '+ITEMS[a.flower].name+' досі в мене у волоссі.';
     return b>=25?'Усе гаразд. Я готова до прогулянки.':'Я ще озираюся на темряву, але з тобою — менше.';
   }
@@ -7395,10 +7464,18 @@ function walkerAction(a,button){
     }
     case 'feeling':case 'place':case 'plans':return walkerReplyTo(a,button.dataset.social);
     case 'pair':
+      if(a.partner||a.married)return;
       if((a.bond||0)<50)return 'Ми ще надто мало знайомі. Погуляймо, потанцюймо — тоді й поговоримо.';
-      a.partner=!a.partner;if(a.partner)raiseBond(a,6,'pair');
-      rememberWalker(a);button.textContent=a.partner?'Залишитися друзями':'Запропонувати зустрічатися';
-      return a.partner?'Так! Ходімо разом.':'Гаразд, залишимося друзями.';
+      a.partner=true;raiseBond(a,6,'pair');rememberWalker(a);
+      return 'Так! Мені добре з тобою. Тепер ми пара.';
+    case 'marry':
+      if(!a.partner||a.married)return;
+      a.married=true;a.vowUntil=state.elapsed+2.2;
+      changeWalkerAppearance(a);rememberWalker(a);soundFX('chirp');
+      return 'Так, я згодна! Бачиш обручку? Вона нагадуватиме мені про цей день.';
+    case 'lantern':
+      a.lantern=!a.lantern;changeWalkerAppearance(a);rememberWalker(a);
+      return a.lantern?'Ось і світло. У шахті тримайся ближче.':'Загасила ліхтар.';
     case 'walk':{
       setWalkerOrder(a,'follow');const gain=raiseBond(a,4,'walk');rememberWalker(a);closeSheet();
       soundFX('chirp');bondNote(a,gain,'Ви вирушили на прогулянку');return;
@@ -7430,35 +7507,115 @@ function walkerAction(a,button){
     }
   }
 }
+function drawWalkerPortrait(a){
+  const canvas=makeCanvas(144),ctx=canvas.getContext('2d');
+  a.head.updateWorldMatrix(true,true);
+  const portraitView=new THREE.Matrix4().makeRotationX(.09)
+    .multiply(new THREE.Matrix4().makeRotationY(-.23)).multiply(a.head.matrixWorld.clone().invert());
+  const polygons=[],bounds=new THREE.Box3();
+  for(const part of a.parts){
+    let ancestor=part.node.parent;
+    while(ancestor&&ancestor!==a.head)ancestor=ancestor.parent;
+    if(!ancestor)continue;
+    const transform=new THREE.Matrix4().multiplyMatrices(portraitView,part.node.matrixWorld);
+    const normals=new THREE.Matrix3().getNormalMatrix(transform);
+    for(const face of faces){
+      const normal=new THREE.Vector3(...face.n).applyNormalMatrix(normals);
+      if(normal.z<=0)continue;
+      const points=face.v.map(v=>new THREE.Vector3(...v).multiplyScalar(.5).applyMatrix4(transform));
+      for(const point of points)bounds.expandByPoint(point);
+      const color=part.color.clone().multiplyScalar(.77+.16*normal.z+.12*normal.y-.04*normal.x);
+      polygons.push({points,color:color.getStyle(),depth:points.reduce((sum,p)=>sum+p.z,0)/4});
+    }
+  }
+  if(!polygons.length)return;
+  const center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
+  const scale=128/Math.max(size.x,size.y);
+  polygons.sort((a,b)=>a.depth-b.depth);
+  for(const poly of polygons){
+    ctx.beginPath();
+    poly.points.forEach((p,i)=>{
+      const x=72+(p.x-center.x)*scale,y=72-(p.y-center.y)*scale;
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    });
+    ctx.closePath();ctx.fillStyle=poly.color;ctx.fill();
+  }
+  $('walkerPortrait').src=canvas.toDataURL();
+}
 function openWalker(a){
   if(!a||a.species!=='kindWalker'||a.hp<=0)return;
   if(!riddenPlaces.has(a.id))rememberWalker(a);
   const orders={follow:'Іди за мною',sit:'Сядь',stand:'Стій тут',wander:'Гуляй поруч'};
-  const actions=(entries)=>entries.map(([key,label])=>'<button type="button" class="ghost" data-social="'+key+'"'+(key==='gather'?' aria-pressed="'+!!a.gather+'"':key==='talk'?' aria-controls="walkerTopics" aria-expanded="false"':'')+'>'+label+'</button>').join('');
+  const actions=entries=>entries.map(([key,label])=>'<button type="button" class="ghost" data-social="'+key+'"'+(key==='talk'?' aria-controls="walkerTopics" aria-expanded="false"':'')+'>'+label+'</button>').join('');
   const outfits=section=>walkerOutfits.map((outfit,i)=>(outfit.section||(outfit.beach?'beach':'day'))===section?'<button type="button" class="ghost" data-outfit="'+i+'" aria-pressed="'+((a.look||0)===i)+'"><i aria-hidden="true" style="background:'+outfit.cloth+'"></i>'+outfit.name+'</button>':'').join('');
-  const together=[['talk','Поговорити'],['five','Дати п’ять'],['flower','Подарувати квітку'],...(a.flower?[['unflower','Зняти прикрасу']]:[]),['dance','Попросити станцювати'],['wave','Помахати рукою'],['walk','Запросити на прогулянку'],['picnic','Влаштувати привал · 2 ягоди'],['pair',a.partner?'Залишитися друзями':'Запропонувати зустрічатися']];
-  const trail=[['gather','Збирати знахідки'],['aid','Перев’язати мене · 1 вовна'],['fire','Зачекай біля багаття'],['bearing','Куди йти до мітки?'],['ruin','Показати найближчі руїни']];
+  const tabs=[['together','Разом','journal'],['trail','У поході','map'],['closet','Гардероб','bag']];
+  const tabButtons=tabs.map(([key,label,icon],i)=>'<button type="button" role="tab" id="walkerTab-'+key+'" aria-controls="walkerPage-'+key+'" aria-selected="'+(i===0)+'" tabindex="'+(i===0?0:-1)+'" data-tab="'+key+'">'+glyph(icon)+label+'</button>').join('');
+  const page=key=>'<section id="walkerPage-'+key+'" role="tabpanel" aria-labelledby="walkerTab-'+key+'"'+(key==='together'?'':' hidden')+'>';
+  const together=[['talk','Поговорити'],['walk','Запросити на прогулянку'],['flower','Подарувати квітку'],['unflower','Повернути квітку'],['five','Дати п’ять'],['dance','Потанцювати'],['wave','Помахати рукою'],['picnic','Влаштувати привал · 2 ягоди']];
   const topics=[['feeling','Як ти почуваєшся?'],['place','Як тобі тут?'],['plans','Що візьмемо в дорогу?']];
-  openSheet('walker','Приязна мандрівниця','Розмова','camp','<div class="walker-panel"><p class="walker-vitals">Здоров’я '+Math.ceil(a.hp)+' / '+SPECIES.kindWalker.hp+' · Прихильність '+Math.round(a.bond||0)+'/100 · '+bondTitle(a.bond||0)+' · '+(coarse?'Кнопка «Покликати»':'Shift + Y')+' кличе найближчу знайому мандрівницю (32 бл.).</p>'+
-    '<p class="walker-reply" id="walkerReply" role="status" aria-live="polite"></p>'+
-    '<fieldset class="walker-controls"><legend>Поведінка</legend>'+Object.entries(orders).map(([key,label])=>'<button type="button" class="ghost" aria-pressed="'+((a.order||'wander')===key)+'" data-order="'+key+'">'+label+'</button>').join('')+'</fieldset>'+
-    '<fieldset class="walker-controls"><legend>Разом</legend>'+actions(together)+'<div class="walker-topics" id="walkerTopics" role="group" aria-label="Теми розмови" hidden>'+actions(topics)+'</div></fieldset><fieldset class="walker-controls"><legend>У поході</legend>'+actions(trail)+'</fieldset>'+
-    '<details class="walker-closet"><summary>Вбрання · <span id="walkerLook">'+walkerOutfits[a.look||0].name+'</span></summary><fieldset class="walker-controls"><legend>Повсякденні та пригодницькі</legend>'+outfits('day')+'</fieldset>'+
-    '<fieldset class="walker-controls"><legend>Пляжні</legend>'+outfits('beach')+'</fieldset><fieldset class="walker-controls"><legend>Для сну</legend>'+outfits('sleep')+'</fieldset><fieldset class="walker-controls"><legend>Білизна</legend>'+outfits('base')+'</fieldset><fieldset class="walker-controls"><legend>Без вбрання</legend>'+outfits('undress')+'</fieldset></details></div>');
+  const trail=[['lantern','Запалити ліхтар'],['gather','Збирати знахідки'],['aid','Перев’язати мене · 1 вовна'],['fire','Зачекай біля багаття'],['bearing','Куди йти до мітки?'],['ruin','Показати найближчі руїни']];
+  const stat=(label,key,max,color)=>'<div class="walker-stat" style="--bar:'+color+'"><label for="walkerMeter-'+key+'">'+label+'</label><output data-stat="'+key+'"></output><meter id="walkerMeter-'+key+'" min="0" max="'+max+'" value="0"></meter></div>';
+  openSheet('walker','Приязна мандрівниця','Розмова','camp','<div class="walker-panel"><aside class="walker-profile"><img class="walker-portrait" id="walkerPortrait" width="144" height="144" alt="Портрет мандрівниці"><strong id="walkerStatus" tabindex="-1"></strong>'+
+    stat('Здоров’я','hp',SPECIES.kindWalker.hp,'#a3d397')+stat('Прихильність','bond',100,'#e6b479')+
+    '<small class="walker-key">'+(coarse?'«Покликати»':'Shift + Y')+' · покликати знайому мандрівницю в межах 32 блоків.</small></aside>'+
+    '<div class="walker-content"><p class="walker-reply" id="walkerReply" role="status" aria-live="polite"></p><div class="walker-tabs" role="tablist" aria-label="Взаємодії з мандрівницею">'+tabButtons+'</div>'+
+    page('together')+'<div class="walker-action-grid">'+actions(together)+'<div class="walker-topics" id="walkerTopics" role="group" aria-label="Теми розмови" hidden>'+actions(topics)+'</div></div>'+
+    '<button type="button" class="ghost walker-romance" data-social="pair">Запропонувати зустрічатися</button><button type="button" class="ghost walker-romance" data-social="marry" hidden>Одружитися</button></section>'+
+    page('trail')+'<fieldset class="walker-controls"><legend>Як ідемо?</legend>'+Object.entries(orders).map(([key,label])=>'<button type="button" class="ghost" aria-pressed="'+((a.order||'wander')===key)+'" data-order="'+key+'">'+label+'</button>').join('')+'</fieldset>'+
+    '<fieldset class="walker-controls"><legend>Допомога в дорозі</legend>'+actions(trail)+'</fieldset></section>'+
+    page('closet')+'<div class="walker-closet"><p class="walker-wearing">Зараз на мені · <b id="walkerLook"></b></p><fieldset class="walker-controls"><legend>Повсякденні та пригодницькі</legend>'+outfits('day')+'</fieldset>'+
+    '<fieldset class="walker-controls"><legend>Пляжні</legend>'+outfits('beach')+'</fieldset><fieldset class="walker-controls"><legend>Для сну</legend>'+outfits('sleep')+'</fieldset><fieldset class="walker-controls"><legend>Білизна</legend>'+outfits('base')+'</fieldset><fieldset class="walker-controls"><legend>Без вбрання</legend>'+outfits('undress')+'</fieldset>'+'</div></section></div></div>');
   const panel=$('sheetBody').querySelector('.walker-panel');
-  $('walkerReply').textContent=bondGreeting(a);
+  const tabList=[...panel.querySelectorAll('[role=tab]')];
+  const social=key=>panel.querySelector('[data-social="'+key+'"]');
+  function selectTab(tab,focus=false){
+    for(const item of tabList){
+      const active=item===tab;
+      item.setAttribute('aria-selected',String(active));item.tabIndex=active?0:-1;
+      $(item.getAttribute('aria-controls')).hidden=!active;
+    }
+    if(focus)tab.focus();
+  }
+  function syncProfile(){
+    const bond=Math.round(a.bond||0);
+    $('walkerStatus').textContent=a.married?'Одружені':a.partner?'Зустрічаєтесь':bondTitle(bond);
+    for(const [key,value,max] of [['hp',Math.ceil(a.hp),SPECIES.kindWalker.hp],['bond',bond,100]]){
+      panel.querySelector('[data-stat="'+key+'"]').textContent=value+' / '+max;
+      $('walkerMeter-'+key).value=value;
+    }
+    social('pair').hidden=!!(a.partner||a.married);social('marry').hidden=!a.partner||!!a.married;
+    social('unflower').hidden=!a.flower;
+    social('gather').setAttribute('aria-pressed',String(!!a.gather));
+    social('lantern').setAttribute('aria-pressed',String(!!a.lantern));
+    social('lantern').textContent=a.lantern?'Загасити ліхтар':'Запалити ліхтар';
+    $('walkerLook').textContent=walkerOutfits[a.look||0].name;
+  }
+  syncProfile();drawWalkerPortrait(a);$('walkerReply').textContent=bondGreeting(a);
+  panel.onkeydown=e=>{
+    const i=tabList.indexOf(e.target);
+    if(i===-1)return;
+    const targets={ArrowLeft:(i+tabList.length-1)%tabList.length,ArrowRight:(i+1)%tabList.length,Home:0,End:tabList.length-1};
+    if(!Object.hasOwn(targets,e.key))return;
+    e.preventDefault();e.stopPropagation();selectTab(tabList[targets[e.key]],true);
+  };
   panel.onclick=e=>{
     const b=e.target.closest('button');if(!b||!panel.contains(b))return;
+    if(b.dataset.tab){selectTab(b);return}
     if(b.dataset.order){
       setWalkerOrder(a,b.dataset.order);rememberWalker(a);closeSheet();notify(orders[a.order]);return;
     }
     if(b.hasAttribute('data-outfit')){
       const look=Number(b.dataset.outfit);if(look===a.look)return;
-      a.look=look;changeWalkerAppearance(a);rememberWalker(a);$('walkerLook').textContent=walkerOutfits[look].name;
+      a.look=look;changeWalkerAppearance(a);rememberWalker(a);syncProfile();drawWalkerPortrait(a);
       for(const item of panel.querySelectorAll('[data-outfit]'))item.setAttribute('aria-pressed',String(item===b));
       return;
     }
-    const message=walkerAction(a,b);if(message)$('walkerReply').textContent=message;
+    const flower=a.flower,message=walkerAction(a,b);
+    if(view!=='dialog'||dialogType!=='walker')return;
+    if(message)$('walkerReply').textContent=message;
+    syncProfile();
+    if(a.flower!==flower)drawWalkerPortrait(a);
+    if(b.hidden)(b.dataset.social==='pair'?social('marry'):b.dataset.social==='unflower'?social('flower'):$('walkerStatus')).focus();
   };
 }
 function mountAlign(){
