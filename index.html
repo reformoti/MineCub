@@ -3208,7 +3208,7 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
       const sit=a.order==='sit'&&!dancing&&!five?1:0;
       a.seated??=sit;a.seated+=(sit-a.seated)*Math.min(1,dt*9);
       const beat=Math.sin(t*7.5);
-      a.peekLift=-.48*a.seated+(dancing?.06*Math.abs(beat):0);
+      a.peekLift=-.48*a.seated+(dancing?.06*Math.abs(beat):walking?.032*Math.abs(Math.sin(t*7)):0);
       a.group.rotation.z=dancing?.085*beat:walking?.032*Math.sin(t*7):0;
       const gaze=dist<6?Math.atan2(player.x-a.x,player.z-a.z)-yaw:0;
       a.head.rotation.y+=(clamp(Math.atan2(Math.sin(gaze),Math.cos(gaze)),-.64,.64)-a.head.rotation.y)*Math.min(1,dt*8);
@@ -3235,7 +3235,7 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
           arm.rotation.z=dancing?side*(.71+.38*beat):i?(five?.34:2.25+.24*Math.sin(t*12)):0;
         }else{
           const rest=-.12-.62*a.seated;
-          arm.rotation.x=walking?(i?-1:1)*.25*Math.sin(t*7)*(1-a.seated):rest;arm.rotation.z=0;
+          arm.rotation.x=walking?(i?-1:1)*.25*Math.sin(t*7)*(1-a.seated):rest;arm.rotation.z=(i?1:-1)*(walking?.05:.08);
           if(a.lantern&&i===0){arm.rotation.x=-.48+(walking?.12*Math.sin(t*7):0);arm.rotation.z=-.15}
         }
         const lamp=arm.userData.lamp;

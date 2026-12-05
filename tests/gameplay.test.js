@@ -379,6 +379,8 @@ test('she moves like her model: plait, hips and a seated rest',()=>{
   assert.match(walker,/leg\.rotation\.z=\(i\?1:-1\)\*\.16\*a\.seated/,'she closes her knees when she sits');
   assert.match(walker,/const rest=-\.12-\.62\*a\.seated;[\s\S]*?arm\.rotation\.x=walking\?\(i\?-1:1\)\*\.25\*Math\.sin\(t\*7\)\*\(1-a\.seated\):rest/);
   assert.match(game,/const blink=clamp\(Math\.abs\(\(t%4\.2\)-2\.1\)\*11,\.07,1\);/,'she still blinks');
+  assert.match(walker,/walking\?\.032\*Math\.abs\(Math\.sin\(t\*7\)\):0/,'each step bounces the whole body upward');
+  assert.match(walker,/arm\.rotation\.z=\(i\?1:-1\)\*\(walking\?\.05:\.08\)/,'her arms hang slightly outward instead of frozen straight down');
 });
 
 test('affection is earned, remembered and changes how she behaves',()=>{
