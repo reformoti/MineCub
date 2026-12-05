@@ -360,11 +360,10 @@ test('she can be dressed in nothing but her own skin, and the shape holds',()=>{
 });
 
 test('her face and hair read as a person rather than a sack',()=>{
-  assert.match(game,/H\(\.075,\.022,\.022,0,-\.108,\.196,'#b76a76'\);H\(\.094,\.026,\.024,0,-\.13,\.194,'#d1808a'\)/,
-    'lips need an upper line and a fuller lower one');
-  assert.match(game,/for\(const side of \[-1,1\]\)H\(\.062,\.036,\.03,side\*\.122,-\.058,\.178,'#f2a2ab'\)/,'cheeks carry a blush');
-  assert.match(game,/P\(\.104,\.016,\.022,0,\.031,\.028,ink,'plain',eyeSocket\)/,'lashes live inside the blinking socket so they close with the eye');
-  assert.match(game,/H\(\.305,\.14,\.295,0,-\.10,\.012,mint\);H\(\.185,\.08,\.21,0,-\.175,\.062,light\)/,'the skull tapers into a jaw and a small chin');
+  assert.match(game,/face\.upper=H\([^\n]+\n face\.lower=H\(/,'the lips animate independently');
+  assert.match(game,/face\.cheeks\.push\(H\(/,'each cheek can lift when she smiles');
+  assert.match(game,/P\(\.104,\.016,\.022,0,\.031,\.028,ink,'plain',eyeSocket\)/,'lashes move with the eyelids');
+  assert.match(game,/H\(\.294,\.071,\.276[^;]+;H\(\.238,\.05,\.239[^;]+;\s*H\(\.168,\.038,\.178/,'lower jaw narrows towards the chin');
   assert.match(game,/const braid=joint\(group,0,1\.545,-\.14\);braid\.rotation\.x=\.30;orbit\.push\(braid\)/,
     'the plait is one joint, so swinging it costs a single rotation');
   assert.match(game,/bodyNode=mintWanderer\(P,joint,group,head,legs,ears,variant,flower,orbit\)/);
@@ -379,7 +378,7 @@ test('she moves like her model: plait, hips and a seated rest',()=>{
     'her hips sway on the stride and the dance overrides it');
   assert.match(walker,/leg\.rotation\.z=\(i\?1:-1\)\*\.16\*a\.seated/,'she closes her knees when she sits');
   assert.match(walker,/const rest=-\.12-\.62\*a\.seated;[\s\S]*?arm\.rotation\.x=walking\?\(i\?-1:1\)\*\.25\*Math\.sin\(t\*7\)\*\(1-a\.seated\):rest/);
-  assert.match(walker,/const blink=clamp\(Math\.abs\(\(t%4\.2\)-2\.1\)\*11,\.07,1\);/,'she still blinks');
+  assert.match(game,/const blink=clamp\(Math\.abs\(\(t%4\.2\)-2\.1\)\*11,\.07,1\);/,'she still blinks');
 });
 
 test('affection is earned, remembered and changes how she behaves',()=>{
@@ -452,4 +451,19 @@ test('the night breacher answers to Бабах everywhere',()=>{
   assert.match(game,/вогники та бабахи\./,'the difficulty hint lists it');
   assert.match(game,/Уночі бабах розгортає плащ/);
   assert.doesNotMatch(game,/лунник/i,'the old name is gone from the page');
+});
+
+test('injury, danger and tiredness take the right priority over social reactions',()=>{
+  const start=game.indexOf('function walkerMood('),end=game.indexOf('\n}',start)+2;
+  const {runInNewContext}=require('node:vm');
+  const context={player:{x:0,feet:0,z:0},state:{hp:20},healthMax:()=>20,SPECIES:{kindWalker:{hp:20}}};
+  const mood=runInNewContext(game.slice(start,end)+'\nwalkerMood',context);
+  const walker={x:0,y:0,z:0,hp:20,partner:true,faceReaction:'joy',faceUntil:3000};
+  assert.equal(mood(walker,1500),'joy');
+  assert.equal(mood(walker,3100),'smile');
+  walker.seesThreat=true;assert.equal(mood(walker,1500),'afraid');
+  walker.flash=.1;assert.equal(mood(walker,1500),'hurt');
+  walker.flash=0;walker.seesThreat=false;walker.hp=5;assert.equal(mood(walker,3100),'tired');
+  walker.hp=20;context.state.hp=4;assert.equal(mood(walker,3100),'worried');
+  context.state.hp=20;walker.order='sit';assert.equal(mood(walker,3100),'cozy');
 });

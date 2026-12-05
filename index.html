@@ -1195,19 +1195,33 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  P(.132,.21,.142,0,1.512,.01,mint);P(.20,.055,.18,0,1.452,.014,mint);
  head.position.set(0,1.715,.02);
  const H=(w,h,d,x,y,z,c)=>P(w,h,d,x,y,z,c,'plain',head);
- // Skull, tapering jaw, small chin: three stacked boxes that read as one face.
- H(.375,.33,.34,0,.015,0,mint);H(.305,.14,.295,0,-.10,.012,mint);H(.185,.08,.21,0,-.175,.062,light);
- H(.05,.058,.05,0,-.042,.187,light);
- H(.075,.022,.022,0,-.108,.196,'#b76a76');H(.094,.026,.024,0,-.13,.194,'#d1808a');
- for(const side of [-1,1])H(.062,.036,.03,side*.122,-.058,.178,'#f2a2ab');
+ // Low steps soften the temples and jaw while keeping the voxel silhouette.
+ H(.348,.205,.333,0,.083,-.004,mint);H(.382,.132,.315,0,.018,-.003,mint);
+ H(.312,.124,.348,0,.003,-.002,mint);H(.344,.083,.30,0,-.073,.012,mint);
+ H(.294,.071,.276,0,-.123,.029,mint);H(.238,.05,.239,0,-.160,.047,mint);
+ H(.168,.038,.178,0,-.184,.075,light);H(.179,.091,.047,0,-.117,.167,mint);
+ H(.037,.087,.034,0,-.014,.177,mint);H(.052,.035,.050,0,-.051,.196,light);
+ const face=head.userData.face={eyes:[],irises:[],brows:[],corners:[],cheeks:[]};
+ face.mouth=H(.078,.009,.017,0,-.120,.188,'#683e50');
+ face.upper=H(.075,.022,.022,0,-.108,.196,'#b76a76');
+ face.lower=H(.094,.026,.024,0,-.13,.194,'#d1808a');
  for(const side of [-1,1]){
-   const eyeSocket=joint(head,side*.098,.03,.184);(head.userData.blinkEyes||=[]).push(eyeSocket);
+   H(.061,.083,.054,side*.18,-.033,.007,mint);
+   H(.029,.054,.033,side*.204,-.033,.031,'#64cdab');
+   H(.024,.030,.035,side*.200,-.068,.044,light);
+   H(.072,.047,.079,side*.137,-.050,.130,mint);
+   face.cheeks.push(H(.062,.036,.03,side*.122,-.058,.178,'#f2a2ab'));
+   face.corners.push(H(.039,.014,.019,side*.052,-.119,.202,'#b76a76'));
+   const eyeSocket=joint(head,side*.098,.03,.184);face.eyes.push(eyeSocket);
    P(.10,.058,.017,0,0,0,'#fff6da','plain',eyeSocket);
-   P(.056,.056,.019,-side*.005,-.004,.013,'#e9a83e','plain',eyeSocket);
-   P(.024,.05,.015,-side*.01,-.002,.026,ink,'plain',eyeSocket);
+   const iris=joint(eyeSocket,0,0,0);face.irises.push(iris);
+   P(.056,.056,.019,-side*.005,-.004,.013,'#e9a83e','plain',iris);
+   P(.024,.05,.015,-side*.01,-.002,.026,ink,'plain',iris);
+   P(.014,.014,.009,-side*.01-.008,.011,.037,'#fffde8','plain',iris);
    P(.104,.016,.022,0,.031,.028,ink,'plain',eyeSocket);
    P(.026,.02,.022,side*.05,.024,.03,ink,'plain',eyeSocket);
-   H(.098,.017,.02,side*.10,.076,.194,'#5f4a45').rotation.z=-side*.15;
+   const brow=H(.098,.017,.02,side*.10,.076,.194,'#5f4a45');
+   brow.rotation.z=-side*.15;face.brows.push(brow);
    H(.05,.062,.056,side*.206,-.10,.048,gold);
    if(club){H(.025,.09,.03,side*.221,-.176,.045,silver);H(.049,.053,.04,side*.221,-.226,.045,'#c195ed')}
    if(beach&&side===1){H(.10,.04,.05,.193,.154,.138,cream);H(.041,.09,.055,.193,.155,.145,cream);H(.033,.031,.06,.193,.155,.15,coral)}
@@ -1250,6 +1264,10 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  if(!forest&&!star){
    for(let i=0;i<4;i++)H(.118,.10,.052,-.16+i*.107,.132,.171,i%2?shine:wave).rotation.z=.26-i*.17;
    H(.095,.075,.05,.186,.086,.166,wave).rotation.z=-.42;
+   for(const side of [-1,1]){
+     H(.056,.134,.062,side*.183,.039,.137,wave).rotation.z=-side*.20;
+     H(.031,.080,.040,side*.191,-.031,.126,shine).rotation.z=side*.12;
+   }
  }
  // A plait on its own joint so it can swing while she walks.
  const braid=joint(group,0,1.545,-.14);braid.rotation.x=.30;orbit.push(braid);
@@ -3195,8 +3213,6 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
       const gaze=dist<6?Math.atan2(player.x-a.x,player.z-a.z)-yaw:0;
       a.head.rotation.y+=(clamp(Math.atan2(Math.sin(gaze),Math.cos(gaze)),-.64,.64)-a.head.rotation.y)*Math.min(1,dt*8);
       a.head.rotation.z=.029*Math.sin(t*1.4);a.head.rotation.x=.035*Math.sin(t*(walking?7:1.7));
-      const blink=clamp(Math.abs((t%4.2)-2.1)*11,.07,1);
-      for(const eye of a.head.userData.blinkEyes)eye.scale.y=blink;
       const wave=state.elapsed<(a.waveUntil||0);
       a.legs.forEach((leg,i)=>{
         leg.rotation.x=-1.4*a.seated+(dancing?(i?1:-1)*.32*beat:walking?(i?1:-1)*.45*Math.sin(t*7):0);
@@ -3262,6 +3278,7 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
       if(sp==='giraffe'){a.neck.rotation.x=.20+.20*Math.sin(t*.65)+(1-a.moving)*.24;a.neck.rotation.z=Math.sin(t*.58)*.07}
       a.head.rotation.x=.055*Math.sin(t*1.5)+(1-a.moving)*.12;a.head.rotation.y=Math.sin(t*.69)*.19;a.tail.rotation.x=.10*Math.sin(t*2.3);a.tail.rotation.z=.25*Math.sin(t*1.9);
     }
+    if(sp==='kindWalker')updateWalkerFace(a,t,ambient);
     if(sp==='sparrow')swingRattles(a,dt,t,!ambient);
     a.group.rotation.y=yaw;a.group.scale.setScalar(a.scale);
     a.group.position.set(a.x,a.y+(a.peekLift||0)+(sp==='wisp'?Math.sin(t*3)*.13:sp==='hare'?Math.abs(Math.sin(t*4))*.15*a.moving:.014*Math.sin(t*3)),a.z);
@@ -5475,6 +5492,7 @@ function updateMenu(){
   document.querySelectorAll('button.sound').forEach(b=>{b.innerHTML=glyph(soundOn?'sound':'mute')+(soundOn?'Звук увімкнено':'Звук вимкнено');b.setAttribute('aria-pressed',String(soundOn))});
 }
 function setView(value){
+  walkerConversation=null;
   canvas.style.filter='';
   if(value!=='game'){walkerLight.intensity=0;camera.fov=70;camera.updateProjectionMatrix();endHareFilm();closeSecret();jumpChain=0}
   resetLook();cameraRise=0;if(value!=='game'||view!=='game')lastGameFrame=null;
@@ -7351,7 +7369,7 @@ function nearestKnownWalker(){
 function callWalker(){
   const a=nearestKnownWalker();
   if(!a){notify('У межах 32 блоків немає знайомої мандрівниці');return}
-  setWalkerOrder(a,'follow');rememberWalker(a);soundFX('chirp');notify('Мандрівниця почула поклик і йде до тебе');
+  walkerReact(a,'smile',2);setWalkerOrder(a,'follow');rememberWalker(a);soundFX('chirp');notify('Мандрівниця почула поклик і йде до тебе');
 }
 function changeWalkerAppearance(a){
   Object.assign(a,modelAnimal('kindWalker',a.look||0,false,a.flower,a));
@@ -7386,7 +7404,7 @@ function walkerGift(a){
   if(!id)return 'Візьми в руку мак, волошку, ромашку або звичайну квітку.';
   if(id===a.flower)return 'Дякую, така квітка в мене вже є! Можна вибрати іншу.';
   if(!state.creative&&!removeFromBag(String(id),1))return 'Для подарунка потрібна одна квітка з рюкзака.';
-  a.flower=id;changeWalkerAppearance(a);drawBelt();rememberWalker(a);soundFX('chirp');
+  walkerReact(a,'joy',4,true);a.flower=id;changeWalkerAppearance(a);drawBelt();rememberWalker(a);soundFX('chirp');
   const gain=raiseBond(a,9,'gift');
   return 'Дякую! Заколю її у волосся. Тепер моя прикраса — '+ITEMS[id].name.toLowerCase()+'.'+(gain>0?' · прихильність +'+gain:'');
 }
@@ -7418,7 +7436,7 @@ function walkerPicnic(a){
   if(!state.creative&&berries.reduce((n,id)=>n+(stock[id]||0),0)<2)return 'Для привалу потрібні дві ягоди. Підійдуть лісові ягоди, чорниці чи шипшина.';
   if(!state.creative){let needed=2;for(const id of berries)if(needed)needed-=removeFromBag(String(id),needed)}
   state.hunger=Math.min(20,state.hunger+3);a.hp=Math.min(SPECIES.kindWalker.hp,a.hp+3);
-  const gain=raiseBond(a,6,'picnic');
+  walkerReact(a,'cozy',4);const gain=raiseBond(a,6,'picnic');
   setWalkerOrder(a,'sit');rememberWalker(a);drawBelt();updateHud();closeSheet();soundFX('chirp');
   notify('Спільний привал · мандрівниця сіла поруч'+(gain>0?' · прихильність +'+gain:''));
 }
@@ -7454,7 +7472,12 @@ function walkerReplyTo(a,topic){
   return 'Позначмо на карті місце, куди хочемо повернутися. Я запам’ятаю напрямок.';
 }
 function walkerAction(a,button){
-  switch(button.dataset.social){
+  const action=button.dataset.social;
+  const replies={talk:'curious',feeling:a.hp<SPECIES.kindWalker.hp*.7?'tired':'smile',place:'curious',plans:'thinking',
+    aid:state.hp<healthMax()?'worried':'smile',lantern:'focused',bearing:'thinking',ruin:'thinking',gather:'focused',
+    flower:'curious',unflower:'curious',pair:'shy',fire:'thinking',five:'curious',picnic:'thinking'};
+  if(replies[action])walkerReact(a,replies[action],3,true);
+  switch(action){
     case 'talk':{
       const b=a.bond||0;
       const lines=b>=80?['Мені подобаються наші прогулянки.','Зустрінемо світанок разом?','Я вже шукаю тебе очима.']:b>=50?['З тобою навіть ніч не така довга.','Покажеш мені ті квіти біля води?','Я рада тебе бачити.']:b>=25?['У лісі ростуть чорниці.','Біля води гарно на світанку.','Як минула твоя подорож?']:['Зомбі не вчать говорити. Я вчуся сама.','Ти справді не боїшися мене?','Про що зазвичай говорять мандрівники?'];
@@ -7466,18 +7489,18 @@ function walkerAction(a,button){
     case 'pair':
       if(a.partner||a.married)return;
       if((a.bond||0)<50)return 'Ми ще надто мало знайомі. Погуляймо, потанцюймо — тоді й поговоримо.';
-      a.partner=true;raiseBond(a,6,'pair');rememberWalker(a);
+      walkerReact(a,'shy',5,true);a.partner=true;raiseBond(a,6,'pair');rememberWalker(a);
       return 'Так! Мені добре з тобою. Тепер ми пара.';
     case 'marry':
       if(!a.partner||a.married)return;
-      a.married=true;a.vowUntil=state.elapsed+2.2;
+      walkerReact(a,'joy',5,true);a.married=true;a.vowUntil=state.elapsed+2.2;
       changeWalkerAppearance(a);rememberWalker(a);soundFX('chirp');
       return 'Так, я згодна! Бачиш обручку? Вона нагадуватиме мені про цей день.';
     case 'lantern':
       a.lantern=!a.lantern;changeWalkerAppearance(a);rememberWalker(a);
       return a.lantern?'Ось і світло. У шахті тримайся ближче.':'Загасила ліхтар.';
     case 'walk':{
-      setWalkerOrder(a,'follow');const gain=raiseBond(a,4,'walk');rememberWalker(a);closeSheet();
+      walkerReact(a,'smile',3);setWalkerOrder(a,'follow');const gain=raiseBond(a,4,'walk');rememberWalker(a);closeSheet();
       soundFX('chirp');bondNote(a,gain,'Ви вирушили на прогулянку');return;
     }
     case 'flower':return walkerGift(a);
@@ -7493,7 +7516,7 @@ function walkerAction(a,button){
       const spot=nearbyWalkerFire(a);
       if(!spot)return 'Потрібне багаття у межах 12 блоків і вільне місце біля нього.';
       setWalkerOrder(a,'campfire');a.fire=spot.fire;a.fireSeat=spot.seat;
-      const gain=raiseBond(a,3,'fire');rememberWalker(a);closeSheet();
+      walkerReact(a,'cozy',3);const gain=raiseBond(a,3,'fire');rememberWalker(a);closeSheet();
       bondNote(a,gain,'Я зачекаю біля багаття. Поклич мене, коли вирушатимеш.');return;
     }
     case 'five':case 'dance':case 'wave':{
@@ -7503,9 +7526,90 @@ function walkerAction(a,button){
       if(action==='five'){a.fiveUntil=state.elapsed+1.25;if(!selectedItem())swing=.78;soundFX('tap');gain=raiseBond(a,3,'five');label='П’ятя!'}
       if(action==='dance'){a.danceUntil=state.elapsed+4;soundFX('spell');gain=raiseBond(a,5,'dance');label='Вона кружляє у танці'}
       if(action==='wave'){a.waveUntil=state.elapsed+2.4;soundFX('chirp');gain=raiseBond(a,2,'wave');label='Вона помахала тобі рукою'}
+      walkerReact(a,action==='dance'?'joy':action==='five'?'playful':'smile',action==='dance'?4:1.6);
       closeSheet();bondNote(a,gain,label);return;
     }
   }
+}
+// Each pose describes the same facial joints, regardless of the outfit.
+const walkerFaces={
+  neutral:{label:'Спокійна'},
+  smile:{label:'Усміхається',smile:.7,eyes:.83,brow:.3},
+  joy:{label:'Радіє',smile:1,eyes:.58,brow:.6,open:.32},
+  shy:{label:'Ніяковіє',smile:.75,eyes:.72,brow:.2,gaze:.85,blush:1},
+  playful:{label:'Підморгує',smile:.95,eyes:.88,uneven:.5,wink:true},
+  curious:{label:'Зацікавлена',eyes:1.13,uneven:1,brow:.55,open:.16},
+  thinking:{label:'Замислена',eyes:.80,uneven:.85,gaze:-.8,smile:-.18},
+  focused:{label:'Зосереджена',eyes:.80,tilt:.28,brow:-.55},
+  worried:{label:'Хвилюється',smile:-.78,tilt:-.38,brow:.45},
+  afraid:{label:'Налякана',eyes:1.28,brow:1,open:.92,smile:-.4},
+  hurt:{label:'Відчуває біль',eyes:.36,smile:-1,brow:-.3,tilt:-.4,open:.42},
+  tired:{label:'Стомлена',eyes:.48,brow:-.45,smile:-.28},
+  cozy:{label:'Відпочиває',eyes:.63,smile:.42,brow:-.14}
+};
+function walkerReact(a,mood,seconds=3,speaks=false){
+  const now=performance.now();
+  a.faceReaction=mood;a.faceUntil=now+seconds*1000;a.speaksUntil=speaks?now+Math.min(seconds,2)*1000:0;
+}
+function walkerMood(a,now){
+  if(a.flash>0||a.panic>3)return 'hurt';
+  if(a.chill>0||a.panic>0||a.seesThreat)return 'afraid';
+  if(now<a.faceUntil)return a.faceReaction;
+  if(a.hp<SPECIES.kindWalker.hp*.5)return 'tired';
+  const near=(player.x-a.x)**2+(player.feet-a.y)**2+(player.z-a.z)**2<36;
+  if(near&&state.hp<healthMax()*.5)return 'worried';
+  if(a.order==='sit')return 'cozy';
+  if(a.lootTarget||a.order==='campfire'||a.order==='follow'&&!near)return 'focused';
+  if(near&&(a.married||a.partner))return 'smile';
+  return 'neutral';
+}
+function poseWalkerFace(a,mood,blink,speech){
+  const pose=walkerFaces[mood],face=a.head.userData.face;
+  const {eyes=1,brow=0,tilt=0,uneven=0,gaze=0,smile=0,blush=0,open=0}=pose;
+  const gap=.032*Math.max(open,speech),width=1+.24*smile-.22*open;
+  face.upper.scale.x=.075*width;face.lower.scale.x=.094*width;
+  face.lower.position.y=-.13-gap;
+  face.mouth.scale.set(.078*width,.009+gap,.017);face.mouth.position.y=-.120-gap*.5;
+  for(let i=0;i<2;i++){
+    const side=i?1:-1;
+    face.eyes[i].scale.y=blink*eyes*(pose.wink&&i===1?.12:1);
+    face.irises[i].position.x=gaze*.011;
+    face.brows[i].position.y=.076+brow*.027+side*uneven*.018;
+    face.brows[i].rotation.z=side*(-.15+tilt)+uneven*.16;
+    face.corners[i].position.set(side*.052*width,-.119+.019*smile,.202);
+    face.corners[i].rotation.z=side*smile*.64;
+    face.cheeks[i].position.y=-.058+Math.max(0,smile)*.013;
+    face.cheeks[i].scale.x=.062+blush*.025;
+  }
+}
+function updateWalkerFace(a,t,ambient){
+  const blink=clamp(Math.abs((t%4.2)-2.1)*11,.07,1);
+  const now=performance.now();
+  if(!ambient&&now>=(a.threatScanAt||0)){
+    a.threatScanAt=now+650;
+    a.seesThreat=animals.some(mob=>HOSTILES.has(mob.species)&&mob.hp>0&&mob.dayExit==null&&mob!==ride&&
+      (mob.x-a.x)**2+(mob.y-a.y)**2+(mob.z-a.z)**2<36&&campCanSee(a.x,a.y+1.55,a.z,mob.x,mob.y+.85,mob.z));
+  }
+  poseWalkerFace(a,walkerMood(a,now),blink,now<a.speaksUntil ? .76*Math.abs(Math.sin(now*.011)) : 0);
+}
+let walkerConversation=null;
+function refreshWalkerPortrait(now){
+  const dialog=walkerConversation;if(!dialog)return;
+  const a=dialog.actor;
+  if(dialog.head!==a.head){dialog.head=a.head;dialog.frames.clear();dialog.key=''}
+  const mood=walkerMood(a,now),t=now*.001+a.phase;
+  const blink=(t%4.2)<.14?.12:1;
+  const speech=now<a.speaksUntil?[0,.48,.85,.25][Math.floor(t*7)%4]:0;
+  const key=mood+'/'+blink+'/'+speech;
+  if(key===dialog.key)return;
+  dialog.key=key;
+  poseWalkerFace(a,mood,blink,speech);
+  const image=$('walkerPortrait');
+  if(!dialog.frames.has(key)){
+    if(dialog.frames.size>=32)dialog.frames.clear();
+    dialog.frames.set(key,drawWalkerPortrait(a));
+  }
+  image.src=dialog.frames.get(key);image.alt='Мандрівниця · '+walkerFaces[mood].label;
 }
 function drawWalkerPortrait(a){
   const canvas=makeCanvas(144),ctx=canvas.getContext('2d');
@@ -7540,7 +7644,7 @@ function drawWalkerPortrait(a){
     });
     ctx.closePath();ctx.fillStyle=poly.color;ctx.fill();
   }
-  $('walkerPortrait').src=canvas.toDataURL();
+  return canvas.toDataURL();
 }
 function openWalker(a){
   if(!a||a.species!=='kindWalker'||a.hp<=0)return;
@@ -7590,7 +7694,9 @@ function openWalker(a){
     social('lantern').textContent=a.lantern?'Загасити ліхтар':'Запалити ліхтар';
     $('walkerLook').textContent=walkerOutfits[a.look||0].name;
   }
-  syncProfile();drawWalkerPortrait(a);$('walkerReply').textContent=bondGreeting(a);
+  walkerConversation={actor:a,head:null,frames:new Map(),key:''};
+  if(!(performance.now()<a.faceUntil))walkerReact(a,a.partner||a.bond>=25?'smile':'curious',2.4,true);
+  syncProfile();refreshWalkerPortrait(performance.now());$('walkerReply').textContent=bondGreeting(a);
   panel.onkeydown=e=>{
     const i=tabList.indexOf(e.target);
     if(i===-1)return;
@@ -7602,19 +7708,19 @@ function openWalker(a){
     const b=e.target.closest('button');if(!b||!panel.contains(b))return;
     if(b.dataset.tab){selectTab(b);return}
     if(b.dataset.order){
-      setWalkerOrder(a,b.dataset.order);rememberWalker(a);closeSheet();notify(orders[a.order]);return;
+      walkerReact(a,b.dataset.order==='sit'?'cozy':'focused',2);setWalkerOrder(a,b.dataset.order);rememberWalker(a);closeSheet();notify(orders[a.order]);return;
     }
     if(b.hasAttribute('data-outfit')){
       const look=Number(b.dataset.outfit);if(look===a.look)return;
-      a.look=look;changeWalkerAppearance(a);rememberWalker(a);syncProfile();drawWalkerPortrait(a);
+      a.look=look;changeWalkerAppearance(a);rememberWalker(a);walkerReact(a,'playful',1.4);syncProfile();refreshWalkerPortrait(performance.now());
       for(const item of panel.querySelectorAll('[data-outfit]'))item.setAttribute('aria-pressed',String(item===b));
       return;
     }
-    const flower=a.flower,message=walkerAction(a,b);
+    const message=walkerAction(a,b);
     if(view!=='dialog'||dialogType!=='walker')return;
     if(message)$('walkerReply').textContent=message;
     syncProfile();
-    if(a.flower!==flower)drawWalkerPortrait(a);
+    refreshWalkerPortrait(performance.now());
     if(b.hidden)(b.dataset.social==='pair'?social('marry'):b.dataset.social==='unflower'?social('flower'):$('walkerStatus')).focus();
   };
 }
@@ -7960,6 +8066,7 @@ function frame(now){
   if(view==='dialog'&&dialogType==='device')state.elapsed+=dt;
   if(view==='dialog'&&dialogType==='device'&&networkTick(dt)){const n=activeTerminal();if(n){const focused=document.activeElement;const editing=focused&&['SELECT','INPUT'].includes(focused.tagName);
     if(editing||$('labControls').contains(focused))deviceStatus(n,gridFor(n));else deviceBody(n)}}
+  if(view==='dialog'&&dialogType==='walker')refreshWalkerPortrait(now);
   if(view==='dialog'&&dialogRendered)return;
   dialogRendered=view==='dialog';
   if(view!=='dialog'){windClock.value+=dt;syncStream(player.x,player.z)}
