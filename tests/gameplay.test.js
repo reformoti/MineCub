@@ -383,6 +383,20 @@ test('she moves like her model: plait, hips and a seated rest',()=>{
   assert.match(walker,/arm\.rotation\.z=\(i\?1:-1\)\*\(walking\?\.05:\.08\)/,'her arms hang slightly outward instead of frozen straight down');
 });
 
+test('the conversation sheet groups her actions and says what is missing',()=>{
+  const panel=/function openWalker\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(panel,/const doing=\{follow:'Іде за тобою',sit:'Відпочиває сидячи',stand:'Чекає на місці',campfire:'Гріється біля багаття',wander:'Гуляє поруч'\};/,
+    'the profile names what she is doing right now');
+  assert.match(panel,/const quick=\[\['talk','Поговорити'\],\['walk','Запросити на прогулянку'\]\];/,'talk and a walk sit above the fold');
+  assert.match(panel,/<legend>Жести<\/legend>/, 'gestures have their own section');
+  assert.match(panel,/<legend>Турбота<\/legend>/, 'care actions are grouped together');
+  assert.match(panel,/\$\('walkerNow'\)\.textContent=\(doing\[a\.order\|\|'wander'\]\|\|doing\.wander\)/);
+  assert.match(panel,/BOND_TITLES\.find\(\(\[need\]\)=>need>bond\)/,'the profile counts down to the next rank');
+  assert.match(panel,/notes\.push\('привал — ягоди '\+berries\+'\/2'\)/,'a picnic without berries is called out up front');
+  assert.match(panel,/if\(state\.hp<healthMax\(\)&&!state\.creative&&!\(stock\['259'\]\|\|0\)\)notes\.push\('перев’язка — потрібна вовна'\)/);
+  assert.match(panel,/\$\('walkerAlert'\)\.textContent=notes\.length\?'Зараз бракує: '\+notes\.join\('; '\)\+'\.':''/);
+});
+
 test('affection is earned, remembered and changes how she behaves',()=>{
   assert.match(game,/const BOND_TITLES=\[\[0,'Знайомі'\],\[25,'Подруга'\],\[50,'Найкраща подруга'\],\[80,'Кохана'\]\];/);
   const raise=/function raiseBond\(a,amount,kind\)\{[\s\S]*?\n\}/.exec(game)[0];

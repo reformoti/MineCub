@@ -89,7 +89,7 @@ body:not([data-view=game]) #damageFlash{display:none}
 .walker-tabs button[aria-selected=true]{color:#ffe4a6;border-bottom-color:#e6bb6d}
 .walker-tabs button:focus-visible,.walker-panel button:focus-visible{outline-color:#ffdc97}
 .walker-panel [role=tabpanel][hidden],.walker-panel button[hidden],.walker-topics[hidden]{display:none}
-.walker-controls,.walker-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.walker-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .walker-controls{border:0;margin:13px 0 0;min-width:0;padding:0}
 .walker-controls legend{font-size:12px;color:#e2cd9e;font-weight:bold;padding:0 0 7px}
 .walker-panel button.ghost{justify-content:flex-start;min-height:39px;padding:7px 10px;margin:0;font-size:13px;background:#203730;border:1px solid #526d5e;color:#eef1df;line-height:1.22;text-align:left;overflow-wrap:anywhere}
@@ -97,12 +97,18 @@ body:not([data-view=game]) #damageFlash{display:none}
 .walker-panel button.walker-romance{width:100%;margin-top:12px;justify-content:center;background:#584b34;border-color:#c7a772;color:#ffe5b4;font-weight:bold}
 .walker-topics{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}
 .walker-topics button.ghost{font-size:12px;background:#2c4842}
+.walker-now{display:block;font-size:12px;color:#b9dfc5;margin:-8px 0 2px}
+.walker-next{display:block;font-size:11px;color:#d6c8a2;line-height:1.4;margin:0 0 12px}
+.walker-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 9px}
+.walker-quick button.ghost{justify-content:center;font-weight:bold;background:#2f4d42;border-color:#88a58a}
+.walker-alert{margin:11px 0 0;font-size:12px;color:#f0cf8f;line-height:1.45}
+.walker-alert:empty{display:none}
 .walker-closet .walker-controls{grid-template-columns:repeat(auto-fit,minmax(123px,1fr))}
 .walker-closet button i{display:inline-block;flex:0 0 .8em;width:.8em;height:.8em;border:1px solid #d3ddc68c}
 .walker-wearing{margin:0 0 10px;color:#d9e1ce;font-size:13px}
 @media(max-width:585px){
   .walker-panel{display:block}.walker-profile{display:grid;grid-template-columns:78px 1fr;gap:0 12px;padding:10px 12px;border-right:0;border-bottom:1px solid #476759}
-  .walker-portrait{grid-row:1/5;width:78px;align-self:center}.walker-profile strong{margin:0;font-size:15px}.walker-stat{margin:3px 0;gap:2px;font-size:11px}.walker-key{display:none}
+  .walker-portrait{grid-row:1/5;width:78px;align-self:center}.walker-profile strong{margin:0;font-size:15px}.walker-now{margin:0;font-size:11px}.walker-next{font-size:10px;margin:0 0 6px}.walker-stat{margin:3px 0;gap:2px;font-size:11px}.walker-key{display:none}
   .walker-content{padding:10px}.walker-tabs button{flex:1;padding:5px 3px;font-size:12px}.walker-reply{font-size:13px;padding:8px 10px;margin-bottom:6px}
 }
 
@@ -7655,15 +7661,21 @@ function openWalker(a){
   const tabs=[['together','Разом','journal'],['trail','У поході','map'],['closet','Гардероб','bag']];
   const tabButtons=tabs.map(([key,label,icon],i)=>'<button type="button" role="tab" id="walkerTab-'+key+'" aria-controls="walkerPage-'+key+'" aria-selected="'+(i===0)+'" tabindex="'+(i===0?0:-1)+'" data-tab="'+key+'">'+glyph(icon)+label+'</button>').join('');
   const page=key=>'<section id="walkerPage-'+key+'" role="tabpanel" aria-labelledby="walkerTab-'+key+'"'+(key==='together'?'':' hidden')+'>';
-  const together=[['talk','Поговорити'],['walk','Запросити на прогулянку'],['flower','Подарувати квітку'],['unflower','Повернути квітку'],['five','Дати п’ять'],['dance','Потанцювати'],['wave','Помахати рукою'],['picnic','Влаштувати привал · 2 ягоди']];
+  const doing={follow:'Іде за тобою',sit:'Відпочиває сидячи',stand:'Чекає на місці',campfire:'Гріється біля багаття',wander:'Гуляє поруч'};
+  const quick=[['talk','Поговорити'],['walk','Запросити на прогулянку']];
+  const gestures=[['five','Дати п’ять'],['dance','Потанцювати'],['wave','Помахати рукою']];
+  const care=[['flower','Подарувати квітку'],['unflower','Повернути квітку'],['picnic','Влаштувати привал · 2 ягоди']];
   const topics=[['feeling','Як ти почуваєшся?'],['place','Як тобі тут?'],['plans','Що візьмемо в дорогу?']];
   const trail=[['lantern','Запалити ліхтар'],['gather','Збирати знахідки'],['aid','Перев’язати мене · 1 вовна'],['fire','Зачекай біля багаття'],['bearing','Куди йти до мітки?'],['ruin','Показати найближчі руїни']];
   const stat=(label,key,max,color)=>'<div class="walker-stat" style="--bar:'+color+'"><label for="walkerMeter-'+key+'">'+label+'</label><output data-stat="'+key+'"></output><meter id="walkerMeter-'+key+'" min="0" max="'+max+'" value="0"></meter></div>';
-  openSheet('walker','Приязна мандрівниця','Розмова','camp','<div class="walker-panel"><aside class="walker-profile"><img class="walker-portrait" id="walkerPortrait" width="144" height="144" alt="Портрет мандрівниці"><strong id="walkerStatus" tabindex="-1"></strong>'+
+  openSheet('walker','Приязна мандрівниця','Розмова','camp','<div class="walker-panel"><aside class="walker-profile"><img class="walker-portrait" id="walkerPortrait" width="144" height="144" alt="Портрет мандрівниці"><strong id="walkerStatus" tabindex="-1"></strong><span class="walker-now" id="walkerNow"></span>'+
     stat('Здоров’я','hp',SPECIES.kindWalker.hp,'#a3d397')+stat('Прихильність','bond',100,'#e6b479')+
+    '<small class="walker-next" id="walkerNext"></small>'+
     '<small class="walker-key">'+(coarse?'«Покликати»':'Shift + Y')+' · покликати знайому мандрівницю в межах 32 блоків.</small></aside>'+
     '<div class="walker-content"><p class="walker-reply" id="walkerReply" role="status" aria-live="polite"></p><div class="walker-tabs" role="tablist" aria-label="Взаємодії з мандрівницею">'+tabButtons+'</div>'+
-    page('together')+'<div class="walker-action-grid">'+actions(together)+'<div class="walker-topics" id="walkerTopics" role="group" aria-label="Теми розмови" hidden>'+actions(topics)+'</div></div>'+
+    page('together')+'<div class="walker-quick">'+actions(quick)+'</div><div class="walker-topics" id="walkerTopics" role="group" aria-label="Теми розмови" hidden>'+actions(topics)+'</div>'+
+    '<fieldset class="walker-controls"><legend>Жести</legend>'+actions(gestures)+'</fieldset>'+
+    '<fieldset class="walker-controls"><legend>Турбота</legend>'+actions(care)+'</fieldset><p class="walker-alert" id="walkerAlert"></p>'+
     '<button type="button" class="ghost walker-romance" data-social="pair">Запропонувати зустрічатися</button><button type="button" class="ghost walker-romance" data-social="marry" hidden>Одружитися</button></section>'+
     page('trail')+'<fieldset class="walker-controls"><legend>Як ідемо?</legend>'+Object.entries(orders).map(([key,label])=>'<button type="button" class="ghost" aria-pressed="'+((a.order||'wander')===key)+'" data-order="'+key+'">'+label+'</button>').join('')+'</fieldset>'+
     '<fieldset class="walker-controls"><legend>Допомога в дорозі</legend>'+actions(trail)+'</fieldset></section>'+
@@ -7687,6 +7699,17 @@ function openWalker(a){
       panel.querySelector('[data-stat="'+key+'"]').textContent=value+' / '+max;
       $('walkerMeter-'+key).value=value;
     }
+    $('walkerNow').textContent=(doing[a.order||'wander']||doing.wander)+(a.gather?' · збирає знахідки':'')+(a.lantern?' · з ліхтарем':'');
+    const rung=BOND_TITLES.find(([need])=>need>bond);
+    $('walkerNext').textContent=a.married?'Обручка на руці · прихильність '+bond+'/100':rung?'До звання «'+rung[1]+'» — ще '+(rung[0]-bond):'Найвище звання — «Кохана»';
+    const stock=bagStock(),berries=(stock[62]||0)+(stock[365]||0)+(stock[366]||0),held=selectedItem();
+    const giftReady=walkerFlowers.includes(held?.id)?held.id!==a.flower:walkerFlowers.some(id=>id!==a.flower&&stock[id]);
+    const notes=[];
+    if(!state.creative&&berries<2)notes.push('привал — ягоди '+berries+'/2');
+    if(state.hp<healthMax()&&!state.creative&&!(stock['259']||0))notes.push('перев’язка — потрібна вовна');
+    if(!state.creative&&!giftReady)notes.push('квітка — візьми в руку чи рюкзак');
+    if(Math.hypot(a.x-player.x,a.y-player.feet,a.z-player.z)>2.6)notes.push('п’ять — підійди ближче');
+    $('walkerAlert').textContent=notes.length?'Зараз бракує: '+notes.join('; ')+'.':'';
     social('pair').hidden=!!(a.partner||a.married);social('marry').hidden=!a.partner||!!a.married;
     social('unflower').hidden=!a.flower;
     social('gather').setAttribute('aria-pressed',String(!!a.gather));
