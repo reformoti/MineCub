@@ -3030,9 +3030,12 @@ function modelAnimal(spec,variant=0,compact=false,flower=0,walkerGear=null){
   else if(spec==='kindWalker'){
     bodyNode=mintWanderer(P,joint,group,head,legs,ears,variant,flower,orbit);
     if(walkerGear?.married){
-      const hand=ears[1];
-      P(.055,.029,.056,.041,-.554,.062,'#edbc62','plain',hand);
-      P(.028,.028,.018,.041,-.551,.093,'#b2ffe1','plain',hand);
+      const wrist=ears[1];
+      P(.190,.083,.194,0,-.474,0,'#c99448','plain',wrist);
+      for(const y of [-.509,-.439])P(.198,.017,.202,0,y,0,'#edbc62','plain',wrist);
+      P(.089,.063,.026,0,-.474,.104,'#f4cd7d','plain',wrist);
+      P(.062,.047,.027,0,-.474,.125,'#64c6aa','plain',wrist);
+      P(.023,.021,.011,-.012,-.463,.141,'#b2ffe1','plain',wrist);
     }
     if(walkerGear?.lantern){
       const lamp=joint(ears[0],-.03,-.54,.06);
@@ -7827,7 +7830,7 @@ function walkerAction(a,button){
       if(!a.partner||a.married)return;
       walkerReact(a,'joy',5,true);a.married=true;
       changeWalkerAppearance(a);playWalkerGesture(a,'vow');rememberWalker(a);soundFX('chirp');
-      return 'Так, я згодна! Бачиш обручку? Вона нагадуватиме мені про цей день.';
+      return 'Так, я згодна! Бачиш браслет? Він нагадуватиме мені про цей день.';
     case 'lantern':
       a.lantern=!a.lantern;changeWalkerAppearance(a);playWalkerGesture(a,'lantern');rememberWalker(a);
       return a.lantern?'Ось і світло. У шахті тримайся ближче.':'Загасила ліхтар.';
