@@ -1140,9 +1140,88 @@ const walkerOutfits=[
  {name:'Нічна сорочка «Лаванда»',style:'lavender',section:'sleep',cloth:'#a084b3',light:'#c6adce',bottom:'#a084b3'},
  {name:'Кігурумі «Лисиця»',style:'fox',section:'sleep',cloth:'#c17743',light:'#e5ae72',bottom:'#ad673d'},
  {name:'Спортивна білизна',style:'base',section:'base',cloth:'#425878',light:'#657f9c',bottom:'#40536f'},
- {name:'Без вбрання',style:'bare',section:'undress',cloth:'#76edbd',light:'#a5f3ce',bottom:'#8df2c8'}
+ {name:'Без вбрання',style:'bare',section:'undress',cloth:'#76edbd',light:'#a5f3ce',bottom:'#8df2c8'},
+ {name:'Костюм зайчика',style:'bunny',section:'costume',cloth:'#ddd5cc',light:'#f7e9e4',bottom:'#c4b7c4'},
+ {name:'Нічний метелик',style:'moth',section:'costume',cloth:'#49385e',light:'#a38ab4',bottom:'#332d4a'},
+ {name:'Мечниця',style:'swordswoman',section:'costume',cloth:'#385d65',light:'#a6b7bb',bottom:'#3b414d'},
+ {name:'Літній бриз',style:'summer',section:'beach',cloth:'#4e9fa0',light:'#d1efe0',bottom:'#d4b981'},
+ {name:'Картографка',style:'cartographer',cloth:'#4a647c',light:'#b7c7d3',bottom:'#514b5d'},
+ {name:'Квіткова садівниця',style:'gardener',cloth:'#648968',light:'#e0b7bd',bottom:'#7c5863'},
+ {name:'Бурштинова шахтарка',style:'miner',cloth:'#916344',light:'#df9c46',bottom:'#48525d'},
+ {name:'Рибалка на світанку',style:'angler',cloth:'#447f8b',light:'#b3d6cf',bottom:'#3a5f6a'},
+ {name:'Мандрівна музикантка',style:'musician',cloth:'#844a72',light:'#ddb5c5',bottom:'#473b61'},
+ {name:'Пекарка',style:'baker',cloth:'#a6715b',light:'#f1d7b3',bottom:'#72504a'},
+ {name:'Нічна дозорна',style:'lookout',cloth:'#495277',light:'#a6b2cb',bottom:'#30394d'}
 ];
 const walkerFlowers=[15,356,357,358];
+// Each ring defines height, width, and the back and front edges of the profile.
+function walkerProfileGeometry(rings){
+ const sides=16,positions=[],indices=[];
+ for(const [y,width,back,front] of rings){
+   for(let i=0;i<sides;i++){
+     const angle=2*Math.PI*i/sides;
+     positions.push(Math.sin(angle)*width/2,y,(back+front+(front-back)*Math.cos(angle))/2);
+   }
+ }
+ for(let ring=0;ring<rings.length-1;ring++){
+   for(let i=0;i<sides;i++){
+     const a=ring*sides+i,b=ring*sides+(i+1)%sides;
+     indices.push(a,b,b+sides,a,b+sides,a+sides);
+   }
+ }
+ for(const [ring,top] of [[0,false],[rings.length-1,true]]){
+   const [y,,back,front]=rings[ring],center=positions.length/3,offset=ring*sides;
+   positions.push(0,y,(back+front)/2);
+   for(let i=0;i<sides;i++){
+     const a=offset+i,b=offset+(i+1)%sides;
+     indices.push(center,top?a:b,top?b:a);
+   }
+ }
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geometry.setIndex(indices);
+ geometry.computeVertexNormals();
+ return geometry;
+}
+const walkerRibProfile=[
+ [1.143,.376,-.140,.148],[1.186,.405,-.145,.167],
+ [1.243,.438,-.150,.189],[1.304,.459,-.155,.205],
+ [1.361,.474,-.158,.199],[1.420,.473,-.151,.173],
+ [1.463,.397,-.122,.131],[1.495,.217,-.076,.085]
+];
+function walkerTopBand(bottom,top){
+ const pad=.010;
+ function edge(y){
+   const i=walkerRibProfile.findIndex(ring=>ring[0]>=y);
+   const [y0,w0,b0,f0]=walkerRibProfile[i-1],[y1,w1,b1,f1]=walkerRibProfile[i];
+   const t=(y-y0)/(y1-y0);
+   return [y,w0+(w1-w0)*t,b0+(b1-b0)*t,f0+(f1-f0)*t];
+ }
+ const middle=walkerRibProfile.filter(([y])=>y>bottom&&y<top);
+ return [edge(bottom),...middle,edge(top)].map(([y,w,b,f])=>[y,w+2*pad,b-pad,f+pad]);
+}
+const walkerProfiles={
+ walkerRibs:walkerProfileGeometry(walkerRibProfile),
+ walkerWaist:walkerProfileGeometry([
+   [.963,.398,-.149,.143],[1.013,.367,-.134,.133],
+   [1.058,.349,-.131,.133],[1.102,.361,-.138,.139],walkerRibProfile[0]
+ ]),
+ walkerHips:walkerProfileGeometry([
+   [.749,.400,-.170,.116],[.782,.451,-.211,.132],
+   [.813,.491,-.266,.154],[.847,.512,-.302,.171],
+   [.880,.502,-.279,.174],[.914,.469,-.231,.169],
+   [.947,.423,-.181,.155],[.978,.392,-.151,.142]
+ ]),
+ walkerCoralBelt:walkerProfileGeometry([
+   [.952,.428,-.181,.162],[.966,.423,-.175,.159],[.983,.406,-.161,.151]
+ ]),
+ walkerCollar:walkerProfileGeometry(walkerTopBand(1.451,1.483)),
+ walkerClubTop:walkerProfileGeometry(walkerTopBand(1.191,1.401)),
+ walkerClubTrim:walkerProfileGeometry(walkerTopBand(1.175,1.203)),
+ walkerCoralTop:walkerProfileGeometry(walkerTopBand(1.245,1.353)),
+ walkerCoralTrim:walkerProfileGeometry(walkerTopBand(1.223,1.253)),
+ walkerSportTop:walkerProfileGeometry(walkerTopBand(1.217,1.374))
+};
 function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  const outfit=walkerOutfits[look]||walkerOutfits[0],club=look===1,beach=look===2,forest=look===3,star=look===4;
  const classic=look===0||forest||star,surf=look===5,coast=look===6,alpine=look===7,work=look===8,winter=look===9;
@@ -1158,48 +1237,58 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    P(w*.59,h,d,x,y,z,c,'plain',parent);
    return middle;
  };
- const upper=club||beach||base?mint:fabric;
- const torso=contour(.455,.20,.315,0,1.34,0,upper);
- contour(.416,.12,.31,0,1.205,-.001,upper);
+ const profile=(name,color)=>P(1,1,1,0,0,0,color,'plain',group,name);
+ const summer=style==='summer';
+ const upper=club||beach||base||summer?mint:fabric;
+ const torso=profile('walkerRibs',upper);
  const waist=club||beach||base?mint:classic?ink:fabric;
- contour(.372,.093,.28,0,1.12,0,waist);
- contour(.327,.095,.252,0,1.043,0,waist);
- contour(.376,.080,.285,0,.981,-.005,waist);
- P(.40,.10,.28,0,1.427,-.008,club||beach?mint:fabric);
- for(const side of [-1,1]){
-   contour(.249,.158,.245,side*.109,1.303,.129,fabric);
-   contour(.205,.113,.150,side*.103,1.295,.204,highlight);
-   P(.168,.082,.13,side*.10,1.211,.15,fabric);
-   P(.136,.065,.16,side*.17,1.356,.108,fabric);
- }
- // A stepped waistband and back seam keep the silhouette continuous when the legs pivot.
- contour(.412,.096,.319,0,.936,-.012,bottom);
- contour(.485,.10,.374,0,.87,-.025,bottom);
- contour(.497,.088,.387,0,.811,-.032,bottom);
- contour(.446,.068,.337,0,.759,-.032,bottom);
+ profile('walkerWaist',waist);
+ profile('walkerHips',bottom);
+ // Rotated corner pieces give each slice a diagonal face in both renderers.
+ const bevel=(width,height,y,back,front,cut,color)=>{
+   const depth=front-back,z=(front+back)/2,diagonal=cut*Math.SQRT2;
+   P(width,height,depth-2*cut,0,y,z,color);
+   P(width-2*cut,height,depth,0,y,z,color);
+   for(const side of [-1,1])for(const edge of [back+cut,front-cut]){
+     P(diagonal,height,diagonal,side*(width/2-cut),y,edge,color).rotation.y=Math.PI/4;
+   }
+ };
  if(classic){
- P(.42,.07,.32,0,.97,0,'#875d48');
+ bevel(.42,.07,.97,-.160,.160,.046,'#875d48');
  P(.09,.066,.035,0,.97,.17,gold);
- P(.46,.21,.33,0,.86,0,teal);P(.55,.20,.38,0,.70,0,forest?'#72543d':star?'#42446e':'#326c70');P(.56,.045,.39,0,.615,0,gold);
- P(.32,.055,.34,0,1.45,0,ink);
+ bevel(.46,.21,.86,-.176,.165,.051,teal);
+ bevel(.55,.20,.70,-.198,.188,.067,bottom);
+ bevel(.56,.045,.615,-.203,.193,.071,gold);
+ profile('walkerCollar',ink);
+ P(.021,.090,.014,0,1.361,.201,highlight).rotation.x=-.18;
+ P(.021,.078,.014,0,1.284,.203,highlight).rotation.x=.12;
+ P(.021,.083,.014,0,1.209,.177,highlight).rotation.x=.38;
+ for(const side of [-1,1]){
+   P(.087,.032,.017,side*.060,1.423,.169,ink).rotation.z=side*.34;
+ }
  }else if(club||beach){
 
    if(club){
-     P(.48,.26,.335,0,1.31,0,plum);P(.46,.04,.345,0,1.19,0,'#ac75bd');
-     P(.46,.22,.32,0,.89,0,'#252334');P(.47,.04,.325,0,.98,0,silver);
-     for(let i=0;i<5;i++)P(.032,.036,.024,-.105+i*.051,1.365+.018*Math.abs(i-2),.255,silver);
-     P(.055,.082,.025,0,1.322,.277,'#83d6dd');
+     profile('walkerClubTop',plum);profile('walkerClubTrim','#ac75bd');
+     bevel(.419,.04,.98,-.163,.162,.048,silver);
+     for(let i=0;i<5;i++)P(.032,.036,.024,-.104+i*.052,1.365+.014*Math.abs(i-2),.210-.020*Math.abs(i-2),silver);
+     P(.044,.077,.020,0,1.324,.221,'#83d6dd');
    }else{
-     P(.47,.15,.33,0,1.30,0,coral);P(.47,.036,.34,0,1.223,0,cream);
-     for(const side of [-1,1])P(.053,.18,.327,side*.149,1.392,0,coral);
-     P(.43,.13,.31,0,.91,0,coral);P(.34,.075,.29,0,.822,0,coral);P(.43,.035,.32,0,.975,0,cream);
+     profile('walkerCoralTop',coral);profile('walkerCoralTrim',cream);
+     for(const side of [-1,1]){
+       const x=side*.140;
+       P(.046,.132,.024,x,1.406,.132,coral).rotation.x=-.48;
+       P(.046,.132,.024,x,1.406,-.110,coral).rotation.x=.33;
+       P(.046,.021,.178,x,1.462,.010,coral);
+     }
+     profile('walkerCoralBelt',cream);
    }
  }else{
    if(base){
-     contour(.446,.051,.335,0,1.207,.013,bottom);
-     for(const side of [-1,1])P(.071,.145,.30,side*.135,1.411,0,fabric);
+     profile('walkerSportTop',fabric);
+     for(const side of [-1,1])P(.046,.104,.027,side*.137,1.415,.125,fabric).rotation.x=-.43;
    }
-   if(!bare)P(.46,.045,.344,0,.965,-.01,coast?'#85a79c':surf?'#e9df9b':'#49484b');
+   if(!bare)bevel(.431,.045,.965,-.182,.162,.052,coast?'#85a79c':surf?'#e9df9b':'#49484b');
    if(coast||winter){
      P(.49,.20,.36,0,.855,0,coast?fabric:highlight);
      P(.53,.12,.38,0,.73,0,coast?bottom:fabric);
@@ -1242,25 +1331,26 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    const leg=joint(group,side*.127,.80,0);legs.push(leg);
    const legColor=bareLeg?mint:club?'#514653':classic?'#384e53':bottom;
    const short=surf||base;
-   contour(.239,.162,.263,0,-.062,-.018,short?bottom:legColor,leg);
-   contour(.217,.134,.244,0,-.201,-.008,surf?bottom:legColor,leg);
+   contour(.243,.109,.285,0,-.024,-.020,beach||short?bottom:legColor,leg);
+   contour(.230,.131,.264,0,-.113,-.012,short?bottom:legColor,leg);
+   contour(.210,.120,.232,0,-.220,-.005,surf?bottom:legColor,leg);
    contour(.178,.090,.198,0,-.308,.006,legColor,leg);
    contour(.152,.087,.162,0,-.384,.015,legColor,leg);
    const boot=club?'#292938':winter?'#695454':alpine?'#543e35':ink;
-   const shod=!bareLeg&&!outfit.section,lower=shod?boot:legColor;
+   const shod=!bareLeg&&(!outfit.section||style==='swordswoman'),lower=shod?boot:legColor;
    contour(.173,.111,.204,0,-.463,-.012,lower,leg);
    contour(.161,.117,.186,0,-.562,-.018,lower,leg);
    contour(.126,.125,.149,0,-.665,-.01,lower,leg);
-   const shoe=bare?light:outfit.section==='sleep'?highlight:base?light:bareLeg?'#ae8d67':boot;
+   const shoe=bare?light:outfit.section==='sleep'||style==='bunny'?highlight:summer?'#ad855c':base?light:bareLeg?'#ae8d67':boot;
    contour(.18,.095,.263,0,-.746,.033,shoe,leg);
    if(bareLeg&&!base&&!nightdress&&!bare)P(.172,.033,.078,0,-.697,.094,fabric,'plain',leg);
    if(shod)contour(.177,.034,.21,0,-.431,-.010,club?plum:winter?cream:highlight,leg);
    if(surf)P(.035,.206,.112,side*.107,-.129,0,'#36b5bc','plain',leg);
    if(style==='stripes')for(const y of [-.18,-.47,-.59])P(.087,.027,.019,0,y,.094,highlight,'plain',leg);
    const arm=joint(group,side*.285,1.39,0);arms.push(arm);
-   const sleeve=work?'#e5b665':club||beach||base?mint:fabric;
+   const sleeve=work?'#e5b665':club||beach||base||summer?mint:fabric;
    P(.17,.18,.22,0,-.065,0,sleeve,'plain',arm);
-   P(.13,.32,.15,0,-.30,0,surf||alpine||winter||['stripes','rain','pilot','fox'].includes(style)?sleeve:mint,'plain',arm);
+   P(.13,.32,.15,0,-.30,0,surf||alpine||winter||['stripes','rain','pilot','fox','bunny','swordswoman'].includes(style)?sleeve:mint,'plain',arm);
    if(surf||alpine||winter)P(.154,.055,.17,0,-.39,0,winter?'#f4ddc6':surf?'#c7f4c7':'#565f6a','plain',arm);
    if(club)P(.147,.034,.166,0,-.40,0,'#ad8ad8','plain',arm);
    P(.143,.055,.16,0,-.46,0,club?silver:gold,'plain',arm);P(.14,.115,.155,0,-.53,0,winter?bottom:light,'plain',arm);
@@ -1394,12 +1484,138 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    for(const side of [-1,1])P(.035,.064,.024,side*.153,1.29,.272,'#95acb6');
  }
  if(classic)P(.06,.09,.045,0,1.365,.17,gold);
+ if(style==='bunny'){
+   H(.491,.12,.43,0,.257,-.018,fabric);
+   H(.451,.31,.145,0,.086,-.216,bottom);
+   for(const side of [-1,1]){
+     const ear=joint(head,side*.128,.295,-.019);
+     ear.rotation.z=-side*.19;
+     P(.108,.300,.091,0,.133,0,highlight,'plain',ear);
+     P(.079,.073,.067,0,.304,0,highlight,'plain',ear);
+     P(.050,.223,.017,0,.139,.047,'#db8ba0','plain',ear);
+   }
+   contour(.158,.146,.147,0,.864,-.315,highlight);
+   P(.050,.094,.014,0,1.315,.207,'#d68a54').rotation.z=.29;
+   P(.067,.021,.016,-.018,1.366,.203,'#759970').rotation.z=-.36;
+ }else if(style==='moth'){
+   const wings=group.userData.mothWings=[];
+   for(const side of [-1,1]){
+     const wing=joint(group,side*.120,1.270,-.176);wings.push(wing);
+     P(.440,.250,.048,side*.207,.055,-.013,fabric,'plain',wing).rotation.z=side*.31;
+     P(.284,.164,.051,side*.284,.181,-.010,highlight,'plain',wing).rotation.z=side*.37;
+     P(.205,.170,.049,side*.325,.260,-.009,fabric,'plain',wing).rotation.z=side*.42;
+     P(.320,.207,.051,side*.150,-.103,-.023,'#775c90','plain',wing).rotation.z=-side*.32;
+     P(.127,.130,.022,side*.271,.098,-.044,'#392b53','plain',wing).rotation.z=side*.41;
+     P(.083,.079,.020,side*.270,.102,-.060,'#d5ad78','plain',wing).rotation.z=side*.41;
+     P(.032,.032,.015,side*.277,.106,-.072,'#4c3c64','plain',wing);
+     H(.029,.230,.029,side*.110,.359,.016,'#59446e').rotation.z=-side*.35;
+     H(.055,.050,.049,side*.151,.459,.015,highlight);
+   }
+   P(.109,.095,.019,0,1.366,.207,'#d5ad78').rotation.z=Math.PI/4;
+ }else if(style==='swordswoman'){
+   for(let i=0;i<4;i++)P(.064,.112,.026,.13-i*.081,1.396-i*.093,.196-i*.013,'#83564b').rotation.z=.42;
+   for(const [i,arm] of arms.entries()){
+     const side=i?1:-1;
+     P(.222,.088,.252,side*.016,-.011,0,highlight,'plain',arm).rotation.z=side*.22;
+     P(.165,.094,.180,0,-.340,0,'#738b94','plain',arm);
+   }
+   const sheath=joint(group,-.214,.923,-.139);
+   sheath.rotation.z=-.64;
+   P(.091,.595,.075,0,-.130,0,'#52434d','plain',sheath);
+   P(.097,.071,.079,0,-.426,0,'#879ba2','plain',sheath);
+   P(.158,.040,.082,0,.186,0,'#d2ac64','plain',sheath);
+   P(.052,.178,.058,0,.289,0,'#675052','plain',sheath);
+   P(.068,.043,.069,0,.387,0,'#d2ac64','plain',sheath);
+ }else if(summer){
+   profile('walkerSportTop',fabric);
+   for(const side of [-1,1]){
+     P(.054,.110,.023,side*.115,1.411,.140,highlight).rotation.x=-.44;
+     P(.054,.110,.023,side*.115,1.411,-.115,highlight).rotation.x=.32;
+   }
+   H(.551,.045,.420,0,.254,.028,'#ded19e');
+   H(.391,.105,.364,0,.311,.004,'#e7dda8');
+   H(.394,.029,.370,0,.279,.003,fabric);
+   P(.078,.112,.041,.091,1.358,.201,highlight).rotation.z=-.18;
+ }
+ dressWalkerExtras(style,P,H,contour);
  if(walkerFlowers.includes(flower)){
    const petals=ITEMS[flower].color;
    H(.072,.033,.04,-.218,.104,.182,petals);H(.033,.079,.041,-.218,.104,.183,petals);
    H(.032,.034,.049,-.218,.104,.188,'#f6bf54');H(.031,.063,.035,-.24,.063,.171,'#588459').rotation.z=-.46;
  }
  return torso;
+}
+function dressWalkerExtras(style,P,H,contour){
+ switch(style){
+   case 'cartographer':
+     for(let i=0;i<4;i++)P(.048,.119,.024,.132-i*.084,1.386-i*.095,.199-i*.014,'#c09d69').rotation.z=.52;
+     P(.180,.161,.089,-.189,.946,.133,'#795e4b');
+     P(.172,.039,.095,-.189,1.021,.141,'#bb9863');
+     P(.173,.062,.066,-.190,1.051,.144,'#eee0b7').rotation.z=.26;
+     P(.063,.030,.072,-.186,1.050,.145,'#977354').rotation.z=.26;
+     break;
+   case 'gardener':
+     H(.489,.049,.411,0,.240,.010,'#8da27a');
+     for(const [x,y,color] of [[-.172,.282,'#e49bb0'],[-.105,.298,'#ecca8c'],[.177,.280,'#dd90aa']]){
+       H(.076,.052,.074,x,y,.134,color);
+       H(.028,.035,.037,x,y+.009,.169,'#eadd9e');
+     }
+     contour(.381,.175,.297,0,.849,.053,'#a66e79');
+     P(.122,.091,.029,.093,.844,.212,'#e0b7bd');
+     P(.025,.092,.022,.092,.920,.211,'#4d704f').rotation.z=-.23;
+     P(.061,.045,.028,.102,.957,.215,'#f2b9c7');
+     break;
+   case 'miner':
+     H(.509,.055,.425,0,.211,.023,'#554850');
+     H(.449,.120,.403,0,.264,.008,'#b27a4f');
+     H(.124,.101,.064,0,.235,.249,'#4a5154');
+     H(.082,.060,.026,0,.236,.288,'#ffe6a5');
+     for(const side of [-1,1]){
+       P(.047,.177,.025,side*.140,1.347,.175,'#93694e').rotation.z=side*.08;
+       P(.094,.083,.069,side*.128,.995,.164,'#687782');
+     }
+     P(.088,.118,.112,.210,.941,.015,'#d49250');
+     break;
+   case 'angler':
+     H(.510,.042,.428,0,.241,.047,'#5f887e');
+     H(.387,.085,.338,0,.294,.002,'#749990');
+     H(.454,.034,.076,0,.222,.223,'#b4d9c9');
+     for(const side of [-1,1]){
+       P(.105,.116,.026,side*.111,1.213,.169,'#396675');
+       P(.108,.026,.029,side*.111,1.267,.171,'#9dc7bc');
+     }
+     P(.012,.139,.015,.140,1.337,.182,'#e2d7ba').rotation.z=.20;
+     P(.052,.048,.048,.153,1.263,.192,'#f3e4c2');
+     P(.052,.032,.048,.153,1.293,.192,'#c97659');
+     break;
+   case 'musician':
+     H(.459,.089,.378,0,.260,-.002,'#6c3e64').rotation.z=-.15;
+     H(.034,.185,.025,-.154,.328,.097,'#e6bba0').rotation.z=-.53;
+     contour(.196,.192,.098,.190,.938,-.244,'#9e614b');
+     P(.077,.238,.064,.202,1.116,-.250,'#b98460').rotation.z=-.12;
+     P(.095,.051,.077,.218,1.253,-.250,'#584052').rotation.z=-.12;
+     P(.075,.069,.018,.191,.949,-.297,'#624257');
+     for(const x of [.177,.189,.201])P(.007,.212,.015,x,1.037,-.299,'#e0b79c').rotation.z=-.075;
+     break;
+   case 'baker':
+     H(.409,.072,.369,0,.225,.001,'#e2bd93');
+     H(.453,.111,.397,0,.294,.009,'#f4dcbb');
+     H(.372,.060,.353,0,.358,.014,'#ffeacd');
+     P(.226,.184,.027,0,1.177,.161,'#f1d4aa');
+     contour(.456,.150,.337,0,.875,.020,'#ddaf90');
+     P(.150,.091,.027,-.081,.873,.193,'#b67f64');
+     for(const side of [-1,1])P(.037,.148,.028,side*.099,1.318,.184,'#eed0a7').rotation.z=side*.19;
+     break;
+   case 'lookout':
+     H(.472,.105,.426,0,.227,-.021,'#59658a');
+     H(.435,.270,.151,0,.095,-.222,'#3b4465');
+     P(.395,.292,.074,0,1.192,-.164,'#354360');
+     P(.413,.253,.063,0,.944,-.182,'#414b71');
+     P(.381,.031,.062,0,.811,-.189,'#9caac7');
+     P(.100,.094,.022,.095,1.382,.184,'#a6b2cb').rotation.z=Math.PI/4;
+     P(.052,.054,.026,.095,1.382,.194,'#e8dc96').rotation.z=Math.PI/4;
+     break;
+ }
 }
 function detailedHuman(spec,P,joint,group,head,legs,arms){
  const walker=isZombie(spec),woman=spec==='zombieWoman',scarf=spec==='mujahid';
@@ -2232,7 +2448,8 @@ class CanvasWorldView{
       if(!center||center[0]<-70||center[0]>this.w+70||center[1]<-80||center[1]>this.h+80)continue;
       for(const p of a.parts){
         const col=this.palette.copy(p.color);if(state.nausea>0&&view==='game')col.offsetHSL(.28*Math.sin(state.elapsed*1.5+a.x),.24,0);if(a.glow)col.lerp(echoWhite,a.glow);if(a.flash>0)col.lerp(paleColor,.7);else if(a.chill>0)col.lerp(iceColor,.48);
-        this.box(p.node.matrixWorld,col.getHex(),p.skin==='plain'?null:skins[p.skin].map?.image);
+        if(p.shape)this.modelPart(p.node.matrixWorld,col.getHex(),walkerProfiles[p.shape]);
+        else this.box(p.node.matrixWorld,col.getHex(),p.skin==='plain'?null:skins[p.skin].map?.image);
       }
     }
     for(const a of campExtras)if(a.visible){
@@ -2271,6 +2488,26 @@ class CanvasWorldView{
       if((v[b]-v[a])*(v[c+1]-v[a+1])-(v[b+1]-v[a+1])*(v[c]-v[a])>=0)continue;
       const shade=q[4]*light;
       this.triangle(a,b,c,color,shade,skin,0);this.triangle(a,c,d,color,shade,skin,1);
+    }
+  }
+  modelPart(matrix,color,geometry){
+    const position=geometry.attributes.position.array,normals=geometry.attributes.normal.array,index=geometry.index.array;
+    if(this.vertices.length<position.length)this.vertices=new Float32Array(position.length);
+    const v=this.vertices,e=this.matrix.multiplyMatrices(this.cam.matrixWorldInverse,matrix).elements;
+    for(let i=0;i<position.length;i+=3){
+      const x=position[i],y=position[i+1],z=position[i+2],d=-(e[2]*x+e[6]*y+e[10]*z+e[14]);
+      if(d<.065)return;
+      v[i]=this.w*.5+(e[0]*x+e[4]*y+e[8]*z+e[12])*this.focal/d;
+      v[i+1]=this.h*.5-(e[1]*x+e[5]*y+e[9]*z+e[13])*this.focal/d;
+      v[i+2]=1/d;
+    }
+    for(let i=0;i<index.length;i+=3){
+      const a=index[i]*3,b=index[i+1]*3,c=index[i+2]*3;
+      if((v[b]-v[a])*(v[c+1]-v[a+1])-(v[b+1]-v[a+1])*(v[c]-v[a])>=0)continue;
+      const nx=(normals[a]+normals[b]+normals[c])/3;
+      const ny=(normals[a+1]+normals[b+1]+normals[c+1])/3;
+      const nz=(normals[a+2]+normals[b+2]+normals[c+2])/3;
+      this.triangle(a,b,c,color,(.85+.05*nx+.18*ny+.07*nz)*this.ambient,null,0);
     }
   }
   triangle(a,b,c,color,shade,skin,second){
@@ -2846,8 +3083,10 @@ function refreshSkins(){
 const skinMaterial=new THREE.MeshLambertMaterial({color:0xffffff});
 for(const k of ['giraffe','elephant','wool'])skins[k]=new THREE.MeshLambertMaterial({color:0xffffff});
 refreshSkins();
-for(const [name,mat]of Object.entries({plain:skinMaterial,...skins})){
-  const m=new THREE.InstancedMesh(unitCube,mat,name==='plain'?3200:1800);m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
+const partGeometry={plain:unitCube,...Object.fromEntries(Object.keys(skins).map(name=>[name,unitCube])),...walkerProfiles};
+for(const [name,geometry] of Object.entries(partGeometry)){
+  const count=name==='plain'?3200:geometry===unitCube?1800:16;
+  const m=new THREE.InstancedMesh(geometry,skins[name]||skinMaterial,count);m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
   skinBatches[name]=m;scene.add(m);
 }
 let animals=[],faunaCell='',faunaCheck=0;
@@ -2856,10 +3095,10 @@ function clearEcology(){if(wolf){wolf=null;drawBelt()}stopWolfHowl();closeSecret
 function modelAnimal(spec,variant=0,compact=false,flower=0,walkerGear=null){
   const group=new THREE.Group(),parts=[],legs=[],ears=[],wings=[],trunk=[],orbit=[];
   function joint(parent,x,y,z){const n=new THREE.Group();n.position.set(x,y,z);parent.add(n);return n}
-  function box(parent,size,pos,color,skin='plain'){
-    const n=new THREE.Object3D();n.position.set(...pos);n.scale.set(...size);parent.add(n);parts.push({node:n,skin,color:new THREE.Color(color),hue:(parts.length%9)/9});return n;
+  function box(parent,size,pos,color,skin='plain',shape){
+    const n=new THREE.Object3D();n.position.set(...pos);n.scale.set(...size);parent.add(n);parts.push({node:n,skin,shape,color:new THREE.Color(color),hue:(parts.length%9)/9});return n;
   }
-  const P=(sx,sy,sz,x,y,z,col,skin='plain',p=group)=>box(p,[sx,sy,sz],[x,y,z],col,skin);
+  const P=(sx,sy,sz,x,y,z,col,skin='plain',p=group,shape)=>box(p,[sx,sy,sz],[x,y,z],col,skin,shape);
   const head=joint(group,0,0,0),neck=joint(group,0,0,0),tail=joint(group,0,0,0);
   const legsFor=(w,h,l,th,color,foot,skin='plain')=>{
     for(const x of [-w,w])for(const z of [-l,l]){
@@ -3204,7 +3443,7 @@ function animalBatches(){
   for(const a of filmActors()){
     a.group.updateMatrixWorld(true);
     for(const p of a.parts){
-      const m=batchWithRoom(p.skin),i=m.count++;batchMatrix.copy(p.node.matrixWorld);batchMatrix.elements[12]-=ox;batchMatrix.elements[14]-=oz;m.setMatrixAt(i,batchMatrix);
+      const m=batchWithRoom(p.shape||p.skin),i=m.count++;batchMatrix.copy(p.node.matrixWorld);batchMatrix.elements[12]-=ox;batchMatrix.elements[14]-=oz;m.setMatrixAt(i,batchMatrix);
       mixColor.copy(p.color);if(state.nausea>0&&view==='game')mixColor.offsetHSL(.28*Math.sin(state.elapsed*1.5+a.x),.24,0);if(a.rainbow>0)mixColor.setHSL((state.elapsed*.55+p.hue)%1,.7,.6);if(a.glow)mixColor.lerp(echoWhite,a.glow);if(a.chill>0)mixColor.lerp(iceColor,.48);if(a.flash>0)mixColor.lerp(paleColor,.7);m.setColorAt(i,mixColor);
     }
   }
@@ -3254,51 +3493,7 @@ function moveAnimals(dt,ambient=false,fuseStep=dt){
       yaw=a.heading;a.tail.rotation.z=Math.sin(t*9)*.38;
       a.legs.forEach((leg,i)=>leg.rotation.x=moving?Math.sin(t*10)*(i===0||i===3?.42:-.42):0);
     }
-    else if(sp==='kindWalker'){
-      const dancing=state.elapsed<(a.danceUntil||0),five=state.elapsed<(a.fiveUntil||0);
-      const walking=!ambient&&!dancing&&!five&&moveWalker(a,dt,dist);
-      if((five||dancing||state.elapsed<(a.waveUntil||0))&&dist>.1){
-        const turn=Math.atan2(player.x-a.x,player.z-a.z)-a.heading;
-        a.heading+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*12);
-      }
-      yaw=a.heading;
-      const sit=a.order==='sit'&&!dancing&&!five?1:0;
-      a.seated??=sit;a.seated+=(sit-a.seated)*Math.min(1,dt*9);
-      const beat=Math.sin(t*7.5);
-      a.peekLift=-.48*a.seated+(dancing?.06*Math.abs(beat):walking?.032*Math.abs(Math.sin(t*7)):0);
-      a.group.rotation.z=dancing?.085*beat:walking?.032*Math.sin(t*7):0;
-      const gaze=dist<6?Math.atan2(player.x-a.x,player.z-a.z)-yaw:0;
-      a.head.rotation.y+=(clamp(Math.atan2(Math.sin(gaze),Math.cos(gaze)),-.64,.64)-a.head.rotation.y)*Math.min(1,dt*8);
-      a.head.rotation.z=.029*Math.sin(t*1.4);a.head.rotation.x=.035*Math.sin(t*(walking?7:1.7));
-      const wave=state.elapsed<(a.waveUntil||0);
-      a.legs.forEach((leg,i)=>{
-        leg.rotation.x=-1.4*a.seated+(dancing?(i?1:-1)*.32*beat:walking?(i?1:-1)*.45*Math.sin(t*7):0);
-        leg.rotation.z=(i?1:-1)*.16*a.seated;
-      });
-      // Her plait swings on the stride, so she keeps moving a beat after the body does.
-      for(const plait of a.orbit){
-        plait.rotation.x=.30+(walking?.10:.035)*Math.sin(t*(dancing?7.5:3.5))+(dancing?.12*beat:0);
-        plait.rotation.z=(walking?.12:.05)*Math.sin(t*(dancing?7.5:2.4)+1.2);
-      }
-      const vow=Math.max(0,(a.vowUntil||0)-state.elapsed);
-      if(vow)a.head.rotation.x+=.13*Math.sin(Math.PI*vow/2.2);
-      a.ears.forEach((arm,i)=>{
-        if(vow&&i===1){
-          const lift=Math.sin(Math.PI*vow/2.2);
-          arm.rotation.x=-.12-.95*lift;arm.rotation.z=-.68*lift;
-        }else if(five||wave||dancing){
-          const side=i?1:-1;
-          arm.rotation.x=dancing?-.52+side*.28*beat:i?(five?-2.08:-.65):-.12;
-          arm.rotation.z=dancing?side*(.71+.38*beat):i?(five?.34:2.25+.24*Math.sin(t*12)):0;
-        }else{
-          const rest=-.12-.62*a.seated;
-          arm.rotation.x=walking?(i?-1:1)*.25*Math.sin(t*7)*(1-a.seated):rest;arm.rotation.z=(i?1:-1)*(walking?.05:.08);
-          if(a.lantern&&i===0){arm.rotation.x=-.48+(walking?.12*Math.sin(t*7):0);arm.rotation.z=-.15}
-        }
-        const lamp=arm.userData.lamp;
-        if(lamp)lamp.rotation.set(-arm.rotation.x+.075*Math.sin(t*(walking?7:2)),-arm.rotation.y,-arm.rotation.z,'ZYX');
-      });
-    }
+    else if(sp==='kindWalker'){yaw=poseWalkerBody(a,dt,ambient,dist)}
     else if(sp==='smuggler'){yaw=moveSmuggler(a,dt,ambient)}
     else if(sp==='skyPony'){yaw=movePony(a,dt)}
     else if(sp==='echo'){yaw=moveEcho(a,dt,ambient,fuseStep)}
@@ -3509,10 +3704,14 @@ function tickGround(dt,collect=true){
       if(!rested&&d.rest){d.delay=Math.max(d.delay,.12);mergeGround(d)}
       if(d.rest&&d.delay===0&&!state.creative){
         const direct=canReachDrop(d);
-        if(!direct&&!helpers.some(a=>canReachDrop(d,a))){showDrop(d);continue}
+        const helper=direct?null:helpers.find(a=>canReachDrop(d,a));
+        if(!direct&&!helper){showDrop(d);continue}
         const before=d.stack.n,id=d.stack.id;d.stack.n=insertStack(slots(),d.stack);
         if(before>d.stack.n){
-          if(!direct)assisted=true;
+          if(helper){
+            assisted=true;
+            if(!helper.gesture)playWalkerGesture(helper,'pickup',Math.atan2(d.x-helper.x,d.z-helper.z));
+          }
           picked.set(id,(picked.get(id)||0)+before-d.stack.n);changed=true;
           const goal={34:'pebbles',37:'fiber',22:'stick',11:'coal'}[id];if(goal)markGoal(goal);
         }
@@ -7178,8 +7377,86 @@ function placeHome(a){
 }
 function setWalkerOrder(a,order){
   a.order=order;a.campGoal=null;a.campLeg=null;a.fire=null;a.fireSeat=null;a.fireStalled=0;
-  a.lootTarget=null;a.lootScan=0;a.danceUntil=0;a.fiveUntil=0;a.waveUntil=0;placeHome(a);
+  a.lootTarget=null;a.lootScan=0;a.gesture=null;placeHome(a);
   a.lagTime=0;a.callCooldown=0;
+}
+const walkerGestures={
+  wave:[2.4,p=>({rightX:-.68,rightZ:2.08+.32*Math.sin(p*7*Math.PI),headZ:-.1})],
+  five:[1.25,p=>({rightX:-1.85-.31*Math.sin(p*Math.PI),rightZ:.28,pitch:.10})],
+  dance:[4,p=>{
+    const beat=Math.sin(p*8*Math.PI);
+    return {step:.4*beat,lift:.065*Math.abs(beat),roll:.10*beat,turn:.32*Math.sin(p*4*Math.PI),
+      leftX:-.7+.32*beat,rightX:-.7-.32*beat,leftZ:-.76+.32*beat,rightZ:.76+.32*beat};
+  }],
+  gift:[2.1,p=>({rightX:-1.28-.92*Math.sin(p*Math.PI)**4,rightZ:.28,headX:.16*Math.sin(p*Math.PI)})],
+  giveBack:[1.2,p=>({rightX:-1.2-.4*Math.cos(p*Math.PI),rightZ:.24,headX:.10})],
+  bandage:[1.6,p=>({leftX:-1.24+.11*Math.sin(p*8*Math.PI),rightX:-1.35-.15*Math.sin(p*8*Math.PI),
+    leftZ:.06,rightZ:-.06,headX:.22,pitch:.12})],
+  point:[1.8,()=>({rightX:-1.57,rightZ:.12,headX:-.10})],
+  lantern:[1.35,()=>({leftX:-1.08,leftZ:-.22,headX:-.09,headZ:.07})],
+  pickup:[.8,()=>({rightX:-.78,rightZ:.18,pitch:.34,lift:-.16,headX:.15})],
+  picnic:[2.4,p=>({rightX:-1.75+.46*Math.cos(p*2*Math.PI),rightZ:.25,headX:.14})],
+  warm:[3.2,p=>({leftX:-1.07,rightX:-1.07,leftZ:.11,rightZ:-.11,headX:.22+.05*Math.sin(p*6*Math.PI)})],
+  call:[1.4,p=>({rightX:-.84,rightZ:1.72+.26*Math.sin(p*5*Math.PI),headX:-.08})],
+  vow:[2.2,()=>({rightX:-1.07,rightZ:-.68,headX:.13})]
+};
+function playWalkerGesture(a,name,bearing){
+  a.gesture={name,bearing,started:state.elapsed};
+}
+function poseWalkerBody(a,dt,ambient,dist){
+  if(!ambient&&a.gesture&&state.elapsed-a.gesture.started>=walkerGestures[a.gesture.name][0])a.gesture=null;
+  const walking=Boolean(!ambient&&(!a.gesture||a.gesture.name==='call')&&moveWalker(a,dt,dist));
+  const gesture=ambient?null:a.gesture;
+  const name=gesture?.name;
+  const animation=walkerGestures[name];
+  const duration=animation?.[0]||1;
+  const progress=gesture?clamp((state.elapsed-gesture.started)/duration,0,1):0;
+  const pose=animation?.[1](progress);
+  const fade=clamp(Math.min(progress*duration/.18,(1-progress)*duration/.24),0,1);
+  const amount=fade*fade*(3-2*fade);
+  const facePlayer=gesture&&name!=='warm'&&name!=='pickup'&&dist>.1;
+  if(gesture?.bearing!=null||facePlayer){
+    const target=gesture.bearing??Math.atan2(player.x-a.x,player.z-a.z);
+    const turn=target-a.heading;
+    a.heading+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*12);
+  }
+  const yaw=a.heading+(pose?.turn||0)*amount;
+  const sit=a.order==='sit'&&name!=='dance'&&name!=='five'?1:0;
+  a.seated??=sit;a.seated+=(sit-a.seated)*Math.min(1,dt*9);
+  a.pace??=0;a.pace+=(Number(walking)-a.pace)*Math.min(1,dt*9);
+  a.stride??=0;a.stride+=dt*8*a.pace;
+  const t=a.phase,step=Math.sin(a.stride)*a.pace,breath=Math.sin(t*2);
+  a.peekLift=-.48*a.seated+.032*Math.abs(step)+(pose?.lift||0)*amount;
+  a.group.rotation.x=.06*a.seated+(pose?.pitch||0)*amount;
+  a.group.rotation.z=.032*step+(pose?.roll||0)*amount;
+  const gaze=name==='point'||name==='warm'?0:dist<6?
+    Math.atan2(player.x-a.x,player.z-a.z)-yaw:.17*Math.sin(t*.58)*(1-a.pace);
+  a.head.rotation.y+=(clamp(Math.atan2(Math.sin(gaze),Math.cos(gaze)),-.64,.64)-a.head.rotation.y)*Math.min(1,dt*8);
+  a.head.rotation.x=.023*breath+(pose?.headX||0)*amount;
+  a.head.rotation.z=.029*Math.sin(t*1.4)+(pose?.headZ||0)*amount;
+  a.legs.forEach((leg,i)=>{
+    const side=i?1:-1;
+    leg.rotation.x=-1.4*a.seated+side*(.46*step+(pose?.step||0)*amount);
+    leg.rotation.z=side*.16*a.seated;
+  });
+  for(const plait of a.orbit){
+    plait.rotation.x=.30+.10*Math.sin(a.stride-.55)*a.pace+.035*breath+(pose?.roll||0)*amount;
+    plait.rotation.z=.05*Math.sin(t*2.4+1.2)+.12*Math.sin(a.stride-.65)*a.pace;
+  }
+  a.group.userData?.mothWings?.forEach((wing,i)=>{
+    const spread=.19+.18*Math.sin(t*4.1)+.24*a.pace;
+    wing.rotation.y=(i?1:-1)*spread;
+  });
+  a.ears.forEach((arm,i)=>{
+    const lamp=arm.userData.lamp;
+    const restX=lamp?-.48+.12*step:-.12-.62*a.seated+(i?-1:1)*.25*step+.018*breath;
+    const restZ=lamp?-.15:(i?1:-1)*(.08-.03*a.pace);
+    const reach=lamp&&name!=='lantern'?.28:1;
+    const x=i?pose?.rightX:pose?.leftX,z=i?pose?.rightZ:pose?.leftZ;
+    arm.rotation.set(restX+((x??restX)-restX)*amount*reach,0,restZ+((z??restZ)-restZ)*amount*reach);
+    if(lamp)lamp.rotation.set(-arm.rotation.x+.04*breath,-arm.rotation.y,-arm.rotation.z,'ZYX');
+  });
+  return yaw;
 }
 function rememberWalker(a){
   a.order||='wander';riddenPlaces.set(a.id,rideSnapshot(a));trySave();
@@ -7466,7 +7743,7 @@ function walkToFire(a,dt){
   if(!f||idAt(f.x,f.y,f.z)!==65){setWalkerOrder(a,'stand');return false}
   const seat=a.fireSeat||=walkerFireSeat(a,f);
   if(seat&&Math.hypot(a.x-seat.x,a.y-seat.y,a.z-seat.z)<.32){
-    a.heading=Math.atan2(f.x-a.x,f.z-a.z);setWalkerOrder(a,'sit');return false;
+    a.heading=Math.atan2(f.x-a.x,f.z-a.z);setWalkerOrder(a,'sit');playWalkerGesture(a,'warm');return false;
   }
   const moving=seat&&guideCampMember(a,seat,0,0,2.8,dt,.18);
   a.fireStalled=moving?0:(a.fireStalled||0)+dt;
@@ -7482,6 +7759,7 @@ function moveWalker(a,dt,dist){
     if(a.lagTime>2&&gap<32&&!a.callCooldown){
       a.callCooldown=9;
       walkerReact(a,'worried',2);
+      playWalkerGesture(a,'call');
       soundFX('walkerCall',a,34);
       notify('Мандрівниця відстала');
     }
@@ -7542,7 +7820,7 @@ function walkerGift(a){
   if(!id)return 'Візьми в руку мак, волошку, ромашку або звичайну квітку.';
   if(id===a.flower)return 'Дякую, така квітка в мене вже є! Можна вибрати іншу.';
   if(!state.creative&&!removeFromBag(String(id),1))return 'Для подарунка потрібна одна квітка з рюкзака.';
-  walkerReact(a,'joy',4,true);a.flower=id;changeWalkerAppearance(a);drawBelt();rememberWalker(a);soundFX('chirp');
+  walkerReact(a,'joy',4,true);a.flower=id;changeWalkerAppearance(a);playWalkerGesture(a,'gift');drawBelt();rememberWalker(a);soundFX('chirp');
   const gain=raiseBond(a,9,'gift');
   return 'Дякую! Заколю її у волосся. Тепер моя прикраса — '+ITEMS[id].name.toLowerCase()+'.'+(gain>0?' · прихильність +'+gain:'');
 }
@@ -7550,21 +7828,22 @@ function walkerUnflower(a){
   if(!a.flower)return 'Волосся в мене й без прикрас вільне.';
   const name=(ITEMS[a.flower]?.name||'квітка').toLowerCase();
   if(insertStack(slots(),newStack(a.flower,1)))return 'Звільни місце в рюкзаку — тоді поверну квітку тобі.';
-  a.flower=0;changeWalkerAppearance(a);drawBelt();rememberWalker(a);soundFX('tap');
+  a.flower=0;changeWalkerAppearance(a);playWalkerGesture(a,'giveBack');drawBelt();rememberWalker(a);soundFX('tap');
   return 'Зняла '+name+' · тримай, нехай не пропадає.';
 }
-function walkerBandage(){
+function walkerBandage(a){
   const heal=Math.min(4,healthMax()-state.hp);
   if(heal<=0)return 'Ти вже маєш повне здоров’я. Вовна залишилася в рюкзаку.';
   if(!state.creative&&!removeFromBag('259',1))return 'На пов’язку потрібна одна вовна. Її можна знайти у вівці.';
-  state.hp+=heal;drawBelt();updateHud();trySave();soundFX('tap');
+  state.hp+=heal;playWalkerGesture(a,'bandage');drawBelt();updateHud();trySave();soundFX('tap');
   return 'Пов’язка готова. Здоров’я +'+heal+' · '+state.hp+'/'+healthMax()+'.';
 }
-function walkerBearing(){
+function walkerBearing(a){
   const pin=state.waypoint;
   if(!pin)return 'Відкрий карту (M) і вибери мітку. Тоді я підкажу напрямок.';
   const dx=pin.x-player.x,dz=pin.z-player.z,dist=Math.round(Math.hypot(dx,dz));
   if(dist<=2)return 'Ми вже біля твоєї мітки.';
+  playWalkerGesture(a,'point',Math.atan2(pin.x-a.x,pin.z-a.z));
   const octant=(Math.round(Math.atan2(dx,-dz)*4/Math.PI)+8)%8;
   const direction=['північ','північний схід','схід','південний схід','південь','південний захід','захід','північний захід'][octant];
   return 'До твоєї мітки '+dist+' бл. Рушай на '+direction+'.';
@@ -7575,13 +7854,13 @@ function walkerPicnic(a){
   if(!state.creative){let needed=2;for(const id of berries)if(needed)needed-=removeFromBag(String(id),needed)}
   state.hunger=Math.min(20,state.hunger+3);a.hp=Math.min(SPECIES.kindWalker.hp,a.hp+3);
   walkerReact(a,'cozy',4);const gain=raiseBond(a,6,'picnic');
-  setWalkerOrder(a,'sit');rememberWalker(a);drawBelt();updateHud();closeSheet();soundFX('chirp');
+  setWalkerOrder(a,'sit');playWalkerGesture(a,'picnic');rememberWalker(a);drawBelt();updateHud();closeSheet();soundFX('chirp');
   notify('Спільний привал · мандрівниця сіла поруч'+(gain>0?' · прихильність +'+gain:''));
 }
-function walkerRuin(){
+function walkerRuin(a){
   const site=nearestWalkerRuin(player.x,player.z);
   if(!site)return 'У межах 96 блоків я не знаю руїн. Спробуймо з іншого місця.';
-  state.waypoint={x:site.x,z:site.z};updateHud();trySave();
+  state.waypoint={x:site.x,z:site.z};playWalkerGesture(a,'point',Math.atan2(site.x-a.x,site.z-a.z));updateHud();trySave();
   return 'Позначила руїни на карті. X '+site.x+', Z '+site.z+' · '+Math.round(Math.hypot(site.x-player.x,site.z-player.z))+' бл.';
 }
 function walkerReplyTo(a,topic){
@@ -7606,7 +7885,7 @@ function walkerReplyTo(a,topic){
   }
   if(state.hp<healthMax())return 'Бачу, ти поранився. Якщо маєш вовну, я можу тебе перев’язати.';
   if(state.hunger<14)return 'Візьмімо ягоди на привал. Підійдуть навіть дві різні.';
-  if(state.waypoint)return walkerBearing();
+  if(state.waypoint)return walkerBearing(a);
   return 'Позначмо на карті місце, куди хочемо повернутися. Я запам’ятаю напрямок.';
 }
 function walkerAction(a,button){
@@ -7631,11 +7910,11 @@ function walkerAction(a,button){
       return 'Так! Мені добре з тобою. Тепер ми пара.';
     case 'marry':
       if(!a.partner||a.married)return;
-      walkerReact(a,'joy',5,true);a.married=true;a.vowUntil=state.elapsed+2.2;
-      changeWalkerAppearance(a);rememberWalker(a);soundFX('chirp');
+      walkerReact(a,'joy',5,true);a.married=true;
+      changeWalkerAppearance(a);playWalkerGesture(a,'vow');rememberWalker(a);soundFX('chirp');
       return 'Так, я згодна! Бачиш обручку? Вона нагадуватиме мені про цей день.';
     case 'lantern':
-      a.lantern=!a.lantern;changeWalkerAppearance(a);rememberWalker(a);
+      a.lantern=!a.lantern;changeWalkerAppearance(a);playWalkerGesture(a,'lantern');rememberWalker(a);
       return a.lantern?'Ось і світло. У шахті тримайся ближче.':'Загасила ліхтар.';
     case 'walk':{
       walkerReact(a,'smile',3);setWalkerOrder(a,'follow');const gain=raiseBond(a,4,'walk');rememberWalker(a);closeSheet();
@@ -7644,9 +7923,9 @@ function walkerAction(a,button){
     case 'flower':return walkerGift(a);
     case 'unflower':return walkerUnflower(a);
     case 'picnic':return walkerPicnic(a);
-    case 'ruin':return walkerRuin();
-    case 'bearing':return walkerBearing();
-    case 'aid':return walkerBandage();
+    case 'ruin':return walkerRuin(a);
+    case 'bearing':return walkerBearing(a);
+    case 'aid':return walkerBandage(a);
     case 'gather':
       a.gather=!a.gather;a.lootTarget=null;a.lootScan=0;button.setAttribute('aria-pressed',String(a.gather));rememberWalker(a);
       return a.gather?'Збиратиму предмети у твій рюкзак, коли йтиму за тобою в режимі виживання.':'Добре, залишатиму знахідки на землі.';
@@ -7659,11 +7938,11 @@ function walkerAction(a,button){
     }
     case 'five':case 'dance':case 'wave':{
       if(button.dataset.social==='five'&&Math.hypot(a.x-player.x,a.y-player.feet,a.z-player.z)>2.6)return 'Підійди на крок ближче, щоб ми могли дати п’ять.';
-      a.fiveUntil=0;a.danceUntil=0;a.waveUntil=0;
-      const action=button.dataset.social;let gain=0,label='';
-      if(action==='five'){a.fiveUntil=state.elapsed+1.25;if(!selectedItem())swing=.78;soundFX('tap');gain=raiseBond(a,3,'five');label='П’ятя!'}
-      if(action==='dance'){a.danceUntil=state.elapsed+4;soundFX('spell');gain=raiseBond(a,5,'dance');label='Вона кружляє у танці'}
-      if(action==='wave'){a.waveUntil=state.elapsed+2.4;soundFX('chirp');gain=raiseBond(a,2,'wave');label='Вона помахала тобі рукою'}
+      playWalkerGesture(a,action);
+      let gain=0,label='';
+      if(action==='five'){if(!selectedItem())swing=.78;soundFX('tap');gain=raiseBond(a,3,'five');label='П’ятя!'}
+      if(action==='dance'){soundFX('spell');gain=raiseBond(a,5,'dance');label='Вона кружляє у танці'}
+      if(action==='wave'){soundFX('chirp');gain=raiseBond(a,2,'wave');label='Вона помахала тобі рукою'}
       walkerReact(a,action==='dance'?'joy':action==='five'?'playful':'smile',action==='dance'?4:1.6);
       closeSheet();bondNote(a,gain,label);return;
     }
@@ -7827,7 +8106,7 @@ function openWalker(a){
     '<button type="button" class="ghost walker-romance" data-social="pair">Запропонувати зустрічатися</button><button type="button" class="ghost walker-romance" data-social="marry" hidden>Одружитися</button></section>'+
     page('trail')+orderButtons(['sit','wander'],'Як ідемо?')+
     '<fieldset class="walker-controls"><legend>Допомога в дорозі</legend>'+actions(trail)+'</fieldset></section>'+
-    page('closet')+'<div class="walker-closet"><p class="walker-wearing">Зараз на мені · <b id="walkerLook"></b></p><fieldset class="walker-controls"><legend>Повсякденні та пригодницькі</legend>'+outfits('day')+'</fieldset>'+
+    page('closet')+'<div class="walker-closet"><p class="walker-wearing">Зараз на мені · <b id="walkerLook"></b></p><fieldset class="walker-controls"><legend>Костюми</legend>'+outfits('costume')+'</fieldset><fieldset class="walker-controls"><legend>Повсякденні та пригодницькі</legend>'+outfits('day')+'</fieldset>'+
     '<fieldset class="walker-controls"><legend>Пляжні</legend>'+outfits('beach')+'</fieldset><fieldset class="walker-controls"><legend>Для сну</legend>'+outfits('sleep')+'</fieldset><fieldset class="walker-controls"><legend>Білизна</legend>'+outfits('base')+'</fieldset><fieldset class="walker-controls"><legend>Без вбрання</legend>'+outfits('undress')+'</fieldset>'+'</div></section></div></div>');
   const panel=$('sheetBody').querySelector('.walker-panel');
   const tabList=[...panel.querySelectorAll('[role=tab]')];

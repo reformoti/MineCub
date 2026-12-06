@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {game,html}=require('./helpers.js');
+const {game,html,three}=require('./helpers.js');
 
 test('the bedroll collides with the shape it is drawn with',()=>{
   const model=/registerModel\(67,\[part\(([^)]*)\)\]\)/.exec(game);
@@ -326,26 +326,58 @@ test('the caravan is written into the journal, the goals and the help',()=>{
   assert.match(game,/bray:\[286,120,\.34,'sawtooth'\],knock:\[118,58,\.17,'triangle'\],pinata:\[720,180,\.16,'square'\]/);
 });
 
-test('the wanderer is built as a woman: shoulders, bust, cinched waist and hips',()=>{
-  const rig=/function mintWanderer\(P,joint,group,head,legs,arms,look,flower,orbit\)\{/.exec(game);
-  assert.ok(rig,'the rig has to receive the orbit array so her plait can hang on it');
-  assert.match(game,/const contour=\(w,h,d,x,y,z,c,parent=group\)=>\{[\s\S]*?P\(w\*\.59,h,d,x,y,z,c,'plain',parent\);\s*\n\s*return middle;/,
-    'every body slice is an oval of three nested boxes, so the silhouette has no flat slab sides');
-  const start=game.indexOf('const torso=contour('),stop=game.indexOf('// Hair:',start);
-  assert.ok(start>0&&stop>start,'the torso is drawn from contour slices before the hair');
-  const slices=[...game.slice(start,stop).matchAll(/contour\(([\d.]+),([\d.]+),[\d.]+,[\d.,-]+,([\d.-]+),[\d.,-]+,/g)]
-    .map(m=>({w:Number(m[1]),h:Number(m[2]),y:Number(m[3])})).filter(s=>s.y>.7);
-  const band=(lo,hi)=>slices.filter(s=>s.y>=lo&&s.y<hi).map(s=>s.w);
-  const chest=band(1.25,9),waist=band(.95,1.25),hip=band(.7,.95);
-  assert.ok(chest.length&&waist.length&&hip.length,'chest, waist and hip slices all exist ('+chest.length+'/'+waist.length+'/'+hip.length+')');
-  assert.ok(Math.max(...waist)<Math.max(...chest)&&Math.max(...waist)<Math.max(...hip),
-    'the waist is the narrowest line of the body ('+Math.max(...waist)+' < '+Math.max(...chest)+' / '+Math.max(...hip)+')');
-  const torso=/const torso=contour\(([\d.]+),([\d.]+),/.exec(game);
-  assert.ok(Number(torso[2])<.30,'the chest is short so the waist can show through (got '+torso[2]+')');
-  assert.match(game,/contour\(\.249,\.158,\.245,side\*\.109,1\.303,\.129,fabric\)/,
-    'the bust is pushed forward off the chest plane instead of sitting flat on it');
-  assert.match(game,/const arm=joint\(group,side\*\.285,1\.39,0\)/,'shoulders sit narrower than the hips');
-  assert.match(game,/const leg=joint\(group,side\*\.127,\.80,0\)/,'the stance is a little wider than the waist');
+test('the wanderer torso tapers from the shoulders through the rib cage to the waist',()=>{
+  const {createContext,runInContext}=require('node:vm');
+  const context=createContext({});
+  runInContext(three,context);
+  const profileCode=game.slice(game.indexOf('function walkerProfileGeometry('),game.indexOf('function mintWanderer('));
+  const profiles=runInContext(profileCode+'\nwalkerProfiles',context);
+  for(const geometry of Object.values(profiles)){
+    geometry.computeBoundingBox();
+    assert.ok(geometry.attributes.position.count>32&&geometry.index.count>0);
+    assert.ok(geometry.attributes.normal.array.every(Number.isFinite),'both renderers need valid normals');
+  }
+  const {walkerRibs:ribs,walkerWaist:waist,walkerHips:hips,walkerCoralTop:coral}=profiles;
+  assert.ok(waist.boundingBox.max.x<ribs.boundingBox.max.x&&waist.boundingBox.max.x<hips.boundingBox.max.x);
+  assert.equal(waist.boundingBox.max.y,ribs.boundingBox.min.y,'the waist and ribs meet at the same ring');
+  assert.ok(hips.boundingBox.max.y>waist.boundingBox.min.y,'the waist overlaps the hips');
+  const ring=ribs.attributes.position.array.slice(0,16*3);
+  assert.ok(ring.filter((value,i)=>i%3===2&&value===ribs.attributes.position.array[2]).length===1,
+    'the profile curves away from the center of the front panel');
+  assert.ok(coral.boundingBox.max.z>ribs.boundingBox.max.z,'coral fabric fits over the front of the rib cage');
+  assert.match(game,/batchWithRoom\(p.shape\|\|p.skin\)/);
+  assert.match(game,/if\(p.shape\)this.modelPart\(/);
+});
+
+test('the eleven new outfits build distinct rigs without shifting the original wardrobe IDs',()=>{
+  const {createContext,runInContext}=require('node:vm');
+  const context=createContext({});
+  runInContext(three,context);
+  const rigCode=game.slice(game.indexOf('const walkerOutfits='),game.indexOf('function detailedHuman('));
+  const {outfits,build}=runInContext(rigCode+`
+    function build(look){
+      const group=new THREE.Group(),parts=[];
+      const joint=(parent,x,y,z)=>{
+        const node=new THREE.Group();node.position.set(x,y,z);parent.add(node);return node;
+      };
+      const box=(w,h,d,x,y,z,color,skin,parent=group,shape)=>{
+        const node=new THREE.Object3D();node.position.set(x,y,z);node.scale.set(w,h,d);parent.add(node);
+        if(shape&&!walkerProfiles[shape])throw Error('Unknown profile: '+shape);
+        parts.push([w,h,d,x,y,z,shape]);return node;
+      };
+      mintWanderer(box,joint,group,joint(group,0,0,0),[],[],look,0,[]);
+      return {parts,wings:group.userData.mothWings?.length||0};
+    }
+    ({outfits:walkerOutfits,build})
+  `,context);
+  assert.equal(outfits[20].style,'bare');
+  const additions=outfits.slice(21);
+  assert.equal(additions.length,11);
+  assert.deepEqual(Array.from(additions.slice(0,4),look=>look.style),['bunny','moth','swordswoman','summer']);
+  const rigs=Array.from(additions,(_,i)=>build(i+21));
+  assert.equal(rigs[1].wings,2);
+  assert.equal(new Set(rigs.map(rig=>JSON.stringify(rig.parts))).size,additions.length);
+  assert.match(game,/outfits\('costume'\)/);
 });
 
 test('she can be dressed in nothing but her own skin, and the shape holds',()=>{
@@ -353,7 +385,7 @@ test('she can be dressed in nothing but her own skin, and the shape holds',()=>{
     'the bare entry carries skin colours, so any leftover garment reference still renders as skin');
   assert.match(game,/const style=outfit\.style,base=style==='base',nightdress=style==='lavender',bare=style==='bare';/);
   assert.match(game,/const bareLeg=beach\|\|surf\|\|coast\|\|base\|\|nightdress\|\|bare;/,'bare look means bare legs too');
-  assert.match(game,/if\(!bare\)P\(\.46,\.045,\.344,0,\.965,-\.01,/,'no belt is left riding on her hips');
+  assert.match(game,/if\(!bare\)bevel\(\.431,\.045,\.965,/,'no belt is left riding on her hips');
   assert.match(game,/if\(bareLeg&&!base&&!nightdress&&!bare\)P\(\.172,\.033,\.078/,'and no ankle strap');
   assert.match(game,/const shoe=bare\?light:/,'her feet stay skin, not sandals');
   assert.match(game,/<legend>Без вбрання<\/legend>'\+outfits\('undress'\)/,'the closet is where the look is offered');
@@ -370,17 +402,43 @@ test('her face and hair read as a person rather than a sack',()=>{
   assert.match(game,/if\(forest\|\|star\)H\(\.42,\.14,\.38,0,\.185,-\.016,shine\);/,'a hat pushes the crown down instead of sitting inside it');
 });
 
-test('she moves like her model: plait, hips and a seated rest',()=>{
-  const walker=/else if\(sp==='kindWalker'\)\{[\s\S]*?\n    \}/.exec(game)[0];
-  assert.match(walker,/for\(const plait of a\.orbit\)\{/,
-    'the plait keeps moving a beat after the body stops');
-  assert.match(walker,/a\.group\.rotation\.z=dancing\?\.085\*beat:walking\?\.032\*Math\.sin\(t\*7\):0/,
-    'her hips sway on the stride and the dance overrides it');
-  assert.match(walker,/leg\.rotation\.z=\(i\?1:-1\)\*\.16\*a\.seated/,'she closes her knees when she sits');
-  assert.match(walker,/const rest=-\.12-\.62\*a\.seated;[\s\S]*?arm\.rotation\.x=walking\?\(i\?-1:1\)\*\.25\*Math\.sin\(t\*7\)\*\(1-a\.seated\):rest/);
+test('the wanderer blends walking, seated motion and action-specific gestures',()=>{
+  const {runInNewContext}=require('node:vm');
+  const start=game.indexOf('const walkerGestures='),end=game.indexOf('function rememberWalker(',start);
+  const state={elapsed:0},player={x:0,z:4};
+  let steps=0;
+  const {playWalkerGesture,poseWalkerBody}=runInNewContext(
+    game.slice(start,end)+'\n({playWalkerGesture,poseWalkerBody})',{
+      state,player,moveWalker:actor=>{steps++;return actor.order==='follow'},clamp:(x,lo,hi)=>Math.min(hi,Math.max(lo,x))
+    });
+  const joint=()=>({userData:{},rotation:{x:0,y:0,z:0,set(x,y,z){Object.assign(this,{x,y,z})}}});
+  const walker={x:0,z:0,heading:0,phase:.7,order:'follow',group:joint(),head:joint(),
+    legs:[joint(),joint()],ears:[joint(),joint()],orbit:[joint()]};
+  poseWalkerBody(walker,.12,false,4);
+  assert.equal(steps,1);
+  assert.ok(walker.peekLift>.02,'the stride lifts the body');
+  assert.ok(walker.ears[0].rotation.z<-.04&&walker.ears[1].rotation.z>.04,'the arms hang slightly outward');
+  assert.ok(walker.legs[0].rotation.x<-.1&&walker.legs[1].rotation.x>.1);
+  assert.ok(walker.orbit[0].rotation.x>.30);
+  playWalkerGesture(walker,'wave');
+  state.elapsed=.6;poseWalkerBody(walker,.12,false,4);
+  assert.ok(walker.ears[1].rotation.z>1.6,'the wave raises and sweeps one arm');
+  assert.equal(steps,1,'the wanderer pauses for the wave');
+  playWalkerGesture(walker,'five');
+  state.elapsed=1;poseWalkerBody(walker,.12,false,4);
+  assert.ok(walker.ears[1].rotation.x<-1.8&&walker.ears[1].rotation.z<.4,'the high five reaches forward');
+  playWalkerGesture(walker,'pickup');
+  state.elapsed=1.3;poseWalkerBody(walker,.12,false,4);
+  assert.ok(walker.peekLift<-.1&&walker.group.rotation.x>.3,'picking something up lowers the pose');
+  playWalkerGesture(walker,'point',Math.PI/2);
+  state.elapsed=1.7;poseWalkerBody(walker,.12,false,4);
+  assert.ok(Math.abs(walker.heading-Math.PI/2)<.01&&walker.ears[1].rotation.x<-1.4,
+    'pointing turns towards the map marker even with the player ahead');
+  walker.order='sit';
+  state.elapsed=3.2;poseWalkerBody(walker,.12,false,4);
+  assert.equal(walker.gesture,null);
+  assert.ok(walker.peekLift<-.4&&walker.legs.every(leg=>leg.rotation.x<-1.3),'the pose returns to a seated rest');
   assert.match(game,/const blink=clamp\(Math\.abs\(\(t%4\.2\)-2\.1\)\*11,\.07,1\);/,'she still blinks');
-  assert.match(walker,/walking\?\.032\*Math\.abs\(Math\.sin\(t\*7\)\):0/,'each step bounces the whole body upward');
-  assert.match(walker,/arm\.rotation\.z=\(i\?1:-1\)\*\(walking\?\.05:\.08\)/,'her arms hang slightly outward instead of frozen straight down');
 });
 
 test('the conversation sheet groups her actions and says what is missing',()=>{
@@ -511,7 +569,7 @@ test('a following wanderer gives a nearby positional call after falling behind',
   const source=/function moveWalker\([^]*?\n\}/.exec(game)[0];
   const calls=[];
   const move=runInNewContext(source+'\nmoveWalker',{
-    player:{feet:0},state:{creative:true},walkerReact:()=>{},notify:()=>{},
+    player:{feet:0},state:{creative:true},walkerReact:()=>{},playWalkerGesture:()=>{},notify:()=>{},
     soundFX:(name,actor)=>calls.push([name,actor]),guideCampMember:()=>true
   });
   const walker={order:'follow',y:0};
