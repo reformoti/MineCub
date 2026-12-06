@@ -79,6 +79,7 @@ body:not([data-view=game]) #damageFlash{display:none}
 .factory-scene #hud,.factory-scene #toast,.factory-scene #damageFlash{visibility:hidden}
 #tomatoFlash:not([hidden]){position:fixed;inset:0;z-index:900;display:grid;place-items:center;background:#100e0c;pointer-events:none}
 #tomatoFlash img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.watcher-film #hud,.watcher-film #toast{visibility:hidden}
 </style>
 <style>.toggle-line input{appearance:none;width:42px;height:24px;border:1px solid #8eab98;border-radius:12px;cursor:pointer;background:radial-gradient(circle at 10px 50%,#eef1de 0 7px,transparent 8px),#384a41}.toggle-line input:checked{background:radial-gradient(circle at 30px 50%,#eff9da 0 7px,transparent 8px),#547d49}button[data-order]{margin:5px;min-height:42px}button[data-order][aria-pressed=true]{outline:2px solid #9ad5a0}</style><style>.walker-wardrobe{margin:16px 0 4px;border:1px solid #68786b;border-radius:8px;padding:9px}.walker-wardrobe legend{padding:0 6px}.walker-wardrobe button{min-height:42px;margin:3px}.walker-wardrobe [aria-pressed=true]{outline:2px solid #a5d8ad}</style><style>
 #sheet.walker-sheet{width:min(845px,100%);background:#152a2a;border-color:#778b7a}
@@ -128,7 +129,8 @@ body:not([data-view=game]) #damageFlash{display:none}
 </style></head>
 <body data-view="menu">
 <canvas id="world" aria-label="Тривимірний блоковий світ"></canvas>
-<img id="watcherShot" src="images/watcher-scare.png" alt="" hidden style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:16;pointer-events:none;background:#000">
+<div id="watcherBlackout" hidden style="position:fixed;inset:0;z-index:16;background:#000;pointer-events:none"></div>
+<img id="watcherShot" src="images/watcher-scare.png" alt="" hidden style="position:fixed;inset:0;width:100%;height:100%;object-fit:contain;z-index:16;pointer-events:none;background:#000">
 <p id="watcherStand" hidden role="status" style="position:fixed;bottom:17%;left:50%;transform:translateX(-50%);z-index:15;background:#211f1bdf;color:white;padding:9px 14px;pointer-events:none">Пробіл або кнопка стрибка — встати</p>
 <div id="menu" class="menu-screen">
   <header class="menu-top"><div class="worldmark"><i data-icon="terrain"></i><span id="menuBiome">Долина</span></div><div class="menu-tools"><button class="ghost sound" type="button" title="Увімкнути або вимкнути звуки"></button><button id="menuSettings" class="gear-button" aria-label="Налаштування" title="Налаштування"><i data-icon="gear"></i></button></div></header>
@@ -2496,7 +2498,7 @@ class CanvasWorldView{
     for(const a of filmActors()){
       if(Math.abs(a.x-camera.x)>42||Math.abs(a.z-camera.z)>42)continue;
       const center=this.projected(a.x,a.y+SPECIES[a.species].h*a.scale*.5,a.z);
-      if(!center||center[0]<-70||center[0]>this.w+70||center[1]<-80||center[1]>this.h+80)continue;
+      if((!scareSeat||a.id!==scareSeat.id)&&(!center||center[0]<-70||center[0]>this.w+70||center[1]<-80||center[1]>this.h+80))continue;
       for(const p of a.parts){
         if(p.skin==='campChildFace'&&!skins.campChildFace.map)continue;
         const col=this.palette.copy(p.color);if(state.nausea>0&&view==='game')col.offsetHSL(.28*Math.sin(state.elapsed*1.5+a.x),.24,0);if(a.glow)col.lerp(echoWhite,a.glow);if(a.flash>0)col.lerp(paleColor,.7);else if(a.chill>0)col.lerp(iceColor,.48);
@@ -3009,7 +3011,7 @@ function generateChunk(c){
 function removeMeshes(c){for(const m of c.meshes){scene.remove(m);m.geometry.dispose()}c.meshes.length=0}
 let meshJob=null,meshOwner=null;
 function clearWorld(){
-  stopTomatoFlash();$('deathSound').pause();closeAppleEnding();endFactoryFilm();clearCrabEncounter();$('deathScreen').hidden=true;stopComboCraft();basketScanAt=0;basketLight.intensity=0;
+  clearWatcherScare();stopTomatoFlash();$('deathSound').pause();closeAppleEnding();endFactoryFilm();clearCrabEncounter();$('deathScreen').hidden=true;stopComboCraft();basketScanAt=0;basketLight.intensity=0;
   nearbyFootfall=null;landmarkAudioClock=0;
   meshJob=null;meshOwner=null;
   for(const c of chunks.values())removeMeshes(c);
@@ -3584,17 +3586,24 @@ function finishFlight(){
   else spawn();
   state.flying=false;showSecret('flight');trySave();
 }
+const WATCHER_PULL=4,WATCHER_BLACK=.24,WATCHER_IMAGE_MIN=.85;
 let scareSeat=null,scarePuddle=null;
 function startWatcherScare(a){
- if(scareSeat||ride||redRide||wolf||state.flying||!player.onGround||view!=='game')return;
- scareSeat={id:a.id,started:performance.now(),from:camera.position.clone(),
-   face:new THREE.Vector3(a.x,a.y+5.89*a.scale,a.z),heading:a.heading,finished:false};
+ if(scareSeat||ride||redRide||wolf||state.flying||hareFilm||factoryFilm||crabEncounter?.stage==='dance'||!player.onGround||view!=='game')return;
+ const from=camera.position.clone(),heading=Math.atan2(from.x-a.x,from.z-a.z);
+ const front=new THREE.Vector3(Math.sin(heading),0,Math.cos(heading));
+ const face=new THREE.Vector3(a.x,a.y+5.89*a.scale,a.z).addScaledVector(front,.34*a.scale);
+ const close=face.clone().addScaledVector(front,.27*a.scale);
+ const cue={id:a.id,started:performance.now(),time:0,from,face,close,rotation:camera.quaternion.clone(),finished:false,silent:false};
+ scareSeat=cue;
+ a.heading=a.group.rotation.y=heading;
  scarePuddle={...modelAnimal('scarePuddle'),species:'scarePuddle',x:player.x,y:player.feet,z:player.z,scale:1};
  scarePuddle.group.position.set(player.x,player.feet+.027,player.z);
- $('watcherShot').hidden=true;$('watcherStand').hidden=true;
- keys.clear();stopDig();player.vy=0;
- scareSeat.clip=gameClip('krem',.48,()=>soundFX('watcher'));
- const cue=scareSeat;cue.timeout=setTimeout(()=>cue.clip?.pause(),4000);
+ $('watcherShot').hidden=true;$('watcherBlackout').hidden=true;$('watcherStand').hidden=true;
+ document.body.classList.add('watcher-film');keys.clear();stopDig();resetLook();player.vy=0;
+ repeatingFire=false;stopLaser();selection.visible=false;animalBatches();
+ cue.clip=gameClip('krem',.96,()=>{cue.silent=true;soundFX('watcher')});
+ if(!cue.clip)cue.silent=true;
 }
 function clearWatcherScare(consume=false){
  if(!scareSeat)return false;
@@ -3602,16 +3611,32 @@ function clearWatcherScare(consume=false){
    absentUntil.set(scareSeat.id,Number.MAX_SAFE_INTEGER);
    animals=animals.filter(a=>a.id!==scareSeat.id);
  }
- clearTimeout(scareSeat.timeout);scareSeat.clip?.pause();
- scareSeat=null;scarePuddle=null;$('watcherShot').hidden=true;$('watcherStand').hidden=true;
+ scareSeat.clip?.pause();
+ scareSeat=null;scarePuddle=null;
+ document.body.classList.remove('watcher-film');
+ $('watcherShot').hidden=true;$('watcherBlackout').hidden=true;$('watcherStand').hidden=true;
  if(consume){updateCamera();animalBatches();trySave()}
  return true;
 }
-function tickWatcherScare(){
- if(!scareSeat||scareSeat.finished)return;
- const time=performance.now()-scareSeat.started,shot=$('watcherShot');
- shot.hidden=time<280||time>=4000;shot.style.filter=time<760?'brightness(0)':'';
- if(time>=4000){scareSeat.finished=true;scareSeat.clip?.pause();$('watcherStand').hidden=false}
+function tickWatcherScare(now=performance.now()){
+ const cue=scareSeat;
+ if(!cue||cue.finished)return;
+ const elapsed=(now-cue.started)/1000,clip=cue.clip;
+ if(cue.silent)cue.time=elapsed;
+ else if(clip.ended)cue.time=Math.max(cue.time,clip.currentTime)+(now-(cue.lastFrame??now))/1000;
+ else if(clip.currentTime>0)cue.time=Math.max(cue.time,clip.currentTime);
+ else if(elapsed>1.5)cue.time=elapsed;
+ cue.lastFrame=now;
+ if(cue.time>=WATCHER_PULL)cue.blackAt??=now;
+ if(cue.blackAt!=null&&now-cue.blackAt>=WATCHER_BLACK*1000)cue.imageAt??=now;
+ const stalled=clip?.currentTime===0&&elapsed>Math.max(6,clip.duration||0)+1.5;
+ const ended=(cue.silent||clip.ended||stalled)&&cue.imageAt!=null&&now-cue.imageAt>=WATCHER_IMAGE_MIN*1000;
+ const shot=$('watcherShot'),black=$('watcherBlackout');
+ shot.hidden=ended||cue.imageAt==null;
+ black.hidden=ended||cue.blackAt==null||cue.imageAt!=null;
+ if(ended){
+   cue.finished=true;document.body.classList.remove('watcher-film');$('watcherStand').hidden=false;
+ }
 }
 let hareFilm=null,filmBirdSequence=0;
 let crabEncounter=null,crabSequence=0;
@@ -5766,12 +5791,12 @@ function gradeFor(light,vivid){
   brightMaterial.uniforms.knee.value=.3;
 }
 function paintWorld(dt){
-  if(renderer.software||shaderMode==='off'){renderer.clear();renderer.render(scene,camera);if(view==='game'&&!hareFilm&&!wolf&&!factoryFilm)renderHeld(dt);return}
+  if(renderer.software||shaderMode==='off'){renderer.clear();renderer.render(scene,camera);if(view==='game'&&!hareFilm&&!wolf&&!factoryFilm&&(!scareSeat||scareSeat.finished))renderHeld(dt);return}
   sizePost();
   const vivid=shaderMode==='vivid',u=gradeMaterial.uniforms;
   gradeFor(skyUniforms.light.value,vivid);u.time.value=(u.time.value+dt)%1000;
   renderer.setRenderTarget(sceneTarget);renderer.clear();renderer.render(scene,camera);
-  if(view==='game'&&!hareFilm&&!wolf&&!factoryFilm)renderHeld(dt);
+  if(view==='game'&&!hareFilm&&!wolf&&!factoryFilm&&(!scareSeat||scareSeat.finished))renderHeld(dt);
   if(vivid){
     postQuad.material=brightMaterial;brightMaterial.uniforms.tSrc.value=sceneTarget.texture;
     renderer.setRenderTarget(glowA);renderer.render(postScene,postCam);
@@ -5958,10 +5983,10 @@ function applyLook(dt){
 }
 function updateCamera(){
   if(scareSeat&&!scareSeat.finished&&view==='game'){
-    const {from,face,heading,started}=scareSeat;
-    const pull=clamp((performance.now()-started)/280,0,1);
-    camera.position.copy(face);camera.position.x+=Math.sin(heading)*1.05;camera.position.z+=Math.cos(heading)*1.05;
-    camera.position.lerp(from,(1-pull)**3);camera.lookAt(face);return;
+    const {from,face,close,rotation,time}=scareSeat,aimTime=.84;
+    const aim=clamp(time/aimTime,0,1),pull=clamp((time-aimTime)/(WATCHER_PULL-aimTime),0,1);
+    camera.position.copy(from).lerp(close,pull*pull*(3-2*pull));
+    camera.lookAt(face);camera.quaternion.slerp(rotation,1-aim*aim*(3-2*aim));return;
   }
   camera.position.set(player.x,player.feet+(scareSeat?.72:eye)-cameraRise,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
   if(wolf&&view==='game'){
@@ -6340,8 +6365,8 @@ function setView(value){
     if(!crabEncounter.silent)crabEncounter.clip?.play().catch(()=>{if(crabEncounter)crabEncounter.silent=true});
   }
   if(value!=='dialog')stopComboCraft();
-  if(value!=='game'&&scareSeat){$('watcherShot').hidden=true;$('watcherStand').hidden=true}
-  else if(scareSeat){$('watcherStand').hidden=!scareSeat.finished;tickWatcherScare()}
+  if(value!=='game'&&scareSeat){$('watcherShot').hidden=true;$('watcherBlackout').hidden=true;$('watcherStand').hidden=true}
+  else if(scareSeat)$('watcherStand').hidden=!scareSeat.finished;
   walkerConversation=null;
   canvas.style.filter='';
   if(value!=='game'){walkerLight.intensity=0;camera.fov=70;camera.updateProjectionMatrix();endHareFilm();closeSecret();jumpChain=0}
@@ -6360,7 +6385,7 @@ function play(){
   }
 }
 function pause(){
-  if(factoryFilm)return;
+  if(factoryFilm||scareSeat&&!scareSeat.finished)return;
   if(view==='dialog'&&dialogType==='inventory')settleGrid();
   frozenMenu=true;setView('menu');unlock();dialogType='';trySave();updateMenu();
 }
@@ -9204,6 +9229,11 @@ function frame(now){
   last=now;
   if(view==='death'||view==='appleending')return;
   if(factoryFilm){tickFactoryFilm(dt);lightWorld();paintWorld(dt);return}
+  if(view==='game'&&scareSeat&&!scareSeat.finished){
+    tickWatcherScare(now);updateCamera();
+    if(scareSeat.time<WATCHER_PULL||scareSeat.finished){lightWorld();paintWorld(dt)}
+    return;
+  }
   if(secret){
     secret.age+=fuseStep;
     if(secret.kind==='wolf')$('secretScreen').style.opacity=String(Math.max(0,1-secret.age/3));
@@ -9223,7 +9253,7 @@ function frame(now){
   if(view==='game'&&hareFilm){tickHareFilm(dt);lightWorld();paintWorld(dt);return}
   if(view==='game'&&crabEncounter?.stage==='dance'){tickCrabFilm();lightWorld();paintWorld(dt);return}
   if(view==='game'){
-    tickWatcherScare();applyLook(dt);cameraRise*=Math.exp(-dt*16);const prevX=player.x,prevZ=player.z;
+    applyLook(dt);cameraRise*=Math.exp(-dt*16);const prevX=player.x,prevZ=player.z;
     const steps=Math.max(1,Math.ceil(dt/.02));for(let i=0;i<steps&&!state.death;i++)physics(dt/steps);
     if(state.death)return;checkCrabStep();if(crabEncounter?.stage==='dance')return;
     updateCamera();movementSounds(Math.hypot(player.x-prevX,player.z-prevZ),dt);state.elapsed+=dt;networkTick(dt);liveSurvival(dt);if(state.death)return;tickCrabSwarm(dt);if(state.death)return;if(repeatingFire){if(wolf)useRanged(108,wolf.group.userData.muzzle);else if(GUNS[selectedItem()?.id]?.auto)useRanged(selectedItem().id)}moveAnimals(dt,false,fuseStep);
