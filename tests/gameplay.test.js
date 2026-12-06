@@ -359,7 +359,7 @@ test('the eleven new outfits build distinct rigs without shifting the original w
       w>.18&&w<.21&&h>.09&&h<.19&&d===.05&&Math.abs(x)>.09&&y>1.25&&y<1.35&&z>.17),
     false,'look '+look+' has no protruding front panels');
   }
-  for(const look of [1,2,5,19]){
+  for(const look of [1,2,5,19,22]){
     const legs=rigs[look].legColors;
     assert.equal(legs.length,2);
     assert.ok(legs.every(leg=>leg.slice(0,6).every(color=>color===outfits[look].bottom)),
@@ -369,7 +369,7 @@ test('the eleven new outfits build distinct rigs without shifting the original w
   assert.equal(additions.length,11);
   assert.deepEqual(Array.from(additions.slice(0,4),look=>look.style),['bunny','moth','swordswoman','summer']);
   assert.equal(outfits[22].cloth,'#ad3b42');
-  assert.ok(rigs[22].legColors.every(leg=>leg[0]===outfits[22].bottom));
+  assert.ok(rigs[22].legColors.every(leg=>leg[6]==='#76edbd'),'the dark shorts end above the knee');
   assert.equal(new Set(rigs.slice(21).map(rig=>JSON.stringify(rig.parts))).size,additions.length);
   assert.match(game,/outfits\('costume'\)/);
 });
@@ -378,9 +378,9 @@ test('she can be dressed in nothing but her own skin, and the shape holds',()=>{
   assert.match(game,/\{name:'Без вбрання',style:'bare',section:'undress',cloth:'#76edbd',light:'#a5f3ce',bottom:'#8df2c8'\}/,
     'the bare entry carries skin colours, so any leftover garment reference still renders as skin');
   assert.match(game,/const style=outfit\.style,base=style==='base',nightdress=style==='lavender',bare=style==='bare';/);
-  assert.match(game,/const bareLeg=beach\|\|surf\|\|coast\|\|base\|\|nightdress\|\|bare;/,'bare look means bare legs too');
+  assert.match(game,/const bareLeg=beach\|\|surf\|\|coast\|\|base\|\|nightdress\|\|bare\|\|moth;/,'bare look means bare legs too');
   assert.match(game,/if\(!bare\)P\(\.46,\.045,\.344,0,\.965,/, 'no belt is left riding on her hips');
-  assert.match(game,/if\(bareLeg&&!base&&!nightdress&&!bare\)P\(\.172,\.033,\.078/,'and no ankle strap');
+  assert.match(game,/if\(bareLeg&&!base&&!nightdress&&!bare&&!moth\)P\(\.172,\.033,\.078/,'and no ankle strap');
   assert.match(game,/const shoe=bare\?light:/,'her feet stay skin, not sandals');
   assert.match(game,/<legend>Без вбрання<\/legend>'\+outfits\('undress'\)/,'the closet is where the look is offered');
 });

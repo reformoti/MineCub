@@ -1161,7 +1161,8 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  const plum='#653d81',silver='#c5d8e2',coral='#df6a60',cream='#fff1bb';
  const fabric=outfit.cloth,highlight=outfit.light,bottom=outfit.bottom;
  const style=outfit.style,base=style==='base',nightdress=style==='lavender',bare=style==='bare';
- const bareLeg=beach||surf||coast||base||nightdress||bare;
+ const moth=style==='moth';
+ const bareLeg=beach||surf||coast||base||nightdress||bare||moth;
  // Overlapping narrow slices approximate an oval using the same primitives in both renderers.
  const contour=(w,h,d,x,y,z,c,parent=group)=>{
    const middle=P(w,h,d*.62,x,y,z,c,'plain',parent);
@@ -1253,7 +1254,7 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    if(beach&&side===1){H(.10,.04,.05,.193,.154,.138,cream);H(.041,.09,.055,.193,.155,.145,cream);H(.033,.031,.06,.193,.155,.15,coral)}
    const leg=joint(group,side*.127,.80,0);legs.push(leg);
    const legColor=bareLeg?mint:classic?'#384e53':bottom;
-   const shorts=beach||surf||base;
+   const shorts=beach||surf||base||moth;
    contour(.230,.109,.276,0,-.024,-.020,shorts?bottom:legColor,leg);
    contour(.224,.131,.257,0,-.113,-.012,shorts?bottom:legColor,leg);
    contour(.210,.120,.232,0,-.220,-.005,surf?bottom:legColor,leg);
@@ -1264,16 +1265,16 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    contour(.173,.111,.204,0,-.463,-.012,lower,leg);
    contour(.161,.117,.186,0,-.562,-.018,lower,leg);
    contour(.126,.125,.149,0,-.665,-.01,lower,leg);
-   const shoe=bare?light:outfit.section==='sleep'?highlight:bunny?'#201f2c':summer?'#ad855c':base?light:bareLeg?'#ae8d67':boot;
+   const shoe=bare?light:outfit.section==='sleep'?highlight:bunny||moth?'#201f2c':summer?'#ad855c':base?light:bareLeg?'#ae8d67':boot;
    contour(.18,.095,.263,0,-.746,.033,shoe,leg);
-   if(bareLeg&&!base&&!nightdress&&!bare)P(.172,.033,.078,0,-.697,.094,fabric,'plain',leg);
+   if(bareLeg&&!base&&!nightdress&&!bare&&!moth)P(.172,.033,.078,0,-.697,.094,fabric,'plain',leg);
    if(shod)contour(.177,.034,.21,0,-.431,-.010,club?plum:winter?cream:highlight,leg);
    if(surf)P(.035,.206,.112,side*.107,-.129,0,'#36b5bc','plain',leg);
    if(style==='stripes')for(const y of [-.18,-.47,-.59])P(.087,.027,.019,0,y,.094,highlight,'plain',leg);
    const arm=joint(group,side*.285,1.39,0);arms.push(arm);
-   const sleeve=style==='moth'?'#2a2836':work?'#e5b665':club||beach||base||summer?mint:fabric;
+   const sleeve=work?'#e5b665':club||beach||base||summer||moth?mint:fabric;
    P(.17,.18,.22,0,-.065,0,sleeve,'plain',arm);
-   P(.13,.32,.15,0,-.30,0,surf||alpine||winter||['stripes','rain','pilot','fox','bunny','swordswoman','moth'].includes(style)?sleeve:mint,'plain',arm);
+   P(.13,.32,.15,0,-.30,0,surf||alpine||winter||['stripes','rain','pilot','fox','bunny','swordswoman'].includes(style)?sleeve:mint,'plain',arm);
    if(surf||alpine||winter)P(.154,.055,.17,0,-.39,0,winter?'#f4ddc6':surf?'#c7f4c7':'#565f6a','plain',arm);
    if(club)P(.147,.034,.166,0,-.40,0,'#ad8ad8','plain',arm);
    P(.143,.055,.16,0,-.46,0,bunny?'#f4edf7':club?silver:gold,'plain',arm);
@@ -1434,7 +1435,7 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    P(.039,.042,.028,0,1.451,.198,satin);
    for(const y of [1.342,1.292,1.242])P(.019,.019,.017,0,y,.199,'#9890aa');
    contour(.138,.127,.116,0,.878,-.224,shirt);
- }else if(style==='moth'){
+ }else if(moth){
    const dark='#2a2836',metal='#a695a1',thread='#e77779';
    contour(.248,.048,.193,0,1.462,.017,dark);
    P(.026,.175,.017,0,1.322,.196,dark);
@@ -1445,7 +1446,8 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    }
    P(.082,.043,.021,0,.965,.173,metal);
    P(.048,.023,.023,0,.965,.180,dark);
-   const patch=joint(arms[1],0,-.069,.113);
+   const patch=joint(group,.133,.945,.156);
+   patch.scale.setScalar(.74);
    P(.116,.096,.018,0,0,0,dark,'plain',patch);
    for(const side of [-1,1]){
      P(.042,.026,.009,side*.027,.012,.011,thread,'plain',patch).rotation.z=side*.38;
