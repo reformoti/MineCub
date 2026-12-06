@@ -1172,35 +1172,25 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  const summer=style==='summer';
  const upper=club||beach||base||summer?mint:fabric;
  const waist=club||beach||base?mint:classic?ink:fabric;
- // The same stepped shell underlies every outfit; clothing sits over these faces.
- const beveledBand=(width,height,depth,y,z,cut,color)=>{
-   const band=P(width,height,depth-2*cut,0,y,z,color);
-   P(width-2*cut,height,depth,0,y,z,color);
-   const corner=cut*Math.SQRT2;
-   for(const xSide of [-1,1])for(const zSide of [-1,1]){
-     const x=xSide*(width/2-cut),edge=z+zSide*(depth/2-cut);
-     P(corner,height,corner,x,y,edge,color).rotation.y=Math.PI/4;
-   }
-   return band;
- };
- const torso=beveledBand(.451,.148,.327,1.324,.009,.055,upper);
- beveledBand(.463,.104,.302,1.415,.007,.054,upper);
- beveledBand(.358,.050,.258,1.467,.006,.044,upper);
- beveledBand(.420,.081,.304,1.237,.010,.047,upper);
- beveledBand(.390,.061,.287,1.183,.006,.041,upper);
- beveledBand(.350,.073,.267,1.126,.001,.039,waist);
- beveledBand(.334,.069,.247,1.066,-.002,.036,waist);
- beveledBand(.362,.055,.269,1.021,-.004,.037,waist);
- beveledBand(.400,.064,.301,.984,-.008,.042,waist);
- beveledBand(.451,.101,.337,.921,-.020,.064,bottom);
- beveledBand(.481,.113,.376,.848,-.038,.078,bottom);
- beveledBand(.428,.083,.325,.780,-.023,.066,bottom);
+ // Step the body the same way as the limbs and jaw, with short overlapping contours.
+ const torso=contour(.445,.145,.324,0,1.320,.010,upper);
+ contour(.454,.104,.303,0,1.413,.007,upper);
+ contour(.358,.048,.255,0,1.466,.006,upper);
+ contour(.412,.095,.300,0,1.230,.008,upper);
+ contour(.377,.076,.278,0,1.164,.004,upper);
+ contour(.347,.080,.266,0,1.111,.001,waist);
+ contour(.336,.072,.249,0,1.058,-.002,waist);
+ contour(.357,.058,.264,0,1.008,-.004,waist);
+ contour(.391,.062,.289,0,.969,-.009,waist);
+ contour(.423,.080,.313,0,.920,-.014,bottom);
+ contour(.439,.091,.331,0,.867,-.020,bottom);
+ contour(.409,.077,.305,0,.805,-.019,bottom);
  if(classic){
  P(.42,.07,0.320,0,.97,0.000,'#875d48');
  P(.09,.066,.035,0,.97,.17,gold);
- P(.46,.21,0.341,0,.86,-0.005,teal);
- P(.55,.20,0.386,0,.70,-0.005,bottom);
- P(.56,.045,0.396,0,.615,-0.005,gold);
+ contour(.458,.21,.341,0,.86,-.005,teal);
+ contour(.510,.20,.386,0,.70,-.005,bottom);
+ contour(.518,.041,.390,0,.615,-.005,gold);
  P(.321,.045,.262,0,1.462,.010,ink);
  P(.018,.102,.012,0,1.333,.173,highlight);
  P(.018,.088,.012,0,1.246,.162,highlight).rotation.x=.23;
@@ -1217,33 +1207,34 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  }else if(club||beach){
 
    if(club){
-     beveledBand(.462,.216,.348,1.300,.012,.051,plum);
-     beveledBand(.452,.031,.347,1.197,.012,.052,'#ac75bd');
-     P(.419,.04,0.325,0,.98,-0.001,silver);
+     contour(.462,.139,.348,0,1.336,.012,plum);
+     contour(.431,.109,.325,0,1.242,.012,plum);
+     contour(.424,.031,.325,0,1.188,.011,'#ac75bd');
+     contour(.415,.036,.323,0,.975,-.008,silver);
      for(let i=0;i<5;i++)P(.032,.032,.014,-.104+i*.052,1.360+.010*Math.abs(i-2),.187,silver);
      P(.044,.066,.017,0,1.322,.193,'#83d6dd');
    }else{
-     beveledBand(.463,.111,.353,1.298,.013,.051,coral);
-     beveledBand(.455,.029,.356,1.238,.014,.054,cream);
+     contour(.463,.111,.353,0,1.298,.013,coral);
+     contour(.438,.029,.350,0,1.238,.014,cream);
      for(const side of [-1,1]){
        const x=side*.140;
        P(.046,.132,.024,x,1.406,.185,coral).rotation.x=-.42;
        P(.046,.132,.024,x,1.406,-.149,coral).rotation.x=.33;
        P(.046,.021,.318,x,1.473,.010,coral);
      }
-     beveledBand(.421,.032,.339,.972,-.013,.057,cream);
+     contour(.414,.030,.321,0,.972,-.013,cream);
    }
  }else{
    if(base){
-     beveledBand(.459,.166,.351,1.292,.014,.051,fabric);
+     contour(.459,.166,.351,0,1.292,.014,fabric);
      for(const side of [-1,1])P(.046,.104,.027,side*.137,1.415,.184,fabric).rotation.x=-.43;
    }
    if(!bare)P(.431,.045,0.344,0,.965,-0.010,coast?'#85a79c':surf?'#e9df9b':'#49484b');
    if(!bare&&!base&&!nightdress&&!coast&&!winter){
      P(.244,.039,.016,0,1.398,-.148,highlight);
      P(.018,.067,.019,0,.966,-.190,highlight);
-     P(.115,.068,.020,-.115,.852,-.241,highlight);
-     P(.119,.021,.024,-.115,.882,-.246,bottom);
+     P(.115,.068,.018,-.105,.859,-.167,highlight);
+     P(.119,.021,.020,-.105,.888,-.170,bottom);
    }
    if(coast||winter){
      P(.49,.20,.36,0,.855,0,coast?fabric:highlight);
@@ -1285,10 +1276,10 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    if(club){H(.025,.09,.03,side*.221,-.176,.045,silver);H(.049,.053,.04,side*.221,-.226,.045,'#c195ed')}
    if(beach&&side===1){H(.10,.04,.05,.193,.154,.138,cream);H(.041,.09,.055,.193,.155,.145,cream);H(.033,.031,.06,.193,.155,.15,coral)}
    const leg=joint(group,side*.127,.80,0);legs.push(leg);
-   const legColor=bareLeg?mint:club?'#514653':classic?'#384e53':bottom;
-   const short=surf||base;
-   contour(.243,.109,.285,0,-.024,-.020,beach||short?bottom:legColor,leg);
-   contour(.230,.131,.264,0,-.113,-.012,short?bottom:legColor,leg);
+   const legColor=bareLeg?mint:classic?'#384e53':bottom;
+   const shorts=beach||surf||base;
+   contour(.230,.109,.276,0,-.024,-.020,shorts?bottom:legColor,leg);
+   contour(.224,.131,.257,0,-.113,-.012,shorts?bottom:legColor,leg);
    contour(.210,.120,.232,0,-.220,-.005,surf?bottom:legColor,leg);
    contour(.178,.090,.198,0,-.308,.006,legColor,leg);
    contour(.152,.087,.162,0,-.384,.015,legColor,leg);
@@ -1392,7 +1383,7 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  }else if(winter){
    H(.51,.108,.46,0,.224,-.015,'#762f4b');H(.39,.094,.38,0,.319,-.016,'#a75068');
    H(.115,.111,.117,0,.416,-.021,'#f4e8d2');
-   beveledBand(.46,.111,.35,1.455,.032,.048,'#eee0c4');P(.116,.25,.042,-.134,1.313,.204,'#eee0c4');
+   contour(.46,.111,.35,0,1.455,.032,'#eee0c4');P(.116,.25,.042,-.134,1.313,.204,'#eee0c4');
    for(const y of [1.284,1.216])P(.12,.028,.045,-.134,y,.206,'#9f5968');
  }
  // Outfit-specific silhouettes and accessories sit on the same animated rig.
@@ -1416,7 +1407,7 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  }else if(style==='pilot'){
    H(.50,.079,.44,0,.216,0,bottom);
    for(const side of [-1,1]){H(.14,.085,.053,side*.088,.199,.229,'#bad9db');H(.071,.17,.18,side*.235,.102,-.018,fabric)}
-   beveledBand(.38,.09,.36,1.454,.025,.046,'#ded2af');P(.09,.244,.041,.149,1.323,.199,'#d7c49b');
+   contour(.38,.09,.36,0,1.454,.025,'#ded2af');P(.09,.244,.041,.149,1.323,.199,'#d7c49b');
  }else if(style==='rain'||style==='fox'){
    H(.49,.142,.455,0,.218,-.015,fabric);
    for(const side of [-1,1])H(.071,.276,.32,side*.214,.066,-.058,fabric);
@@ -1486,7 +1477,7 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    P(.052,.178,.058,0,.289,0,'#675052','plain',sheath);
    P(.068,.043,.069,0,.387,0,'#d2ac64','plain',sheath);
  }else if(summer){
-   beveledBand(.459,.166,.351,1.292,.014,.051,fabric);
+   contour(.459,.166,.351,0,1.292,.014,fabric);
    for(const side of [-1,1]){
      P(.054,.110,.023,side*.115,1.411,.185,highlight).rotation.x=-.44;
      P(.054,.110,.023,side*.115,1.411,-.149,highlight).rotation.x=.32;

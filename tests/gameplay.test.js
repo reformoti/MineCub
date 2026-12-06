@@ -333,35 +333,38 @@ test('the eleven new outfits build distinct rigs without shifting the original w
   const rigCode=game.slice(game.indexOf('const walkerOutfits='),game.indexOf('function detailedHuman('));
   const {outfits,build}=runInContext(rigCode+`
     function build(look){
-      const group=new THREE.Group(),parts=[];
+      const group=new THREE.Group(),parts=[],legs=[];
       const joint=(parent,x,y,z)=>{
         const node=new THREE.Group();node.position.set(x,y,z);parent.add(node);return node;
       };
       const box=(w,h,d,x,y,z,color,skin,parent=group)=>{
         const node=new THREE.Object3D();node.position.set(x,y,z);node.scale.set(w,h,d);parent.add(node);
-        parts.push([w,h,d,x,y,z]);return node;
+        node.userData.color=color;parts.push([w,h,d,x,y,z]);return node;
       };
-      mintWanderer(box,joint,group,joint(group,0,0,0),[],[],look,0,[]);
-      return {parts,wings:group.userData.mothWings?.length||0};
+      mintWanderer(box,joint,group,joint(group,0,0,0),legs,[],look,0,[]);
+      return {parts,legColors:legs.map(leg=>leg.children.map(part=>part.userData.color)),wings:group.userData.mothWings?.length||0};
     }
     ({outfits:walkerOutfits,build})
   `,context);
   assert.equal(outfits[20].style,'bare');
   const rigs=Array.from(outfits,(_,look)=>build(look));
-  const shell=rigs[0].parts.slice(0,72);
+  const shell=rigs[0].parts.slice(0,36);
   for(const [look,rig] of rigs.entries()){
     assert.deepEqual(rig.parts.slice(0,shell.length),shell,'same torso, waist and hips in look '+look);
   }
-  assert.equal(shell.filter(([w,h,d,x,y])=>w===d&&Math.abs(x)>.1&&y>1.3&&y<1.35).length,4,
-    'the upper torso has four bevel pieces in every outfit');
+  const ribDepths=shell.filter(([, , ,x,y])=>x===0&&y>1.3&&y<1.35).map(([, ,depth])=>depth);
+  assert.equal(new Set(ribDepths).size,3,'the torso layers have the same stepped cross-section as the legs');
   for(const look of [0,1,2,20,24]){
     assert.equal(rigs[look].parts.some(([w,h,d,x,y,z])=>
       w>.18&&w<.21&&h>.09&&h<.19&&d===.05&&Math.abs(x)>.09&&y>1.25&&y<1.35&&z>.17),
     false,'look '+look+' has no protruding front panels');
   }
-  const coralShorts=rigs[2].parts;
-  const cornerCount=coralShorts.filter(([w,h,d,x,y])=>w===d&&h>.10&&Math.abs(x)>.12&&y>.81&&y<.89).length;
-  assert.equal(cornerCount,4,'the coral shorts have bevels around the widest band');
+  for(const look of [1,2,5,19]){
+    const legs=rigs[look].legColors;
+    assert.equal(legs.length,2);
+    assert.ok(legs.every(leg=>leg.slice(0,6).every(color=>color===outfits[look].bottom)),
+      'both legs carry the clothing colour through the first two layers in look '+look);
+  }
   const additions=outfits.slice(21);
   assert.equal(additions.length,11);
   assert.deepEqual(Array.from(additions.slice(0,4),look=>look.style),['bunny','moth','swordswoman','summer']);
