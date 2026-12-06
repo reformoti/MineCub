@@ -1184,6 +1184,8 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    contour(.205,.113,.150,side*.103,1.295,.204,highlight);
    P(.168,.082,.13,side*.10,1.211,.15,fabric);
    P(.136,.065,.16,side*.17,1.356,.108,fabric);
+   contour(.20,.052,.188,side*.10,1.383,.10,fabric);
+   P(.045,.09,.012,side*.14,1.372,.156,highlight);
  }
  // A stepped waistband and back seam keep the silhouette continuous when the legs pivot.
  contour(.412,.096,.319,0,.936,-.012,bottom);
@@ -1195,6 +1197,8 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  P(.09,.066,.035,0,.97,.17,gold);
  P(.46,.21,.33,0,.86,0,teal);P(.55,.20,.38,0,.70,0,forest?'#72543d':star?'#42446e':'#326c70');P(.56,.045,.39,0,.615,0,gold);
  P(.32,.055,.34,0,1.45,0,ink);
+ P(.205,.018,.014,0,1.442,.171,gold);P(.012,.048,.012,-.155,1.406,.166,highlight);
+ P(.12,.013,.012,-.08,1.26,.159,highlight).rotation.z=.18;P(.10,.011,.012,.07,1.20,.154,highlight).rotation.z=-.14;
  }else if(club||beach){
 
    if(club){
@@ -1202,10 +1206,12 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
      P(.46,.22,.32,0,.89,0,'#252334');P(.47,.04,.325,0,.98,0,silver);
      for(let i=0;i<5;i++)P(.032,.036,.024,-.105+i*.051,1.365+.018*Math.abs(i-2),.255,silver);
      P(.055,.082,.025,0,1.322,.277,'#83d6dd');
+     P(.175,.016,.012,0,1.435,.169,silver);
    }else{
      P(.47,.15,.33,0,1.30,0,coral);P(.47,.036,.34,0,1.223,0,cream);
      for(const side of [-1,1])P(.053,.18,.327,side*.149,1.392,0,coral);
      P(.43,.13,.31,0,.91,0,coral);P(.34,.075,.29,0,.822,0,coral);P(.43,.035,.32,0,.975,0,cream);
+     P(.175,.014,.012,0,1.383,.167,cream);
    }
  }else{
    if(base){
@@ -1213,6 +1219,11 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
      for(const side of [-1,1])P(.071,.145,.30,side*.135,1.411,0,fabric);
    }
    if(!bare)P(.46,.045,.344,0,.965,-.01,coast?'#85a79c':surf?'#e9df9b':'#49484b');
+   if(!bare&&!base&&!nightdress&&!coast&&!winter){
+     P(.185,.014,.012,0,1.438,.148,highlight);
+     P(.13,.014,.012,-.07,1.205,.150,highlight).rotation.z=.16;
+     P(.11,.012,.012,.06,1.16,.146,highlight).rotation.z=-.12;
+   }
    if(coast||winter){
      P(.49,.20,.36,0,.855,0,coast?fabric:highlight);
      P(.53,.12,.38,0,.73,0,coast?bottom:fabric);
