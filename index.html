@@ -3650,7 +3650,7 @@ function tickFactoryFilm(dt){
   const f=factoryFilm,previous=f.time,t=f.time+=dt;
   const blackout=$('factoryBlackout');
   blackout.style.opacity=String(Math.max(clamp(1-(t-.29)*4,0,1),clamp((t-3.84)*9,0,1)));
-  if(previous<.29&&t>=.29)f.clip=gameClip('kaka',.78,()=>{});
+  if(previous<.29&&t>=.29)f.clip=gameClip('kaka',.78,()=>{},2.5);
   if(t>=4.3){
     endFactoryFilm();
     state.skyOffset=(174-state.elapsed%360+360)%360;
@@ -7897,14 +7897,14 @@ const hoofedSpecies=new Set(['stag','giraffe','sheep','smuggler']);
 // hold Ctrl — Chrome keeps the Ctrl+W chord for itself and closes the tab.
 const galloping=()=>!!ride&&(keys.has('ControlLeft')||keys.has('ControlRight'));
 const missingClips=new Set();
-function gameClip(name,volume,fallback){
+function gameClip(name,volume,fallback,boost=name==='pes'?2:1){
   if(!soundOn||volume<=0)return;
   if(missingClips.has(name)||!window.Audio){fallback();return}
   const clip=new window.Audio('voice/'+name+'.mp3');clip.volume=Math.min(1,volume);
-  if(name==='pes'&&window.AudioContext){
+  if(boost>1&&window.AudioContext){
     try{
       const ctx=audioContext||(audioContext=new window.AudioContext()),gain=ctx.createGain();
-      const source=ctx.createMediaElementSource(clip);gain.gain.value=2;
+      const source=ctx.createMediaElementSource(clip);gain.gain.value=boost;
       source.connect(gain);gain.connect(ctx.destination);if(ctx.state==='suspended')ctx.resume().catch(()=>{});
       clip.onended=()=>{source.disconnect();gain.disconnect()};
     }catch{}
