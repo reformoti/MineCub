@@ -536,18 +536,20 @@ test('injury, danger and tiredness take the right priority over social reactions
   context.state.hp=20;walker.order='sit';assert.equal(mood(walker,3100),'cozy');
 });
 
-test('an abandoned camp generates a cold fire and its cache is filled only once',()=>{
+test('a camp generates a marked treasure that neither refills nor follows replaced chests',()=>{
   const {runInNewContext}=require('node:vm');
   const read=name=>game.match(new RegExp('function '+name+'\\([^]*?\\n\\}'))[0];
   const index=(x,y,z)=>y*256+(z&15)*16+(x&15);
   const chunk={cx:1,cz:0,id:'1,0',data:new Uint16Array(5*256)};
   const key=(x,y,z)=>[x,y,z].join(',');
-  const {buildAbandonedCamp,chestAt}=runInNewContext(
-    ['buildAbandonedCamp','isCampCache','chestAt'].map(read).join('\n')+'\n({buildAbandonedCamp,chestAt})',{
+  const chests=new Map(),edits=new Map();
+  chunk.data.fill(3,256,768);
+  const {buildAbandonedCamp,buildCampTrail,chestAt}=runInNewContext(
+    ['buildAbandonedCamp','buildCampTrail','isCampCache','isCampTreasure','chestAt'].map(read).join('\n')+'\n({buildAbandonedCamp,buildCampTrail,chestAt})',{
       COLD_FIRE:421,heightAt:()=>2,FLORA:new Set(),localIndex:index,chunkAt:()=>chunk,key,
       setCell:(c,x,y,z,id)=>{c.data[index(x,y,z)]=id},
       idAt:(x,y,z)=>chunk.data[index(x,y,z)],
-      chests:new Map(),edits:new Map(),blankSlots:n=>Array(n).fill(null),newStack:(id,n)=>({id,n})
+      chests,edits,blankSlots:n=>Array(n).fill(null),newStack:(id,n)=>({id,n})
     });
   buildAbandonedCamp(chunk);
   assert.equal(chunk.data[index(24,3,8)],421);
@@ -556,6 +558,18 @@ test('an abandoned camp generates a cold fire and its cache is filled only once'
   assert.equal(slots[1].id,78);
   slots.fill(null);
   assert.equal(chestAt(x,y,z).some(Boolean),false);
+  buildCampTrail(chunk);
+  const {lead,treasure}=chunk.campTrail;
+  assert.equal(chunk.data[index(lead.x,lead.y+1,lead.z)],35);
+  assert.equal(chunk.data[index(treasure.x,treasure.y+1,treasure.z)],32);
+  const location=[treasure.x,treasure.y,treasure.z];
+  const supplies=chestAt(...location);
+  assert.equal(supplies[0].id,47);
+  supplies.fill(null);
+  assert.equal(chestAt(...location).some(Boolean),false);
+  chests.delete(key(...location));
+  edits.set(chunk.id,new Map([[index(...location),68]]));
+  assert.equal(chestAt(...location).some(Boolean),false,'a player replacement has no generated supplies');
 });
 
 test('a following wanderer gives a nearby positional call after falling behind',()=>{
