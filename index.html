@@ -1141,7 +1141,7 @@ const walkerOutfits=[
  {name:'Кігурумі «Лисиця»',style:'fox',section:'sleep',cloth:'#c17743',light:'#e5ae72',bottom:'#ad673d'},
  {name:'Спортивна білизна',style:'base',section:'base',cloth:'#425878',light:'#657f9c',bottom:'#40536f'},
  {name:'Без вбрання',style:'bare',section:'undress',cloth:'#76edbd',light:'#a5f3ce',bottom:'#8df2c8'},
- {name:'Костюм зайчика',style:'bunny',section:'costume',cloth:'#ddd5cc',light:'#f7e9e4',bottom:'#c4b7c4'},
+ {name:'Вечірня зайка',style:'bunny',section:'costume',cloth:'#27283c',light:'#514963',bottom:'#343142'},
  {name:'Нічний метелик',style:'moth',section:'costume',cloth:'#49385e',light:'#a38ab4',bottom:'#332d4a'},
  {name:'Мечниця',style:'swordswoman',section:'costume',cloth:'#385d65',light:'#a6b7bb',bottom:'#3b414d'},
  {name:'Літній бриз',style:'summer',section:'beach',cloth:'#4e9fa0',light:'#d1efe0',bottom:'#d4b981'},
@@ -1169,7 +1169,7 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    P(w*.59,h,d,x,y,z,c,'plain',parent);
    return middle;
  };
- const summer=style==='summer';
+ const summer=style==='summer',bunny=style==='bunny';
  const upper=club||beach||base||summer?mint:fabric;
  const torso=contour(.455,.20,.315,0,1.34,0,upper);
  contour(.416,.12,.31,0,1.205,-.001,upper);
@@ -1264,7 +1264,7 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    contour(.173,.111,.204,0,-.463,-.012,lower,leg);
    contour(.161,.117,.186,0,-.562,-.018,lower,leg);
    contour(.126,.125,.149,0,-.665,-.01,lower,leg);
-   const shoe=bare?light:outfit.section==='sleep'||style==='bunny'?highlight:summer?'#ad855c':base?light:bareLeg?'#ae8d67':boot;
+   const shoe=bare?light:outfit.section==='sleep'?highlight:bunny?'#201f2c':summer?'#ad855c':base?light:bareLeg?'#ae8d67':boot;
    contour(.18,.095,.263,0,-.746,.033,shoe,leg);
    if(bareLeg&&!base&&!nightdress&&!bare)P(.172,.033,.078,0,-.697,.094,fabric,'plain',leg);
    if(shod)contour(.177,.034,.21,0,-.431,-.010,club?plum:winter?cream:highlight,leg);
@@ -1276,17 +1276,20 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    P(.13,.32,.15,0,-.30,0,surf||alpine||winter||['stripes','rain','pilot','fox','bunny','swordswoman'].includes(style)?sleeve:mint,'plain',arm);
    if(surf||alpine||winter)P(.154,.055,.17,0,-.39,0,winter?'#f4ddc6':surf?'#c7f4c7':'#565f6a','plain',arm);
    if(club)P(.147,.034,.166,0,-.40,0,'#ad8ad8','plain',arm);
-   P(.143,.055,.16,0,-.46,0,club?silver:gold,'plain',arm);P(.14,.115,.155,0,-.53,0,winter?bottom:light,'plain',arm);
+   P(.143,.055,.16,0,-.46,0,bunny?'#f4edf7':club?silver:gold,'plain',arm);
+   if(bunny)P(.028,.025,.018,side*.043,-.46,.081,'#77708c','plain',arm);
+   P(.14,.115,.155,0,-.53,0,winter?bottom:light,'plain',arm);
  }
  // Hair: a parted crown, long layered locks down the back, a fringe across the brow.
- const shine='#edfff3',wave='#c9f2e4',deep='#bbebdf';
+ const shine=bunny?'#4b445d':'#edfff3',wave=bunny?'#39374f':'#c9f2e4',deep=bunny?'#302f45':'#bbebdf';
+ const crown=bunny?'#554d6a':'#f7fff9',lock=bunny?'#3f3a55':'#dffcf0',glint=bunny?'#52485f':'#effff5';
  if(forest||star)H(.42,.14,.38,0,.185,-.016,shine);
- else{H(.44,.17,.40,0,.205,-.014,shine);H(.34,.10,.33,0,.288,-.006,'#f7fff9')}
+ else{H(.44,.17,.40,0,.205,-.014,shine);H(.34,.10,.33,0,.288,-.006,crown)}
  H(.42,.36,.15,0,.005,-.176,deep);H(.38,.13,.20,0,-.13,-.188,wave);
  for(const side of [-1,1])for(let i=0;i<6;i++){
    const x=side*(.186+.05*Math.sin(i*1.55)),y=.16-i*.126;
-   H(.15,.19,.25,x,y,-.106-i*.019,i%2?wave:'#dffcf0').rotation.z=side*(.19+.035*i)*Math.cos(i*.9);
-   H(.098,.13,.16,x+side*.038,y+.012,-.052-i*.019,'#effff5');
+   H(.15,.19,.25,x,y,-.106-i*.019,i%2?wave:lock).rotation.z=side*(.19+.035*i)*Math.cos(i*.9);
+   H(.098,.13,.16,x+side*.038,y+.012,-.052-i*.019,glint);
  }
  if(!forest&&!star){
    for(let i=0;i<4;i++)H(.118,.10,.052,-.16+i*.107,.132,.171,i%2?shine:wave).rotation.z=.26-i*.17;
@@ -1299,8 +1302,8 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  // A plait on its own joint so it can swing while she walks.
  const braid=joint(group,0,1.545,-.14);braid.rotation.x=.30;orbit.push(braid);
  const B=(w,h,d,x,y,z,c)=>P(w,h,d,x,y,z,c,'plain',braid);
- B(.15,.12,.13,0,-.08,.012,'#dffcf0');
- for(let i=0;i<4;i++)B(.132-i*.016,.12,.122,i%2?.026:-.026,-.20-i*.15,0,i%2?wave:'#effff5').rotation.z=(i%2?1:-1)*.24;
+ B(.15,.12,.13,0,-.08,.012,lock);
+ for(let i=0;i<4;i++)B(.132-i*.016,.12,.122,i%2?.026:-.026,-.20-i*.15,0,i%2?wave:glint).rotation.z=(i%2?1:-1)*.24;
  B(.086,.10,.086,0,-.79,.01,gold);
  if(forest){
    P(.33,.38,.19,0,1.19,-.225,'#805937');P(.34,.09,.21,0,1.37,-.23,'#ad8254');
@@ -1410,19 +1413,27 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    for(const side of [-1,1])P(.035,.064,.024,side*.153,1.29,.272,'#95acb6');
  }
  if(classic)P(.06,.09,.045,0,1.365,.17,gold);
- if(style==='bunny'){
-   H(.491,.12,.43,0,.257,-.018,fabric);
-   H(.451,.31,.145,0,.086,-.216,bottom);
+ if(bunny){
+   const satin='#272638',lining='#655a77',shirt='#f4edf7';
+   H(.302,.036,.246,0,.333,-.026,satin);
    for(const side of [-1,1]){
-     const ear=joint(head,side*.128,.295,-.019);
-     ear.rotation.z=-side*.19;
-     P(.108,.300,.091,0,.133,0,highlight,'plain',ear);
-     P(.079,.073,.067,0,.304,0,highlight,'plain',ear);
-     P(.050,.223,.017,0,.139,.047,'#db8ba0','plain',ear);
+     const ear=joint(head,side*.104,.334,-.031);
+     ear.rotation.z=-side*(side<0?.25:.44);
+     P(.078,.171,.061,0,.073,0,satin,'plain',ear);
+     P(.103,.203,.066,0,.239,0,satin,'plain',ear);
+     P(.045,.221,.013,0,.208,.032,lining,'plain',ear);
+     const tip=joint(ear,0,.324,0);
+     tip.rotation.z=-side*(side<0?.18:.57);
+     P(.092,.140,.060,0,.061,0,satin,'plain',tip);
+     P(.066,.058,.051,0,.142,0,satin,'plain',tip);
+     P(.040,.090,.013,0,.060,.030,lining,'plain',tip);
+     P(.052,.064,.024,side*.046,1.444,.181,satin).rotation.z=side*.35;
    }
-   contour(.158,.146,.147,0,.864,-.315,highlight);
-   P(.050,.094,.014,0,1.315,.207,'#d68a54').rotation.z=.29;
-   P(.067,.021,.016,-.018,1.366,.203,'#759970').rotation.z=-.36;
+   contour(.211,.055,.202,0,1.471,.017,shirt);
+   P(.099,.150,.025,0,1.375,.186,shirt);
+   P(.039,.042,.028,0,1.451,.198,satin);
+   for(const y of [1.342,1.292,1.242])P(.019,.019,.017,0,y,.199,'#9890aa');
+   contour(.138,.127,.116,0,.878,-.224,shirt);
  }else if(style==='moth'){
    const wings=group.userData.mothWings=[];
    for(const side of [-1,1]){
