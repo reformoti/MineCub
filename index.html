@@ -1171,13 +1171,25 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  };
  const summer=style==='summer';
  const upper=club||beach||base||summer?mint:fabric;
- const torso=P(.448,.233,.335,0,1.303,.018,upper);
+ const torso=P(.448,.227,.355,0,1.308,.025,upper);
  P(.466,.099,.305,0,1.423,.006,upper);
- P(.402,.060,.307,0,1.201,.011,upper);
  const waist=club||beach||base?mint:classic?ink:fabric;
- P(.356,.132,.268,0,1.127,0,waist);
- P(.378,.069,.282,0,1.043,-.003,waist);
- P(.401,.076,.304,0,.990,-.008,waist);
+ // Thin diagonal faces soften the edges of the stepped waist.
+ const waistBand=(width,height,depth,y,z,cut,color)=>{
+   P(width,height,depth-2*cut,0,y,z,color);
+   P(width-2*cut,height,depth,0,y,z,color);
+   const corner=cut*Math.SQRT2;
+   for(const xSide of [-1,1])for(const zSide of [-1,1]){
+     const x=xSide*(width/2-cut),edge=z+zSide*(depth/2-cut);
+     P(corner,height,corner,x,y,edge,color).rotation.y=Math.PI/4;
+   }
+ };
+ waistBand(.420,.055,.327,1.214,.018,.034,upper);
+ waistBand(.390,.055,.297,1.173,.010,.036,upper);
+ waistBand(.350,.073,.267,1.126,.001,.039,waist);
+ waistBand(.334,.069,.247,1.066,-.002,.036,waist);
+ waistBand(.362,.055,.269,1.021,-.004,.037,waist);
+ waistBand(.400,.064,.301,.984,-.008,.042,waist);
  P(.467,.113,.347,0,.909,-.023,bottom);
  P(.495,.106,.388,0,.838,-.042,bottom);
  P(.454,.067,.332,0,.771,-.025,bottom);
@@ -1188,13 +1200,13 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  P(.55,.20,0.386,0,.70,-0.005,bottom);
  P(.56,.045,0.396,0,.615,-0.005,gold);
  P(.321,.045,.262,0,1.462,.010,ink);
- P(.021,.090,.014,0,1.361,.201,highlight).rotation.x=-.18;
- P(.021,.078,.014,0,1.284,.203,highlight).rotation.x=.12;
+ P(.021,.090,.014,0,1.361,.208,highlight).rotation.x=-.18;
+ P(.021,.078,.014,0,1.284,.208,highlight).rotation.x=.12;
  P(.021,.083,.014,0,1.209,.177,highlight).rotation.x=.38;
  for(const side of [-1,1]){
    P(.087,.032,.017,side*.060,1.423,.169,ink).rotation.z=side*.34;
-   P(.104,.082,.016,side*.124,1.301,.187,highlight);
-   P(.109,.027,.019,side*.124,1.345,.193,ink);
+   P(.104,.082,.016,side*.124,1.301,.205,highlight);
+   P(.109,.027,.019,side*.124,1.345,.210,ink);
    P(.032,.063,.016,side*.131,.970,-.164,bottom);
  }
  // The back has a shoulder yoke, belt keeper, and a seam down the overskirt.
@@ -1206,24 +1218,24 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  }else if(club||beach){
 
    if(club){
-     P(.462,.216,.369,0,1.300,.013,plum);P(.452,.031,.366,0,1.197,.014,'#ac75bd');
+     P(.462,.216,.389,0,1.300,.016,plum);P(.452,.031,.366,0,1.197,.014,'#ac75bd');
      P(.419,.04,0.325,0,.98,-0.001,silver);
-     for(let i=0;i<5;i++)P(.032,.036,.024,-.104+i*.052,1.365+.014*Math.abs(i-2),.210-.020*Math.abs(i-2),silver);
-     P(.044,.077,.020,0,1.324,.221,'#83d6dd');
+     for(let i=0;i<5;i++)P(.032,.036,.024,-.104+i*.052,1.365+.014*Math.abs(i-2),.219,silver);
+     P(.044,.077,.020,0,1.324,.225,'#83d6dd');
    }else{
-     P(.463,.111,.371,0,1.298,.019,coral);P(.455,.031,.371,0,1.238,.019,cream);
+     P(.463,.111,.389,0,1.298,.023,coral);P(.455,.031,.389,0,1.238,.023,cream);
      for(const side of [-1,1]){
        const x=side*.140;
-       P(.046,.132,.024,x,1.406,.132,coral).rotation.x=-.48;
-       P(.046,.132,.024,x,1.406,-.110,coral).rotation.x=.33;
-       P(.046,.021,.178,x,1.462,.010,coral);
+       P(.046,.132,.024,x,1.406,.185,coral).rotation.x=-.42;
+       P(.046,.132,.024,x,1.406,-.149,coral).rotation.x=.33;
+       P(.046,.021,.318,x,1.473,.010,coral);
      }
      P(.429,.029,.345,0,.969,-.011,cream);
    }
  }else{
    if(base){
-     P(.459,.166,.371,0,1.292,.019,fabric);
-     for(const side of [-1,1])P(.046,.104,.027,side*.137,1.415,.125,fabric).rotation.x=-.43;
+     P(.459,.166,.389,0,1.292,.023,fabric);
+     for(const side of [-1,1])P(.046,.104,.027,side*.137,1.415,.184,fabric).rotation.x=-.43;
    }
    if(!bare)P(.431,.045,0.344,0,.965,-0.010,coast?'#85a79c':surf?'#e9df9b':'#49484b');
    if(!bare&&!base&&!nightdress&&!coast&&!winter){
@@ -1470,10 +1482,10 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    P(.052,.178,.058,0,.289,0,'#675052','plain',sheath);
    P(.068,.043,.069,0,.387,0,'#d2ac64','plain',sheath);
  }else if(summer){
-   P(.459,.166,.371,0,1.292,.019,fabric);
+   P(.459,.166,.389,0,1.292,.023,fabric);
    for(const side of [-1,1]){
-     P(.054,.110,.023,side*.115,1.411,.140,highlight).rotation.x=-.44;
-     P(.054,.110,.023,side*.115,1.411,-.115,highlight).rotation.x=.32;
+     P(.054,.110,.023,side*.115,1.411,.185,highlight).rotation.x=-.44;
+     P(.054,.110,.023,side*.115,1.411,-.149,highlight).rotation.x=.32;
    }
    H(.551,.045,.420,0,.254,.028,'#ded19e');
    H(.391,.105,.364,0,.311,.004,'#e7dda8');
