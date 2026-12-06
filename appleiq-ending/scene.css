@@ -1,0 +1,51 @@
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0}
+[hidden]{display:none!important}
+.bad-end-root{overflow:hidden;background:#000!important;isolation:isolate}
+.bad-room,.bad-apples{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bad-room{z-index:0}
+.bad-shade{position:absolute;inset:0;background:#000;z-index:1;pointer-events:none}
+.bad-hero{position:absolute;z-index:3;left:50%;bottom:15%;transform:translateX(-50%);height:min(55vh,550px);max-width:58vw;object-fit:contain;filter:drop-shadow(0 0 18px #d7d7ed26);pointer-events:none;opacity:0}
+.bad-apples{z-index:4;pointer-events:none;opacity:0}
+.bad-caption{position:absolute;z-index:5;bottom:5%;left:50%;transform:translateX(-50%);width:90%;color:#d4cbdc;font:12px Arial;text-align:center;text-shadow:0 2px 15px #000;pointer-events:none}
+@media(max-width:700px){.bad-hero{height:48vh;max-width:70vw;bottom:24%}
+.bad-caption{font-size:10px;bottom:12%}
+}
+.bad-glitch{position:absolute;z-index:3;left:50%;bottom:15%;height:min(55vh,550px);max-width:58vw;object-fit:contain;pointer-events:none;opacity:0;transform-origin:50% 75%;mix-blend-mode:screen}
+.bad-hero{transform-origin:50% 75%;will-change:transform}
+.bad-glitch-red{filter:drop-shadow(3px 0 1px #ff315c);animation:bad-slice-red .37s steps(1,end) infinite}
+.bad-glitch-cyan{filter:drop-shadow(-3px 0 1px #54eaff);animation:bad-slice-cyan .29s steps(1,end) infinite}
+.bad-iq{position:absolute;z-index:5;top:5%;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;gap:10px;color:#e8e4ec;text-shadow:0 0 16px #000;font:clamp(26px,4.5vw,54px) monospace;pointer-events:none}
+.bad-iq span{font-size:13px;color:#b6acbf}
+.bad-paused .bad-glitch{animation-play-state:paused}
+@keyframes bad-slice-red{0%,100%{clip-path:inset(12% 0 75%)}20%{clip-path:inset(45% 0 45%)}45%{clip-path:inset(70% 0 18%)}70%{clip-path:inset(28% 0 64%)}}
+@keyframes bad-slice-cyan{0%,100%{clip-path:inset(78% 0 12%)}30%{clip-path:inset(18% 0 70%)}60%{clip-path:inset(52% 0 34%)}}
+@media(max-width:700px){.bad-glitch{height:48vh;max-width:70vw;bottom:24%}
+.bad-iq{top:8%}
+}
+@media(prefers-reduced-motion:reduce){.bad-glitch{animation-duration:1.8s;mix-blend-mode:normal}
+}
+.bad-scene-layer{position:absolute;inset:0;isolation:isolate;will-change:opacity}
+.bad-outro{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:20;pointer-events:none}
+.bad-outro[hidden]{display:none}
+.bad-filter-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.bad-scene-layer{transform-origin:center;will-change:transform,filter,opacity}
+.bad-trip-glow{position:absolute;inset:-25%;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 20% 35%,#3e10ad75,transparent 45%),radial-gradient(ellipse at 80% 65%,#007d9175,transparent 44%);mix-blend-mode:screen;opacity:.25;animation:bad-trip-drift 11s ease-in-out infinite alternate}
+.bad-vignette{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#05000999 100%);opacity:.7}
+.bad-caption{font-size:clamp(12px,1.4vw,18px);letter-spacing:.04em;color:#eee5ff;text-shadow:0 0 15px #8c56d4,0 2px 10px #000}
+.bad-apples{filter:drop-shadow(0 0 8px #c2a8ff35)}
+.bad-paused .bad-trip-glow{animation-play-state:paused}
+@keyframes bad-trip-drift{from{transform:rotate(-9deg) scale(.95)}to{transform:rotate(13deg) scale(1.14)}}
+@media(prefers-reduced-motion:reduce){.bad-trip-glow{animation:none;opacity:.1}
+.bad-scene-layer{filter:none!important}
+}
+.apple-ending-menu{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:20px;background:#000;
+}
+.apple-ending-menu :is(button,a){
+  display:block;width:min(100%,230px);padding:13px 18px;border:1px solid #66616d;border-radius:4px;
+  background:#141216;color:#e2dce5;font:14px monospace;text-align:center;text-decoration:none;cursor:pointer;
+}
+.apple-ending-menu :is(button,a):hover{background:#242029;border-color:#aaa1b4}
+.apple-ending-menu :is(button,a):focus-visible{outline:2px solid #e0d5e6;outline-offset:4px}
