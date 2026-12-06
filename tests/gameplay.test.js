@@ -378,7 +378,7 @@ test('she can be dressed in nothing but her own skin, and the shape holds',()=>{
     'the bare entry carries skin colours, so any leftover garment reference still renders as skin');
   assert.match(game,/const style=outfit\.style,base=style==='base',nightdress=style==='lavender',bare=style==='bare';/);
   assert.match(game,/const bareLeg=beach\|\|surf\|\|coast\|\|base\|\|nightdress\|\|bare;/,'bare look means bare legs too');
-  assert.match(game,/if\(!bare\)P\(\.431,\.045,0\.344,0,\.965,/, 'no belt is left riding on her hips');
+  assert.match(game,/if\(!bare\)P\(\.46,\.045,\.344,0,\.965,/, 'no belt is left riding on her hips');
   assert.match(game,/if\(bareLeg&&!base&&!nightdress&&!bare\)P\(\.172,\.033,\.078/,'and no ankle strap');
   assert.match(game,/const shoe=bare\?light:/,'her feet stay skin, not sandals');
   assert.match(game,/<legend>Без вбрання<\/legend>'\+outfits\('undress'\)/,'the closet is where the look is offered');

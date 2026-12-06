@@ -1171,71 +1171,47 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  };
  const summer=style==='summer';
  const upper=club||beach||base||summer?mint:fabric;
+ const torso=contour(.455,.20,.315,0,1.34,0,upper);
+ contour(.416,.12,.31,0,1.205,-.001,upper);
  const waist=club||beach||base?mint:classic?ink:fabric;
- // Step the body the same way as the limbs and jaw, with short overlapping contours.
- const torso=contour(.445,.145,.324,0,1.320,.010,upper);
- contour(.454,.104,.303,0,1.413,.007,upper);
- contour(.358,.048,.255,0,1.466,.006,upper);
- contour(.412,.095,.300,0,1.230,.008,upper);
- contour(.377,.076,.278,0,1.164,.004,upper);
- contour(.347,.080,.266,0,1.111,.001,waist);
- contour(.336,.072,.249,0,1.058,-.002,waist);
- contour(.357,.058,.264,0,1.008,-.004,waist);
- contour(.391,.062,.289,0,.969,-.009,waist);
- contour(.423,.080,.313,0,.920,-.014,bottom);
- contour(.439,.091,.331,0,.867,-.020,bottom);
- contour(.409,.077,.305,0,.805,-.019,bottom);
- if(classic){
- P(.42,.07,0.320,0,.97,0.000,'#875d48');
- P(.09,.066,.035,0,.97,.17,gold);
- contour(.458,.21,.341,0,.86,-.005,teal);
- contour(.510,.20,.386,0,.70,-.005,bottom);
- contour(.518,.041,.390,0,.615,-.005,gold);
- P(.321,.045,.262,0,1.462,.010,ink);
- P(.018,.102,.012,0,1.333,.173,highlight);
- P(.018,.088,.012,0,1.246,.162,highlight).rotation.x=.23;
+ contour(.372,.093,.28,0,1.12,0,waist);
+ contour(.327,.095,.252,0,1.043,0,waist);
+ contour(.376,.080,.285,0,.981,-.005,waist);
+ P(.40,.10,.28,0,1.427,-.008,club||beach?mint:fabric);
  for(const side of [-1,1]){
-   P(.087,.032,.017,side*.060,1.423,.169,ink).rotation.z=side*.34;
-   P(.032,.063,.016,side*.131,.970,-.164,bottom);
+   contour(.249,.158,.245,side*.109,1.303,.129,fabric);
+   contour(.205,.113,.150,side*.103,1.295,.204,highlight);
+   P(.168,.082,.13,side*.10,1.211,.15,fabric);
+   P(.136,.065,.16,side*.17,1.356,.108,fabric);
  }
- // The back has a shoulder yoke, belt keeper, and a seam down the overskirt.
- P(.330,.071,.022,0,1.415,-.149,highlight);
- P(.019,.167,.019,0,1.300,-.151,highlight);
- P(.066,.047,.020,0,.970,-.169,gold);
- P(.023,.149,.023,0,.711,-.201,teal);
- P(.112,.071,.020,-.121,.720,-.201,teal);
+ // A stepped waistband and back seam keep the silhouette continuous when the legs pivot.
+ contour(.412,.096,.319,0,.936,-.012,bottom);
+ contour(.485,.10,.374,0,.87,-.025,bottom);
+ contour(.497,.088,.387,0,.811,-.032,bottom);
+ contour(.446,.068,.337,0,.759,-.032,bottom);
+ if(classic){
+ P(.42,.07,.32,0,.97,0,'#875d48');
+ P(.09,.066,.035,0,.97,.17,gold);
+ P(.46,.21,.33,0,.86,0,teal);P(.55,.20,.38,0,.70,0,forest?'#72543d':star?'#42446e':'#326c70');P(.56,.045,.39,0,.615,0,gold);
+ P(.32,.055,.34,0,1.45,0,ink);
  }else if(club||beach){
 
    if(club){
-     contour(.462,.139,.348,0,1.336,.012,plum);
-     contour(.431,.109,.325,0,1.242,.012,plum);
-     contour(.424,.031,.325,0,1.188,.011,'#ac75bd');
-     contour(.415,.036,.323,0,.975,-.008,silver);
-     for(let i=0;i<5;i++)P(.032,.032,.014,-.104+i*.052,1.360+.010*Math.abs(i-2),.187,silver);
-     P(.044,.066,.017,0,1.322,.193,'#83d6dd');
+     P(.48,.26,.335,0,1.31,0,plum);P(.46,.04,.345,0,1.19,0,'#ac75bd');
+     P(.46,.22,.32,0,.89,0,'#252334');P(.47,.04,.325,0,.98,0,silver);
+     for(let i=0;i<5;i++)P(.032,.036,.024,-.105+i*.051,1.365+.018*Math.abs(i-2),.255,silver);
+     P(.055,.082,.025,0,1.322,.277,'#83d6dd');
    }else{
-     contour(.463,.111,.353,0,1.298,.013,coral);
-     contour(.438,.029,.350,0,1.238,.014,cream);
-     for(const side of [-1,1]){
-       const x=side*.140;
-       P(.046,.132,.024,x,1.406,.185,coral).rotation.x=-.42;
-       P(.046,.132,.024,x,1.406,-.149,coral).rotation.x=.33;
-       P(.046,.021,.318,x,1.473,.010,coral);
-     }
-     contour(.414,.030,.321,0,.972,-.013,cream);
+     P(.47,.15,.33,0,1.30,0,coral);P(.47,.036,.34,0,1.223,0,cream);
+     for(const side of [-1,1])P(.053,.18,.327,side*.149,1.392,0,coral);
+     P(.43,.13,.31,0,.91,0,coral);P(.34,.075,.29,0,.822,0,coral);P(.43,.035,.32,0,.975,0,cream);
    }
  }else{
    if(base){
-     contour(.459,.166,.351,0,1.292,.014,fabric);
-     for(const side of [-1,1])P(.046,.104,.027,side*.137,1.415,.184,fabric).rotation.x=-.43;
+     contour(.446,.051,.335,0,1.207,.013,bottom);
+     for(const side of [-1,1])P(.071,.145,.30,side*.135,1.411,0,fabric);
    }
-   if(!bare)P(.431,.045,0.344,0,.965,-0.010,coast?'#85a79c':surf?'#e9df9b':'#49484b');
-   if(!bare&&!base&&!nightdress&&!coast&&!winter){
-     P(.244,.039,.016,0,1.398,-.148,highlight);
-     P(.018,.067,.019,0,.966,-.190,highlight);
-     P(.115,.068,.018,-.105,.859,-.167,highlight);
-     P(.119,.021,.020,-.105,.888,-.170,bottom);
-   }
+   if(!bare)P(.46,.045,.344,0,.965,-.01,coast?'#85a79c':surf?'#e9df9b':'#49484b');
    if(coast||winter){
      P(.49,.20,.36,0,.855,0,coast?fabric:highlight);
      P(.53,.12,.38,0,.73,0,coast?bottom:fabric);
