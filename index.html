@@ -1178,35 +1178,31 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
      P(width*.455,height,.050,side*width*.246,y,z,cloth).rotation.y=side*.20;
    }
  };
- const torso=P(.448,.227,.322,0,1.308,.009,upper);
- P(.466,.099,.305,0,1.423,.006,upper);
- if(!bare&&!club&&!beach&&!base&&!summer)frontPanels(.430,.166,1.319,.179,fabric,highlight);
  const waist=club||beach||base?mint:classic?ink:fabric;
- // Thin diagonal faces soften the edges of the waist and garment hems.
+ // The same stepped shell underlies every outfit; clothing sits over these faces.
  const beveledBand=(width,height,depth,y,z,cut,color)=>{
-   P(width,height,depth-2*cut,0,y,z,color);
+   const band=P(width,height,depth-2*cut,0,y,z,color);
    P(width-2*cut,height,depth,0,y,z,color);
    const corner=cut*Math.SQRT2;
    for(const xSide of [-1,1])for(const zSide of [-1,1]){
      const x=xSide*(width/2-cut),edge=z+zSide*(depth/2-cut);
      P(corner,height,corner,x,y,edge,color).rotation.y=Math.PI/4;
    }
+   return band;
  };
- beveledBand(.420,.055,.327,1.214,.018,.034,upper);
- beveledBand(.390,.055,.297,1.173,.010,.036,upper);
+ const torso=beveledBand(.448,.166,.328,1.321,.010,.053,upper);
+ beveledBand(.467,.090,.306,1.421,.006,.053,upper);
+ beveledBand(.358,.050,.258,1.467,.006,.044,upper);
+ beveledBand(.420,.065,.327,1.218,.018,.044,upper);
+ beveledBand(.390,.060,.297,1.173,.010,.041,upper);
  beveledBand(.350,.073,.267,1.126,.001,.039,waist);
  beveledBand(.334,.069,.247,1.066,-.002,.036,waist);
  beveledBand(.362,.055,.269,1.021,-.004,.037,waist);
  beveledBand(.400,.064,.301,.984,-.008,.042,waist);
- if(beach){
-   beveledBand(.451,.101,.337,.921,-.020,.064,bottom);
-   beveledBand(.481,.113,.376,.848,-.038,.078,bottom);
-   beveledBand(.428,.083,.325,.780,-.023,.066,bottom);
- }else{
-   P(.467,.113,.347,0,.909,-.023,bottom);
-   P(.495,.106,.388,0,.838,-.042,bottom);
-   P(.454,.067,.332,0,.771,-.025,bottom);
- }
+ beveledBand(.451,.101,.337,.921,-.020,.064,bottom);
+ beveledBand(.481,.113,.376,.848,-.038,.078,bottom);
+ beveledBand(.428,.083,.325,.780,-.023,.066,bottom);
+ if(!bare&&!club&&!beach&&!base&&!summer)frontPanels(.430,.166,1.319,.179,fabric,highlight);
  if(classic){
  P(.42,.07,0.320,0,.97,0.000,'#875d48');
  P(.09,.066,.035,0,.97,.17,gold);
@@ -1230,13 +1226,15 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  }else if(club||beach){
 
    if(club){
-     P(.462,.216,.337,0,1.300,.010,plum);P(.452,.031,.366,0,1.197,.014,'#ac75bd');
+     beveledBand(.462,.216,.348,1.300,.012,.051,plum);
+     beveledBand(.452,.031,.366,1.197,.014,.052,'#ac75bd');
      frontPanels(.449,.182,1.300,.187,plum,'#ac75bd');
      P(.419,.04,0.325,0,.98,-0.001,silver);
      for(let i=0;i<5;i++)P(.032,.036,.024,-.104+i*.052,1.365+.014*Math.abs(i-2),.219,silver);
      P(.044,.077,.020,0,1.324,.225,'#83d6dd');
    }else{
-     P(.463,.111,.353,0,1.298,.013,coral);P(.455,.031,.389,0,1.238,.023,cream);
+     beveledBand(.463,.111,.353,1.298,.013,.051,coral);
+     beveledBand(.455,.031,.389,1.238,.023,.054,cream);
      frontPanels(.444,.100,1.300,.196,coral,'#bf544b');
      for(const side of [-1,1]){
        const x=side*.140;
@@ -1248,7 +1246,7 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    }
  }else{
    if(base){
-     P(.459,.166,.351,0,1.292,.014,fabric);
+     beveledBand(.459,.166,.351,1.292,.014,.051,fabric);
      frontPanels(.442,.148,1.294,.194,fabric,highlight);
      for(const side of [-1,1])P(.046,.104,.027,side*.137,1.415,.184,fabric).rotation.x=-.43;
    }
@@ -1383,28 +1381,31 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  }else if(surf){
    H(.50,.065,.43,0,.202,-.01,'#183f58');
    for(const s of [-1,1])H(.152,.087,.037,s*.087,.197,.217,'#90ded6');
-   for(let i=0;i<4;i++)P(.085,.032,.019,-.15+i*.077,1.284+.025*i,.275,'#d6edb0');
+   for(let i=0;i<4;i++)P(.085,.032,.019,-.15+i*.077,1.284+.025*i,.200+.003*i,'#d6edb0');
    P(.062,.13,.027,.16,.79,.13,'#e9d77b');
  }else if(coast){
    H(.68,.045,.58,0,.228,0,'#f3dfa0');H(.41,.137,.38,0,.309,-.02,'#f4e8b8');
    H(.421,.041,.394,0,.270,-.02,'#588f89');
-   for(let i=0;i<5;i++)P(.047,.083,.024,.15-i*.070,1.389-i*.083,.252,'#a16e4c');
+   for(let i=0;i<5;i++)P(.047,.083,.024,.15-i*.070,1.389-i*.083,.197-.012*i,'#a16e4c');
    P(.18,.175,.10,-.197,.912,.122,'#ae7749');P(.19,.055,.113,-.197,.971,.128,'#ead091');
  }else if(alpine){
    P(.35,.38,.22,0,1.17,-.232,'#596273');P(.36,.09,.232,0,1.35,-.232,'#e1a85b');
-   for(const s of [-1,1])P(.048,.35,.031,s*.143,1.218,.275,'#4a535e');
+   for(const s of [-1,1]){
+     P(.048,.172,.031,s*.143,1.325,.183,'#4a535e');
+     P(.048,.164,.031,s*.115,1.174,.154,'#4a535e').rotation.x=.25;
+   }
    for(let i=0;i<3;i++)P(.055,.164-i*.031,.105,.216-i*.022,.932,.078,'#ebb65f');
    H(.46,.074,.41,0,.214,-.008,'#4d6370');H(.30,.071,.072,0,.214,.207,'#665a4f');H(.116,.082,.088,0,.216,.238,'#ffe6a4');
  }else if(work){
    H(.49,.106,.42,0,.228,-.015,'#38526b');H(.43,.032,.19,0,.19,.194,'#57778a');
-   P(.198,.107,.026,0,1.24,.278,'#294962');
-   for(const s of [-1,1]){P(.055,.20,.035,s*.14,1.369,.217,'#6d91a7');P(.037,.038,.024,s*.14,1.321,.273,'#edc578')}
+   P(.198,.107,.026,0,1.24,.183,'#294962');
+   for(const s of [-1,1]){P(.055,.20,.035,s*.14,1.369,.179,'#6d91a7');P(.037,.038,.024,s*.14,1.321,.206,'#edc578')}
    P(.117,.15,.092,.204,.91,.122,'#9e663d');P(.049,.116,.055,.215,.998,.135,'#9aa9aa');
  }else if(winter){
    H(.51,.108,.46,0,.224,-.015,'#762f4b');H(.39,.094,.38,0,.319,-.016,'#a75068');
    H(.115,.111,.117,0,.416,-.021,'#f4e8d2');
-   P(.46,.111,.35,0,1.455,.032,'#eee0c4');P(.116,.25,.042,-.134,1.313,.275,'#eee0c4');
-   for(const y of [1.284,1.216])P(.12,.028,.045,-.134,y,.278,'#9f5968');
+   beveledBand(.46,.111,.35,1.455,.032,.048,'#eee0c4');P(.116,.25,.042,-.134,1.313,.204,'#eee0c4');
+   for(const y of [1.284,1.216])P(.12,.028,.045,-.134,y,.206,'#9f5968');
  }
  // Outfit-specific silhouettes and accessories sit on the same animated rig.
  if(style==='herbs'||style==='potter'||nightdress||style==='rain'){
@@ -1418,30 +1419,30 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    for(const side of [-1,1])P(.052,.083,.036,-.17+side*.031,1.008,.185,'#87ac60').rotation.z=side*.46;
  }else if(style==='post'){
    H(.48,.11,.43,0,.24,-.015,fabric);H(.36,.034,.16,0,.201,.18,highlight);
-   for(let i=0;i<6;i++)P(.052,.083,.032,.16-i*.055,1.397-i*.084,i<3?.276:.174,'#bf9c67');
+   for(let i=0;i<6;i++)P(.052,.083,.032,.16-i*.055,1.397-i*.084,.199-.009*i,'#bf9c67');
    P(.233,.17,.115,-.17,.914,.147,'#895d40');P(.205,.054,.028,-.17,.957,.209,'#e1ba86');
  }else if(style==='potter'){
-   P(.252,.18,.04,0,1.267,.273,bottom);
+   P(.252,.18,.04,0,1.267,.202,bottom);
    for(const side of [-1,1])P(.045,.17,.04,side*.106,1.394,.212,'#d3ae7d');
    P(.16,.087,.035,0,.786,.19,'#bf805a');H(.49,.066,.42,0,.205,-.01,bottom);
  }else if(style==='pilot'){
    H(.50,.079,.44,0,.216,0,bottom);
    for(const side of [-1,1]){H(.14,.085,.053,side*.088,.199,.229,'#bad9db');H(.071,.17,.18,side*.235,.102,-.018,fabric)}
-   P(.38,.09,.36,0,1.454,.025,'#ded2af');P(.09,.244,.041,.149,1.323,.267,'#d7c49b');
+   beveledBand(.38,.09,.36,1.454,.025,.046,'#ded2af');P(.09,.244,.041,.149,1.323,.199,'#d7c49b');
  }else if(style==='rain'||style==='fox'){
    H(.49,.142,.455,0,.218,-.015,fabric);
    for(const side of [-1,1])H(.071,.276,.32,side*.214,.066,-.058,fabric);
    if(style==='rain'){
      H(.52,.028,.18,0,.183,.168,highlight);
-     for(const y of [1.31,1.23,1.08,.99])P(.036,.035,.026,0,y,y>1.2?.28:.15,bottom);
+     for(const [y,z] of [[1.31,.219],[1.23,.191],[1.08,.139],[.99,.15]])P(.036,.035,.026,0,y,z,bottom);
    }else{
      for(const side of [-1,1]){H(.107,.112,.085,side*.165,.329,-.013,fabric);H(.072,.065,.089,side*.174,.406,-.013,'#564a40')}
-     contour(.22,.265,.094,0,1.24,.222,'#efddba');
+     contour(.22,.265,.080,0,1.24,.179,'#efddba');
      P(.12,.27,.13,0,.88,-.217,fabric).rotation.x=.43;P(.11,.10,.11,0,.755,-.277,cream);
    }
  }else if(style==='medic'){
    P(.34,.25,.15,0,1.14,-.238,bottom);P(.116,.13,.089,.179,.94,.139,bottom);
-   P(.072,.085,.025,-.122,1.322,.281,bottom);P(.026,.059,.031,-.122,1.328,.288,cream);
+   P(.072,.085,.025,-.122,1.322,.200,bottom);P(.026,.059,.031,-.122,1.328,.211,cream);
    H(.46,.085,.42,0,.225,-.007,highlight);
  }else if(style==='stripes'){
    for(const y of [1.315,1.247,1.066,.99])P(y>1.2?.31:.26,.023,.023,0,y,y>1.2?.279:.144,highlight);
@@ -1497,7 +1498,7 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    P(.052,.178,.058,0,.289,0,'#675052','plain',sheath);
    P(.068,.043,.069,0,.387,0,'#d2ac64','plain',sheath);
  }else if(summer){
-   P(.459,.166,.351,0,1.292,.014,fabric);
+   beveledBand(.459,.166,.351,1.292,.014,.051,fabric);
    frontPanels(.442,.148,1.294,.194,fabric,highlight);
    for(const side of [-1,1]){
      P(.054,.110,.023,side*.115,1.411,.185,highlight).rotation.x=-.44;

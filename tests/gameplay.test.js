@@ -347,21 +347,25 @@ test('the eleven new outfits build distinct rigs without shifting the original w
     ({outfits:walkerOutfits,build})
   `,context);
   assert.equal(outfits[20].style,'bare');
-  const body=build(0).parts;
-  assert.ok(body.some(([w,h,d,x,y,z])=>w>.44&&h>.20&&d>.30&&x===0&&y>1.2&&y<1.4&&Math.abs(z)<.05),'the torso uses a centered cuboid');
+  const rigs=Array.from(outfits,(_,look)=>build(look));
+  const shell=rigs[0].parts.slice(0,72);
+  for(const [look,rig] of rigs.entries()){
+    assert.deepEqual(rig.parts.slice(0,shell.length),shell,'same torso, waist and hips in look '+look);
+  }
+  assert.equal(shell.filter(([w,h,d,x,y])=>w===d&&Math.abs(x)>.1&&y>1.3&&y<1.35).length,4,
+    'the upper torso has four bevel pieces in every outfit');
   const hasFrontPanels=parts=>[-1,1].every(side=>parts.some(
     ([w,h,d,x,y,z])=>w>.18&&w<.21&&h>.09&&h<.19&&d===.05&&side*x>.09&&y>1.25&&y<1.35&&z>.17));
-  for(const look of [0,1,2,24])assert.ok(hasFrontPanels(build(look).parts),'both front panels are present in look '+look);
-  assert.equal(hasFrontPanels(build(20).parts),false);
-  const coralShorts=build(2).parts;
+  for(const look of [0,1,2,24])assert.ok(hasFrontPanels(rigs[look].parts),'both front panels are present in look '+look);
+  assert.equal(hasFrontPanels(rigs[20].parts),false);
+  const coralShorts=rigs[2].parts;
   const cornerCount=coralShorts.filter(([w,h,d,x,y])=>w===d&&h>.10&&Math.abs(x)>.12&&y>.81&&y<.89).length;
   assert.equal(cornerCount,4,'the coral shorts have bevels around the widest band');
   const additions=outfits.slice(21);
   assert.equal(additions.length,11);
   assert.deepEqual(Array.from(additions.slice(0,4),look=>look.style),['bunny','moth','swordswoman','summer']);
-  const rigs=Array.from(additions,(_,i)=>build(i+21));
-  assert.equal(rigs[1].wings,2);
-  assert.equal(new Set(rigs.map(rig=>JSON.stringify(rig.parts))).size,additions.length);
+  assert.equal(rigs[22].wings,2);
+  assert.equal(new Set(rigs.slice(21).map(rig=>JSON.stringify(rig.parts))).size,additions.length);
   assert.match(game,/outfits\('costume'\)/);
 });
 
