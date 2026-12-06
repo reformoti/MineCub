@@ -1171,13 +1171,6 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  };
  const summer=style==='summer';
  const upper=club||beach||base||summer?mint:fabric;
- // Two flat fabric panels and a recessed placket break up the front of the garment.
- const frontPanels=(width,height,y,z,cloth,seam)=>{
-   P(.025,height*.94,.018,0,y,z+.014,seam);
-   for(const side of [-1,1]){
-     P(width*.455,height,.050,side*width*.246,y,z,cloth).rotation.y=side*.20;
-   }
- };
  const waist=club||beach||base?mint:classic?ink:fabric;
  // The same stepped shell underlies every outfit; clothing sits over these faces.
  const beveledBand=(width,height,depth,y,z,cut,color)=>{
@@ -1190,11 +1183,11 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    }
    return band;
  };
- const torso=beveledBand(.448,.166,.328,1.321,.010,.053,upper);
- beveledBand(.467,.090,.306,1.421,.006,.053,upper);
+ const torso=beveledBand(.451,.148,.327,1.324,.009,.055,upper);
+ beveledBand(.463,.104,.302,1.415,.007,.054,upper);
  beveledBand(.358,.050,.258,1.467,.006,.044,upper);
- beveledBand(.420,.065,.327,1.218,.018,.044,upper);
- beveledBand(.390,.060,.297,1.173,.010,.041,upper);
+ beveledBand(.420,.081,.304,1.237,.010,.047,upper);
+ beveledBand(.390,.061,.287,1.183,.006,.041,upper);
  beveledBand(.350,.073,.267,1.126,.001,.039,waist);
  beveledBand(.334,.069,.247,1.066,-.002,.036,waist);
  beveledBand(.362,.055,.269,1.021,-.004,.037,waist);
@@ -1202,7 +1195,6 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  beveledBand(.451,.101,.337,.921,-.020,.064,bottom);
  beveledBand(.481,.113,.376,.848,-.038,.078,bottom);
  beveledBand(.428,.083,.325,.780,-.023,.066,bottom);
- if(!bare&&!club&&!beach&&!base&&!summer)frontPanels(.430,.166,1.319,.179,fabric,highlight);
  if(classic){
  P(.42,.07,0.320,0,.97,0.000,'#875d48');
  P(.09,.066,.035,0,.97,.17,gold);
@@ -1210,11 +1202,10 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  P(.55,.20,0.386,0,.70,-0.005,bottom);
  P(.56,.045,0.396,0,.615,-0.005,gold);
  P(.321,.045,.262,0,1.462,.010,ink);
- P(.021,.083,.014,0,1.209,.177,highlight).rotation.x=.38;
+ P(.018,.102,.012,0,1.333,.173,highlight);
+ P(.018,.088,.012,0,1.246,.162,highlight).rotation.x=.23;
  for(const side of [-1,1]){
    P(.087,.032,.017,side*.060,1.423,.169,ink).rotation.z=side*.34;
-   P(.104,.082,.016,side*.124,1.301,.205,highlight);
-   P(.109,.027,.019,side*.124,1.345,.210,ink);
    P(.032,.063,.016,side*.131,.970,-.164,bottom);
  }
  // The back has a shoulder yoke, belt keeper, and a seam down the overskirt.
@@ -1227,15 +1218,13 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
 
    if(club){
      beveledBand(.462,.216,.348,1.300,.012,.051,plum);
-     beveledBand(.452,.031,.366,1.197,.014,.052,'#ac75bd');
-     frontPanels(.449,.182,1.300,.187,plum,'#ac75bd');
+     beveledBand(.452,.031,.347,1.197,.012,.052,'#ac75bd');
      P(.419,.04,0.325,0,.98,-0.001,silver);
-     for(let i=0;i<5;i++)P(.032,.036,.024,-.104+i*.052,1.365+.014*Math.abs(i-2),.219,silver);
-     P(.044,.077,.020,0,1.324,.225,'#83d6dd');
+     for(let i=0;i<5;i++)P(.032,.032,.014,-.104+i*.052,1.360+.010*Math.abs(i-2),.187,silver);
+     P(.044,.066,.017,0,1.322,.193,'#83d6dd');
    }else{
      beveledBand(.463,.111,.353,1.298,.013,.051,coral);
-     beveledBand(.455,.031,.389,1.238,.023,.054,cream);
-     frontPanels(.444,.100,1.300,.196,coral,'#bf544b');
+     beveledBand(.455,.029,.356,1.238,.014,.054,cream);
      for(const side of [-1,1]){
        const x=side*.140;
        P(.046,.132,.024,x,1.406,.185,coral).rotation.x=-.42;
@@ -1247,7 +1236,6 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  }else{
    if(base){
      beveledBand(.459,.166,.351,1.292,.014,.051,fabric);
-     frontPanels(.442,.148,1.294,.194,fabric,highlight);
      for(const side of [-1,1])P(.046,.104,.027,side*.137,1.415,.184,fabric).rotation.x=-.43;
    }
    if(!bare)P(.431,.045,0.344,0,.965,-0.010,coast?'#85a79c':surf?'#e9df9b':'#49484b');
@@ -1499,7 +1487,6 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    P(.068,.043,.069,0,.387,0,'#d2ac64','plain',sheath);
  }else if(summer){
    beveledBand(.459,.166,.351,1.292,.014,.051,fabric);
-   frontPanels(.442,.148,1.294,.194,fabric,highlight);
    for(const side of [-1,1]){
      P(.054,.110,.023,side*.115,1.411,.185,highlight).rotation.x=-.44;
      P(.054,.110,.023,side*.115,1.411,-.149,highlight).rotation.x=.32;

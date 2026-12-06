@@ -354,10 +354,11 @@ test('the eleven new outfits build distinct rigs without shifting the original w
   }
   assert.equal(shell.filter(([w,h,d,x,y])=>w===d&&Math.abs(x)>.1&&y>1.3&&y<1.35).length,4,
     'the upper torso has four bevel pieces in every outfit');
-  const hasFrontPanels=parts=>[-1,1].every(side=>parts.some(
-    ([w,h,d,x,y,z])=>w>.18&&w<.21&&h>.09&&h<.19&&d===.05&&side*x>.09&&y>1.25&&y<1.35&&z>.17));
-  for(const look of [0,1,2,24])assert.ok(hasFrontPanels(rigs[look].parts),'both front panels are present in look '+look);
-  assert.equal(hasFrontPanels(rigs[20].parts),false);
+  for(const look of [0,1,2,20,24]){
+    assert.equal(rigs[look].parts.some(([w,h,d,x,y,z])=>
+      w>.18&&w<.21&&h>.09&&h<.19&&d===.05&&Math.abs(x)>.09&&y>1.25&&y<1.35&&z>.17),
+    false,'look '+look+' has no protruding front panels');
+  }
   const coralShorts=rigs[2].parts;
   const cornerCount=coralShorts.filter(([w,h,d,x,y])=>w===d&&h>.10&&Math.abs(x)>.12&&y>.81&&y<.89).length;
   assert.equal(cornerCount,4,'the coral shorts have bevels around the widest band');
