@@ -67,6 +67,12 @@ body:not([data-view=game]) #damageFlash{display:none}
 .camp-gift{padding:11px 0;border-bottom:1px solid #394d40}.camp-gift img{width:35px;height:35px;image-rendering:pixelated}.camp-gift div{flex:1}.camp-gift b,.camp-gift small,.camp-gift span{display:block}.camp-gift b{color:#f0ebd6;font-size:14px}.camp-gift small{color:#b6c3b2;font-size:12px}.camp-gift span{color:#a1d4b6;font-size:12px}.camp-gift button{min-height:36px;padding:5px 11px}.camp-gift button:disabled{opacity:.57;cursor:default}.camp-panel #campFeedback{margin:8px 0 0;color:#f3d591}.camp-panel #campFeedback:empty{display:none}
 @media(max-width:470px){.camp-panel{padding:11px 12px}.camp-gift{gap:7px}.camp-gift img{width:28px;height:28px}.camp-gift button{max-width:97px;font-size:11px}.camp-count{gap:6px;flex-wrap:wrap}}
 .camp-rally{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:8px 0 13px}.camp-rally button{min-height:36px}.camp-rally button:disabled{opacity:.52}.camp-rally small{color:#b7c6b6;font-size:12px}
+
+.combo-sheet{padding:14px 12px;text-align:center}.combo-row{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.combo-cell{width:clamp(48px,14vw,70px);min-height:68px;display:grid;place-items:center;border:1px solid #8b7656;background:#262f2a;border-radius:6px;padding:4px}
+.combo-sheet [hidden]{display:none}.combo-cell span{display:grid;place-items:center;gap:4px}.combo-cell img{width:24px;height:24px;image-rendering:pixelated}.combo-cell small{font-size:10px}.combo-output{border-color:#dfb764}
+.combo-reveal:not([hidden]){animation:combo-reveal .24s ease-out both}@keyframes combo-reveal{from{opacity:0;transform:translateY(-8px) scale(.94)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.combo-reveal:not([hidden]){animation:none}}
 </style>
 <style>.toggle-line input{appearance:none;width:42px;height:24px;border:1px solid #8eab98;border-radius:12px;cursor:pointer;background:radial-gradient(circle at 10px 50%,#eef1de 0 7px,transparent 8px),#384a41}.toggle-line input:checked{background:radial-gradient(circle at 30px 50%,#eff9da 0 7px,transparent 8px),#547d49}button[data-order]{margin:5px;min-height:42px}button[data-order][aria-pressed=true]{outline:2px solid #9ad5a0}</style><style>.walker-wardrobe{margin:16px 0 4px;border:1px solid #68786b;border-radius:8px;padding:9px}.walker-wardrobe legend{padding:0 6px}.walker-wardrobe button{min-height:42px;margin:3px}.walker-wardrobe [aria-pressed=true]{outline:2px solid #a5d8ad}</style><style>
 #sheet.walker-sheet{width:min(845px,100%);background:#152a2a;border-color:#778b7a}
@@ -187,8 +193,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 <script>
 'use strict';
 (() => {
-const COLD_FIRE=421;
+const COLD_FIRE=421,BASKET=422,BASKET_EMPTY=423,COMBO=424;
 const NATURAL_BLOCKS = [
+  [BASKET,'Корзина','#c69953','chestTop','chestSide'],[BASKET_EMPTY,'Порожня корзина','#97744b','chestTop','chestSide'],
   [33,'Розсип камінців','#97958a','pebbles'],[35,'Опала гілка','#8c7352','twig'],
   [36,'Пучок дикої трави','#91a44e','tuft'],[39,'Первісний верстак','#998162','lashTop','lashSide'],
   [43,'Мідна руда','#bc825d','copperOre'],[44,'Олов’яна руда','#b6c1bd','tinOre'],
@@ -203,6 +210,7 @@ const NATURAL_BLOCKS = [
   [83,'Стигле колосся','#e6c27a','wheat'],[87,'Загублений рюкзак','#c79c6d','bedRoll','chestSide']
 ];
 const EXTRA_ITEMS=[
+  [COMBO,'КОМБО','part','part'],
   [34,'Камінець','pebble','part'],[37,'Трав’яне волокно','fiber','part'],[38,'Первісний ніж','knife','knife',1,40],
   [40,'Тесана гілка','carved','part'],[41,'Первісна сокира','primitiveAxe','axe',1,42],[42,'Первісна кирка','primitivePick','pick',1,46],
   [47,'Мідний злиток','copper','part'],[48,'Олов’яний злиток','tin','part'],[49,'Бронзовий злиток','bronze','part'],
@@ -218,6 +226,7 @@ const EXTRA_ITEMS=[
   [397,'Плеть','whip','melee',1,120]
 ];
 const NEW_RECIPES=[
+  {out:BASKET,n:1,p:[[37,37],['log',0]]},
   {out:38,n:1,p:[[34,37],[0,22]]}, {out:39,n:1,p:[[34,34],[40,40]]},
   {out:41,n:1,p:[[34,37],[0,40]],station:'primitive'}, {out:42,n:1,p:[[34,34],[37,40]],station:'primitive'},
   {out:69,n:1,p:[[37,37],[37,37]]}, {out:65,n:1,p:[[22,22],[34,34]],station:'primitive'},
@@ -244,6 +253,8 @@ const PASSABLE=new Set([0,16,66,65,...FLORA]);
 const EQUIP_SLOT={58:'legs',59:'core',60:'core',70:'armor'};
 const SLOT_LABELS={legs:'Опора',core:'Ядро',armor:'Броня'};
 const ITEM_HINTS={
+  [BASKET]:'Дві трав’яні мотузки й будь-яка колода. Постав і відкрий ПКМ.',
+  [COMBO]:'Огризок, тряпка й платок. Кинь ЛКМ або ПКМ.',
   33:'Підбери камінці рукою.',35:'Рукою — палиця, первісним ножем — тесана гілка.',36:'Іноді дає волокно. Ніж збільшує збір.',
   38:'Зрізай ним опалі гілки й дикі трави.',39:'Постав на землю й відкрий правою кнопкою. Доступні первісні інструменти.',
   41:'Рубає дерева.',42:'Добуває камінь, вугілля, мідь та олово.',45:'Подрібни на первісному верстаку, щоб отримати уламки.',46:'На первісному верстаку дає лазуровий пил.',
@@ -856,6 +867,9 @@ function registerModel(id,boxes){
   modelBoxes[id]=boxes;
   modelBounds[id]=[0,1,2].map(i=>Math.min(...boxes.map(b=>b[i]))).concat([3,4,5].map(i=>Math.max(...boxes.map(b=>b[i]))));
 }
+const basketModel=[part(0,-.41,0,.76,.18,.76,'chestTop','chestSide'),
+ ...[-1,1].flatMap(side=>[part(side*.34,-.23,0,.08,.33,.76,'chestTop','chestSide'),part(0,-.23,side*.34,.68,.33,.08,'chestTop','chestSide')])];
+registerModel(BASKET,basketModel);registerModel(BASKET_EMPTY,basketModel);
 registerModel(COLD_FIRE,[
   ...[[-.28,-.23],[0,-.33],[.28,-.22],[.32,.08],[.18,.29],[-.17,.29],[-.32,.05]]
     .map(([x,z])=>part(x,-.40,z,.20,.20,.19,'stone')),
@@ -2101,6 +2115,13 @@ function toolSprite(item){
   px(12,9,3,2,'#caa667');return c;
 }
 function itemIcon(item){
+  if(item.id===COMBO){
+    const c=makeCanvas(16),g=c.getContext('2d');
+    for(const [x,y,w,h,color] of [[2,4,8,5,'#9c6336'],[3,5,6,3,'#edb977'],[5,7,8,6,'#6f786c'],[7,6,6,5,'#b4ab94'],[8,8,6,5,'#ede0bd'],[9,8,4,2,'#fff0cc'],[9,12,4,1,'#a08057']]){
+      g.fillStyle=color;g.fillRect(x,y,w,h);
+    }
+    return c;
+  }
   if(modelBoxes[item.id])return detailIcon(modelBoxes[item.id]);
   if(!item.block)return toolSprite(item);
   if(FLORA.has(item.id))return tiles[item.top];
@@ -2581,6 +2602,7 @@ function lightWorld(){
   sun.position.x+=camera.position.x;sun.position.z+=camera.position.z;sun.position.y+=Math.max(-12,camera.position.y-3);sun.target.position.set(camera.position.x,Math.max(-12,camera.position.y-3),camera.position.z);
   sun.intensity=.15+light*1.9;hemi.color.copy(nightAmbient).lerp(dayAmbient,light);hemi.intensity=.64+light*1.04;
   sky.position.copy(camera.position);
+  lightBasket();
 }
 const stage=new THREE.Group(),clouds=new THREE.Group(),cloudMat=new THREE.MeshLambertMaterial({color:0xfff5dd});
 const unitCube=new THREE.BoxGeometry(1,1,1);
@@ -2621,6 +2643,20 @@ animatedSurface(terrainMats[4],'fire');animatedSurface(terrainMats[5],'water');
 const opticLight=new THREE.PointLight(0xc1e9d8,0,15,1.15);scene.add(opticLight);
 const glowLight=new THREE.PointLight(0xffc779,0,10,1.1);scene.add(glowLight);
 const walkerLight=new THREE.PointLight(0xffcf89,0,8,1.2);scene.add(walkerLight);
+const basketLight=new THREE.PointLight(0xffbd52,0,7,1.5);scene.add(basketLight);
+let basketScanAt=0;
+function lightBasket(){
+  const now=performance.now();
+  if(now<basketScanAt)return;
+  basketScanAt=now+350;
+  const cx=Math.round(camera.position.x),cy=Math.round(camera.position.y),cz=Math.round(camera.position.z);
+  let best=64;basketLight.intensity=0;
+  for(let z=cz-7;z<=cz+7;z++)for(let x=cx-7;x<=cx+7;x++)for(let y=cy-4;y<=cy+3;y++){
+    const d=(x-cx)**2+(y-cy)**2+(z-cz)**2;
+    if(d>=best||idAt(x,y,z)!==BASKET)continue;
+    best=d;basketLight.position.set(x,y+.25,z);basketLight.intensity=2.8;
+  }
+}
 let glowClock=0;
 function updateGlow(dt){
   let wick=null,nearest=18*18;
@@ -2746,7 +2782,11 @@ function* buildChunkSlices(c){
   for(let y=c.low;y<=c.high;y++){
     for(let z=0;z<16;z++)for(let x=0;x<16;x++){
     const i=(y-MIN_Y)*256+z*16+x,id=c.data[i];if(!id||redParts.has(id)&&!redStatic.has(id))continue;
-    if(modelBoxes[id]){detailMesh(buffers[0],x,y,z,modelBoxes[id]);continue}
+    if(modelBoxes[id]){
+      detailMesh(buffers[0],x,y,z,modelBoxes[id]);
+      if(id===BASKET)smallBox(buffers[4],x,y-.105,z,.60,.048,.61,'embers');
+      continue;
+    }
     if(FLORA.has(id)||id===65||id===67){smallFeature(buffers,x,y,z,id);continue}
     const item=ITEMS[id],mat=id===66?4:id===16?5:id===9||id===194||id===79?1:id===18||id===195?2:0;
     if(x&&x<15&&z&&z<15&&c.data[i+256]&&c.data[i-256]&&
@@ -2925,6 +2965,7 @@ function generateChunk(c){
 function removeMeshes(c){for(const m of c.meshes){scene.remove(m);m.geometry.dispose()}c.meshes.length=0}
 let meshJob=null,meshOwner=null;
 function clearWorld(){
+  stopComboCraft();basketScanAt=0;basketLight.intensity=0;
   nearbyFootfall=null;landmarkAudioClock=0;
   meshJob=null;meshOwner=null;
   for(const c of chunks.values())removeMeshes(c);
@@ -3973,9 +4014,36 @@ function launchBolt(id,angle=0,muzzle=null){
   shots.push({mesh,v:dir.multiplyScalar(bow?18:magic?15:gun.speed),id,ttl:gun?.life||2.2,damage:(magic?5:bow?4:gun.damage)+(hasImplant(104)?2:0)});
 }
 const zapDir=new THREE.Vector3();
+
+function throwCombo(){
+ if(actionDelay>0)return;
+ if(shots.length>=48){const old=shots.shift();scene.remove(old.mesh)}
+ const dir=eyeRay(),mesh=new THREE.Mesh(shotGeo,shotMaterial('#a7946b'));
+ mesh.scale.set(.22,.22,.22);mesh.position.copy(eyePoint()).addScaledVector(dir,.43);
+ const v=dir.multiplyScalar(13);v.y+=2.2;
+ scene.add(mesh);shots.push({id:COMBO,mesh,v,ttl:6});
+ if(!state.creative)consumeSelected();
+ actionDelay=.42;swing=.75;soundFX('wing');drawBelt();
+}
+function tickComboShot(shot,dt){
+ shot.v.y-=dt*14;
+ const pos=shot.mesh.position,steps=Math.max(1,Math.ceil(shot.v.length()*dt/.15));
+ const step=shot.v.clone().multiplyScalar(dt/steps);
+ for(let i=0;i<steps;i++){
+   pos.add(step);
+   const x=Math.round(pos.x),y=Math.round(pos.y),z=Math.round(pos.z);
+   if(pointSolid(pos.x,pos.y,pos.z)||idAt(x,y,z)===16){
+     elephantBlast({x,y,z});return true;
+   }
+ }
+ shot.mesh.rotation.x+=dt*8;shot.mesh.rotation.z+=dt*5;
+ return shot.ttl<=0;
+}
 function tickShots(dt){
   for(let i=shots.length-1;i>=0;i--){
-    const s=shots[i];if(!s)continue;s.ttl-=dt;if(s.id===76)s.v.y-=dt*6;
+    const s=shots[i];if(!s)continue;s.ttl-=dt;
+    if(s.id===COMBO){if(tickComboShot(s,dt)){scene.remove(s.mesh);const j=shots.indexOf(s);if(j>=0)shots.splice(j,1)}continue}
+    if(s.id===76)s.v.y-=dt*6;
     if(s.guided)s.v.copy(eyeRay()).multiplyScalar(18);
     const length=s.v.length()*dt,steps=Math.max(1,Math.ceil(length/.16)),move=s.v.clone().multiplyScalar(dt/steps),pos=s.mesh.position;
     zapDir.copy(s.v).normalize();let end=s.ttl<=0;
@@ -4034,6 +4102,7 @@ function primaryAction(){
   if(redCartInteraction(true))return true;
   if(view!=='game')return false;
   const held=ITEMS[selectedItem()?.id],id=held?.id;
+  if(id===COMBO){throwCombo();return true}
   if(GUNS[id]||id===76||id===56){useRanged(id);return true}
   if(id===57||id===80){castUtility(id);return true}
   const a=aimedCreature(id===53?3.8:id===WHIP?4.3:3.1);
@@ -5672,7 +5741,7 @@ function retarget(){
     const b=aimed.b,small=FLORA.has(b.id),flat=b.id===35||b.id===33;
     selection.position.set(b.x,b.y+(flat?-.37:small?-.12:0),b.z);selection.scale.set(flat?.76:small?.78:1,flat?.27:small?.76:1,flat?.63:small?.78:1);
     const bounds=modelBounds[b.id];if(bounds){selection.position.set(b.x+(bounds[0]+bounds[3])/2,b.y+(bounds[1]+bounds[4])/2,b.z+(bounds[2]+bounds[5])/2);selection.scale.set(bounds[3]-bounds[0],bounds[4]-bounds[1],bounds[5]-bounds[2])}
-    const hint=digInfo(b.id).hint,interact=MACHINES[b.id]||STATION_BLOCKS[b.id]||[68,67,87].includes(b.id);
+    const hint=digInfo(b.id).hint,interact=MACHINES[b.id]||STATION_BLOCKS[b.id]||[68,67,87,BASKET,BASKET_EMPTY].includes(b.id);
     label=ITEMS[b.id].name+(interact?' · '+(coarse?'відкрити':'ПКМ'):hint?' · '+hint:COLLECTION[b.id]||b.id===36?' · зібрати':'');
   }
   if(aimed&&redBlocks[aimed.b.id])label+=redInfo(redAt(aimed.b.x,aimed.b.y,aimed.b.z));
@@ -5728,6 +5797,54 @@ function tickMine(dt){
   crops.delete(k);del(b.x,b.y,b.z);redVibration(b.x,b.y,b.z,12);burst(b);if(!silentOres.has(b.id))soundFX('mine');swing=1;cooldown=state.creative?.16:.10;
   mineKey=null;mineTime=0;$('miningProgress').style.display='none';drawBelt();updateHud();retarget();
 }
+
+let comboCraft=null;
+function stopComboCraft(){
+ comboCraft?.clip?.pause();comboCraft=null;
+}
+function openComboBasket(b){
+ if(b.id===BASKET_EMPTY){notify('Корзина порожня');return}
+ stopComboCraft();
+ const ingredients=[[86,'Огризок'],[69,'Тряпка'],[259,'Платок']];
+ const cells=ingredients.map(([id,label],i)=>'<div class="combo-cell"><span id="comboPart'+i+'" class="combo-reveal" hidden>'+iconHTML(id)+'<small>'+label+'</small></span></div>').join('');
+ openSheet('combo','Корзина','КОМБО','bag','<div class="combo-sheet"><div class="combo-row">'+cells+
+   '<span id="comboArrow" class="out-arrow combo-reveal" hidden>'+glyph('arrow')+'</span><div class="combo-cell combo-output"><span id="comboResult" class="combo-reveal" hidden>'+iconHTML(COMBO)+'<small>КОМБО</small></span></div></div>'+
+   '<p id="comboHint" role="status">У корзині щось ворушиться…</p><button id="comboSpit" type="button" hidden>Харкнути</button><button id="comboTake" type="button" hidden>Забрати КОМБО</button></div>');
+ const craft=comboCraft={basket:{x:b.x,y:b.y,z:b.z},stage:'loading',started:performance.now(),shown:-1,fallback:!soundOn};
+ craft.clip=gameClip('trapk',.75,()=>{craft.fallback=true});
+ if(!craft.clip)craft.fallback=true;
+ $('comboSpit').onclick=()=>{
+   if(comboCraft!==craft||craft.stage!=='wait')return;
+   craft.stage='ready';craft.clip?.play().catch(()=>{});
+   if(craft.fallback)soundFX('tap');
+   $('comboSpit').hidden=true;$('comboArrow').hidden=false;$('comboResult').hidden=false;$('comboTake').hidden=false;
+   $('comboHint').textContent='КОМБО готове.';$('comboTake').focus();
+ };
+ $('comboTake').onclick=()=>{
+   if(comboCraft!==craft||craft.stage!=='ready')return;
+   const {x,y,z}=craft.basket,item=newStack(COMBO);
+   if(idAt(x,y,z)!==BASKET){closeSheet();return}
+   if(!roomIn(slots(),item)){notify('Звільни місце в рюкзаку');return}
+   craft.stage='taken';put(x,y,z,BASKET_EMPTY);insertStack(slots(),item);
+   drawBelt();closeSheet();trySave();notify('КОМБО в рюкзаку');
+ };
+}
+function tickComboCraft(){
+ const craft=comboCraft;
+ if(!craft||craft.stage!=='loading')return;
+ const elapsed=(performance.now()-craft.started)/1000,clip=craft.clip;
+ if(!craft.fallback&&elapsed>2.5&&!clip.currentTime)craft.fallback=true;
+ const duration=clip?.duration;
+ const gate=Number.isFinite(duration)&&duration>0?duration*.65:2.3;
+ const progress=craft.fallback?elapsed/2.3:clip.currentTime/gate;
+ const shown=progress>=.70?2:progress>=.42?1:progress>=.17?0:-1;
+ for(let i=craft.shown+1;i<=shown;i++)$('comboPart'+i).hidden=false;
+ craft.shown=Math.max(craft.shown,shown);
+ if(progress<1)return;
+ craft.stage='wait';clip?.pause();
+ $('comboHint').textContent='Вихід порожній. Харкни, щоб завершити.';
+ $('comboSpit').hidden=false;$('comboSpit').focus();
+}
 function useWorld(){if(scareSeat||hareFilm||secret?.kind==='flight')return;
   if(view!=='game')return;retarget();
   const s=selectedItem(),id=s?.id,b=aimed?.b,building=keys.has('ShiftLeft')||keys.has('ShiftRight');
@@ -5770,8 +5887,10 @@ function useWorld(){if(scareSeat||hareFilm||secret?.kind==='flight')return;
     if(redUse(redAt(b.x,b.y,b.z)))return;
     if(MACHINES[b.id]){const n=machines.get(key(b.x,b.y,b.z));if(n)openDevice(n);return}
     if(STATION_BLOCKS[b.id]){openInventory(STATION_BLOCKS[b.id]);return}
+    if(b.id===BASKET||b.id===BASKET_EMPTY){openComboBasket(b);return}
     if(b.id===68){openChest(b);return}if(b.id===87){recoverPack(b);return}if(b.id===67){sleepAt(b);return}
   }
+  if(id===COMBO){throwCombo();return}
   if(electricUse(id,b))return;
   if(id===236){portableAccess();return}
   if(id===240&&b?.id===16){if(!state.creative){consumeSelected();returnStack(newStack(239))}swing=.8;drawBelt();notify('Капсулу наповнено водою');return}
@@ -5839,6 +5958,7 @@ function updateMenu(){
   document.querySelectorAll('button.sound').forEach(b=>{b.innerHTML=glyph(soundOn?'sound':'mute')+(soundOn?'Звук увімкнено':'Звук вимкнено');b.setAttribute('aria-pressed',String(soundOn))});
 }
 function setView(value){
+  if(value!=='dialog')stopComboCraft();
   if(value!=='game'&&scareSeat){$('watcherShot').hidden=true;$('watcherStand').hidden=true}
   else if(scareSeat){$('watcherStand').hidden=!scareSeat.finished;tickWatcherScare()}
   walkerConversation=null;
@@ -7539,6 +7659,9 @@ const BOOM_R=8,BOOM_RANGE=34,BOOM_DMG=180,BOOM_PUSH=18,BOOM_SELF=13;
 function detonateElephant(a){
   const center={x:Math.round(a.x),y:Math.round(a.y+1),z:Math.round(a.z)};
   hitAnimal(a,9999);
+  elephantBlast(center,a);
+}
+function elephantBlast(center,a=null){
   for(let dx=-BOOM_R;dx<=BOOM_R;dx++)for(let dy=-BOOM_R;dy<=BOOM_R;dy++)for(let dz=-BOOM_R;dz<=BOOM_R;dz++){
     if(dx*dx+dy*dy+dz*dz>BOOM_R*BOOM_R)continue;
     const x=center.x+dx,y=center.y+dy,z=center.z+dz,id=idAt(x,y,z);
@@ -7554,12 +7677,18 @@ function detonateElephant(a){
     const dx=other.x-center.x,dz=other.z-center.z,l=Math.hypot(dx,dz)||1,nx=other.x+dx/l*BOOM_PUSH*force,nz=other.z+dz/l*BOOM_PUSH*force;
     if(!solid(Math.round(nx),Math.round(other.y+.6),Math.round(nz))){other.x=nx;other.z=nz}
   }
-  if(Math.hypot(player.x-a.x,player.z-a.z)<BOOM_SELF)damage(14,'blast');
+  if((a?Math.hypot(player.x-a.x,player.z-a.z):Math.hypot(player.x-center.x,player.feet-center.y,player.z-center.z))<BOOM_SELF)damage(14,'blast');
   for(let i=0;i<6;i++){const a2=i*1.047;burst({x:center.x+Math.cos(a2)*BOOM_R*.8,y:center.y,z:center.z+Math.sin(a2)*BOOM_R*.8,id:RS.charge})}
   shockwave(center.x,center.y,center.z,BOOM_R);redVibration(center.x,center.y,center.z,BOOM_R*2);
-  burst({...center,id:RS.charge});blastSound(center.x,center.y,center.z);soundFX('boom');
-  markGoal('boom');drawBelt();updateHud();
-  notify('Слон вибухнув · куля '+(BOOM_R*2+1)+' блоків завширшки · ударна хвиля на '+BOOM_RANGE+' блоків');
+  burst({...center,id:RS.charge});
+  if(a){
+    blastSound(center.x,center.y,center.z);soundFX('boom');markGoal('boom');
+    notify('Слон вибухнув · куля '+(BOOM_R*2+1)+' блоків завширшки · ударна хвиля на '+BOOM_RANGE+' блоків');
+  }else{
+    const volume=Math.max(0,1-Math.hypot(player.x-center.x,player.feet-center.y,player.z-center.z)/45);
+    gameClip('booms',volume,()=>synthBlast(center.x,center.y,center.z));
+  }
+  drawBelt();updateHud();
 }
 function calmZombie(a){
   const dressed=walkerOutfits.filter(outfit=>outfit.style!=='bare');
@@ -8609,6 +8738,7 @@ function frame(now){
   if(view==='dialog'&&dialogType==='device'&&networkTick(dt)){const n=activeTerminal();if(n){const focused=document.activeElement;const editing=focused&&['SELECT','INPUT'].includes(focused.tagName);
     if(editing||$('labControls').contains(focused))deviceStatus(n,gridFor(n));else deviceBody(n)}}
   if(view==='dialog'&&dialogType==='walker')refreshWalkerPortrait(now);
+  if(view==='dialog'&&dialogType==='combo')tickComboCraft();
   if(view==='dialog'&&dialogRendered)return;
   dialogRendered=view==='dialog';
   if(view!=='dialog'){windClock.value+=dt;syncStream(player.x,player.z)}

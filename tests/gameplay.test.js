@@ -159,15 +159,19 @@ test('a mounted crumb under half a block fires eye lasers on held L',()=>{
 test('three lashes in a row turn an elephant into a crater',()=>{
   assert.match(game,/const WHIP=397,WHIP_CALMS=10,WHIP_BOOMS=3,/);
   assert.match(game,/const BOOM_R=8,BOOM_RANGE=34,BOOM_DMG=180,BOOM_PUSH=18,BOOM_SELF=13/,'the crater is a dozen times meaner than a first draft');
-  const boom=/function detonateElephant\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
-  assert.match(boom,/hitAnimal\(a,9999\)/,'the beast dies through the ordinary loot and despawn path');
+  const elephant=/function detonateElephant\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  const boom=/function elephantBlast\(center,a=null\)\{[\s\S]*?\n\}/.exec(game)[0];
+  assert.match(elephant,/hitAnimal\(a,9999\)/,'the beast dies through the ordinary loot and despawn path');
   assert.match(boom,/dx\*dx\+dy\*dy\+dz\*dz>BOOM_R\*BOOM_R\)continue/,'the crater is a sphere, not a cube');
   assert.match(boom,/if\(id&&!redImmovable\(id\)&&id!==RS\.block\)del\(x,y,z\)/,'bedrock, fluids and redstone outlive the blast');
   assert.match(boom,/hitAnimal\(other,Math\.max\(1,Math\.round\(BOOM_DMG\*force\)\),false,0\)/,'the wave hurts most at its heart');
   assert.match(boom,/if\(!solid\(Math\.round\(nx\),Math\.round\(other\.y\+\.6\),Math\.round\(nz\)\)\)\{other\.x=nx;other\.z=nz\}/,'the throw is flung away from the crater, not from you');
-  assert.match(boom,/Math\.hypot\(player\.x-a\.x,player\.z-a\.z\)<BOOM_SELF\)damage\(14,'blast'\)/,'stand back or taste your own blast');
-  assert.match(boom,/burst\(\{\.\.\.center,id:RS\.charge\}\);blastSound\(center\.x,center\.y,center\.z\)/,'voice/boom.mp3 sells it');
+  assert.match(boom,/<BOOM_SELF\)damage\(14,'blast'\)/,'stand back or taste your own blast');
+  assert.match(boom,/blastSound\(center\.x,center\.y,center\.z\)/,'voice/boom.mp3 sells it');
   assert.match(boom,/markGoal\('boom'\)/);
+  assert.match(elephant,/elephantBlast\(center,a\)/);
+  assert.match(game,/function tickComboShot[\s\S]*?elephantBlast\(\{x,y,z\}\)/);
+  assert.match(boom,/gameClip\('booms',volume,/);
   assert.match(game,/\['boom','Понадути слона плеттю',397,/,'the journal promises the crater');
   assert.match(game,/creature\.boom\?' · надувся '\+creature\.boom\+'\/'\+WHIP_BOOMS:/,'the target shows how many stings are left');
   assert.match(game,/\['ЛКМ · плеть по слону','3 удари поспіль — вибух: куля 17 блоків, хвиля на 34'\]/);
@@ -186,7 +190,7 @@ test('the blast is seen as well as heard',()=>{
   assert.match(tick,/blastDummy\.rotation\.set\(-Math\.PI\/2,0,0\)/,'the ring lies flat on the ground');
   assert.match(tick,/blastDummy\.scale\.setScalar\(p\.s\*\(\.7\+2\.1\*k\)\*\(k>\.62\?\(1-k\)\/\.38:1\)\)/,'smoke swells then pinches out');
   assert.match(tick,/mesh\.count=list\.length;if\(list\.length\)\{mesh\.instanceMatrix\.needsUpdate=true/,'the meshes draw exactly what is alive');
-  const boom=/function detonateElephant\(a\)\{[\s\S]*?\n\}/.exec(game)[0];
+  const boom=/function elephantBlast\(center,a=null\)\{[\s\S]*?\n\}/.exec(game)[0];
   assert.match(boom,/shockwave\(center\.x,center\.y,center\.z,BOOM_R\)/,'the elephant gets the full treatment');
   assert.match(boom,/redVibration\(center\.x,center\.y,center\.z,BOOM_R\*2\)/,'the network feels it too');
   assert.match(game,/tickChips\(dt\);tickGibs\(dt\);tickBlast\(dt\);/,'the effect ticks on every frame');
