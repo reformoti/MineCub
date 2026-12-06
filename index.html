@@ -1173,11 +1173,14 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  const upper=club||beach||base||summer?mint:fabric;
  const torso=P(.448,.233,.335,0,1.303,.018,upper);
  P(.466,.099,.305,0,1.423,.006,upper);
+ P(.402,.060,.307,0,1.201,.011,upper);
  const waist=club||beach||base?mint:classic?ink:fabric;
- P(.356,.174,.268,0,1.104,0,waist);
+ P(.356,.132,.268,0,1.127,0,waist);
+ P(.378,.069,.282,0,1.043,-.003,waist);
  P(.401,.076,.304,0,.990,-.008,waist);
  P(.467,.113,.347,0,.909,-.023,bottom);
- P(.495,.139,.396,0,.813,-.046,bottom);
+ P(.495,.106,.388,0,.838,-.042,bottom);
+ P(.454,.067,.332,0,.771,-.025,bottom);
  if(classic){
  P(.42,.07,0.320,0,.97,0.000,'#875d48');
  P(.09,.066,.035,0,.97,.17,gold);
@@ -1190,7 +1193,16 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  P(.021,.083,.014,0,1.209,.177,highlight).rotation.x=.38;
  for(const side of [-1,1]){
    P(.087,.032,.017,side*.060,1.423,.169,ink).rotation.z=side*.34;
+   P(.104,.082,.016,side*.124,1.301,.187,highlight);
+   P(.109,.027,.019,side*.124,1.345,.193,ink);
+   P(.032,.063,.016,side*.131,.970,-.164,bottom);
  }
+ // The back has a shoulder yoke, belt keeper, and a seam down the overskirt.
+ P(.330,.071,.022,0,1.415,-.149,highlight);
+ P(.019,.167,.019,0,1.300,-.151,highlight);
+ P(.066,.047,.020,0,.970,-.169,gold);
+ P(.023,.149,.023,0,.711,-.201,teal);
+ P(.112,.071,.020,-.121,.720,-.201,teal);
  }else if(club||beach){
 
    if(club){
@@ -1214,6 +1226,12 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
      for(const side of [-1,1])P(.046,.104,.027,side*.137,1.415,.125,fabric).rotation.x=-.43;
    }
    if(!bare)P(.431,.045,0.344,0,.965,-0.010,coast?'#85a79c':surf?'#e9df9b':'#49484b');
+   if(!bare&&!base&&!nightdress&&!coast&&!winter){
+     P(.244,.039,.016,0,1.398,-.148,highlight);
+     P(.018,.067,.019,0,.966,-.190,highlight);
+     P(.115,.068,.020,-.115,.852,-.241,highlight);
+     P(.119,.021,.024,-.115,.882,-.246,bottom);
+   }
    if(coast||winter){
      P(.49,.20,.36,0,.855,0,coast?fabric:highlight);
      P(.53,.12,.38,0,.73,0,coast?bottom:fabric);
