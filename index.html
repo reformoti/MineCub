@@ -3051,6 +3051,7 @@ function updateHorizon(cx,cz){
 }
 
 const SPECIES={
+ portalGate:{name:'Портал',hp:1,h:2.4,r:.65,speed:0},portalRunner:{name:'Джекі Чан',hp:1,h:1.9,r:.40,speed:0},
  watcher:{name:'Висока тінь',hp:24,h:6.45,r:.57,speed:0},scarePuddle:{name:'Калюжа',hp:1,h:.02,r:.76,speed:0},
  boar:{name:'Дикий кабан',hp:14,h:1.15,r:.48,speed:.75},
  campChild:{name:'Дитина з поселення',hp:10,h:1,r:.25,speed:.65},
@@ -3105,7 +3106,7 @@ for(const [name,mat]of Object.entries({plain:skinMaterial,...skins})){
 }
 let animals=[],faunaCell='',faunaCheck=0;
 const absentUntil=new Map();
-function clearEcology(){clearWatcherScare();if(wolf){wolf=null;drawBelt()}stopWolfHowl();closeSecret();jumpChain=0;endHareFilm(false);invalidateCampPaths();clearCampWaves();clearTravel();caravanTrack(false);smugglerClock=60;animals=[];absentUntil.clear();faunaCell='';faunaCheck=0;for(const m of Object.values(skinBatches))m.count=0}
+function clearEcology(){campPortal?.sound?.pause();campPortal=null;portalRetryAt=0;clearWatcherScare();if(wolf){wolf=null;drawBelt()}stopWolfHowl();closeSecret();jumpChain=0;endHareFilm(false);invalidateCampPaths();clearCampWaves();clearTravel();caravanTrack(false);smugglerClock=60;animals=[];absentUntil.clear();faunaCell='';faunaCheck=0;for(const m of Object.values(skinBatches))m.count=0}
 function modelAnimal(spec,variant=0,compact=false,flower=0,walkerGear=null){
   const group=new THREE.Group(),parts=[],legs=[],ears=[],wings=[],trunk=[],orbit=[];
   function joint(parent,x,y,z){const n=new THREE.Group();n.position.set(x,y,z);parent.add(n);return n}
@@ -3163,6 +3164,34 @@ function modelAnimal(spec,variant=0,compact=false,flower=0,walkerGear=null){
     P(1.04,.012,.43,.12,.009,.36,'#d8b94d');
     P(.43,.012,.50,-.55,.008,-.31,'#debe54');
     P(.51,.010,.27,.35,.015,-.37,'#ead074');
+  }
+  else if(spec==='portalGate'){
+    for(const side of [-1,1]){
+      P(.19,1.68,.20,side*.57,1.27,0,'#385478');
+      P(.13,.88,.20,side*.49,.99,.02,'#67e2e3');
+      P(.23,.27,.24,side*.44,2.14,0,'#8e83e0');
+    }
+    P(.76,.19,.21,0,2.29,0,'#80e7e5');
+    P(1.37,.14,.24,0,.32,0,'#446aa0');
+    P(.94,1.63,.025,0,1.25,0,'#365590');
+    for(let i=0;i<5;i++)P(.64-i*.09,.036,.028,(i%2?.08:-.07),.59+i*.28,.019,'#79d7ed');
+  }else if(spec==='portalRunner'){
+    const skin='#c28a62',shirt='#ad4936',trim='#e6b975',pants='#343a51';
+    bodyNode=P(.49,.60,.31,0,1.10,0,shirt);
+    P(.47,.068,.32,0,.85,0,trim);P(.08,.42,.021,0,1.13,.163,trim);
+    head.position.set(0,1.64,.021);
+    P(.42,.41,.37,0,0,0,skin,'plain',head);
+    P(.44,.12,.39,0,.17,-.018,'#282a30','plain',head);
+    P(.43,.25,.08,0,.053,-.173,'#282a30','plain',head);
+    for(const side of [-1,1]){
+      P(.066,.039,.019,side*.101,.022,.184,'#33292a','plain',head);
+      const leg=joint(group,side*.129,.81,0);legs.push(leg);
+      P(.204,.65,.215,0,-.31,0,pants,'plain',leg);
+      P(.22,.138,.285,0,-.736,.045,'#272a33','plain',leg);
+      const arm=joint(group,side*.306,1.36,0);ears.push(arm);
+      P(.152,.405,.17,0,-.186,0,shirt,'plain',arm);
+      P(.143,.148,.159,0,-.442,0,skin,'plain',arm);
+    }
   }
   else if(spec==='skyPony'){bodyNode=ponyRig(variant,P,joint,group,head,tail,legs,wings)}
   else if(spec==='smuggler'){bodyNode=smugglerRig(variant,P,joint,group,head,tail,legs,ears,orbit)}
@@ -3482,6 +3511,11 @@ function tickWatcherScare(){
 }
 let hareFilm=null,filmBirdSequence=0;
 function filmActors(){
+  if(campPortal&&!hareFilm&&view==='game'){
+    const fx=campPortal.visibleRunner?[campPortal.gate,campPortal.runner]:[campPortal.gate];
+    if(scarePuddle)fx.push(scarePuddle);
+    return animals.concat(fx);
+  }
   if(scarePuddle&&view==='game')return animals.concat(scarePuddle);
   if(hareFilm)return animals.concat(hareFilm.actor);
   if(!wolf||view!=='game')return animals;
@@ -3533,7 +3567,7 @@ function animalBatches(){
 }
 function createAnimals(){faunaCell='';syncFauna(true);moveAnimals(0)}
 function moveAnimals(dt,ambient=false,fuseStep=dt){
-  if(!ambient)beginCampPaths();
+  if(!ambient){beginCampPaths();if(dt>0&&view==='game'&&!scareSeat)tickCampPortal(dt)}
   faunaCheck-=dt;if(faunaCheck<=0||lastNight!==nightTime()){syncFauna(true);faunaCheck=2.2}
   // The caravan is an event, not a spawn table: it crosses once in a while and always finishes the road it started.
   if(!ambient&&dt>0){
@@ -6752,7 +6786,7 @@ const campSizes=[{r:.20,h:.98},{r:.30,h:1.5},{r:.395,h:1.84}];
 const campFields=new Map(),campDirections=[[1,0],[-1,0],[0,1],[0,-1]];
 const campRouteRadius=21;
 let campTerrainRevision=0,campRouteFrame=0,campSearchLeft=0,campSearchDeadline=0;
-const campSize=a=>a.species==='kindWalker'?campSizes[2]:a.scale<=.98?campSizes[0]:a.scale<=1.5?campSizes[1]:campSizes[2];
+const campSize=a=>a.species==='kindWalker'||a.species==='portalRunner'?campSizes[2]:a.scale<=.98?campSizes[0]:a.scale<=1.5?campSizes[1]:campSizes[2];
 const campHazard=id=>id===16||id===65||id===66;
 const campSupport=id=>id&&!campHazard(id)&&!LEAF_IDS.has(id)&&!redDoors.has(id)&&id!==RS.upper;
 function campSpace(x,y,z,shape,bodyClear=false){
@@ -6906,7 +6940,7 @@ const campGifts=[
 ];
 const isResident=sp=>sp==='campChild'||sp==='campGuard';
 const isChild=sp=>sp==='campChild';
-const emptyCamp=()=>({members:[],healAt:0,rallyUntil:0,childMode:'follow'});
+const emptyCamp=()=>({members:[],healAt:0,rallyUntil:0,childMode:'follow',portalRemainder:0,portalPending:0});
 function readCamp(data){
   if(data===undefined)return emptyCamp();
   if(!data||!Array.isArray(data.members)||!Number.isFinite(data.healAt)||data.healAt<0)throw Error('Пошкоджено дані табору');
@@ -6924,7 +6958,9 @@ function readCamp(data){
     const gift=m.spec==='campChild'&&campGifts.find(g=>g.id===m.paidGift);
     return {...(isChild(m.spec)&&m.pocketTaken===true?{pocketTaken:true}:{}),...(isChild(m.spec)&&m.hp!==undefined?{hp:m.hp}:{}),...(m.spec==='campGuard'&&m.freeGuard===true?{freeGuard:true}:{}),...(gift?{paidGift:gift.id}:{}),...(childNames.includes(m.name)?{name:m.name}:{}),id:m.id,spec:m.spec,x:m.x,y:m.y,z:m.z,height:m.height,look:m.look};
   });
-  return {members,healAt:data.healAt,rallyUntil,childMode:data.childMode==='wander'?'wander':'follow'};
+  const portalRemainder=finiteIn(Math.floor(data.portalRemainder),0,0,9);
+  const portalPending=finiteIn(Math.floor(data.portalPending),0,0,100000);
+  return {members,healAt:data.healAt,rallyUntil,childMode:data.childMode==='wander'?'wander':'follow',portalRemainder,portalPending};
 }
 function campFloor(x,z,nearY){
   if(!chunkAt(x,z))return null;
@@ -6999,6 +7035,91 @@ function campSites(count,startIndex=0){
 }
 const childNames=['Аміна','Кофі','Зурі','Кваме','Ада','Імані','Ніа','Амарі','Акін','Сафія','Тайо','Аша','Темі','Сена','Фара','Нала'];
 function childName(id){const i=Number(id.split(':')[1])-1;return state.camp.members[partyIndex.get(id)]?.name||childNames[Math.floor(noise(i,0,905)*childNames.length)]}
+let campPortal=null,portalRetryAt=0;
+function addPortalArrivals(camp,count){
+ const arrivals=camp.portalRemainder+count;
+ camp.portalPending+=Math.floor(arrivals/10);
+ camp.portalRemainder=arrivals%10;
+}
+function startCampPortal(){
+ if(state.camp.portalPending<=0||state.elapsed<portalRetryAt)return;
+ portalRetryAt=state.elapsed+1;
+ let target=null,far=-1;
+ for(const a of animals.concat(campExtras.filter(a=>a.visible))){
+   if(a.species!=='campChild'||a===ride||a.hp<=0||!partyIndex.has(a.id))continue;
+   const d=Math.hypot(a.x-player.x,a.y-player.feet,a.z-player.z);
+   if(d>far){target=a;far=d}
+ }
+ if(!target)return;
+ const site=campSites(1)[0];if(!site)return;
+ const make=species=>({...modelAnimal(species),...site,species,scale:1,
+   heading:Math.atan2(player.x-site.x,player.z-site.z)});
+ const gate=make('portalGate'),runner=make('portalRunner');
+ gate.group.position.set(gate.x,gate.y,gate.z);gate.group.scale.set(.04,.28,1);
+ campPortal={gate,runner,targetId:target.id,time:0,stage:'open',stalled:0,
+   sound:gameClip('portal',.72,()=>soundFX('spell'))};
+}
+function tickCampPortal(dt){
+ if(!campPortal){startCampPortal();return}
+ const event=campPortal,{gate,runner}=event;
+ const target=animals.find(a=>a.id===event.targetId)??extraById.get(event.targetId);
+ if(!target||target.hp<=0||target===ride||!partyIndex.has(target.id)){
+   event.sound?.pause();campPortal=null;portalRetryAt=state.elapsed+1;return;
+ }
+ event.time+=dt;
+ if(event.stage==='open'){
+   const openFor=Math.min(4.5,Math.max(1.35,event.sound?.duration||1.65));
+   const spread=clamp(event.time/.50,.04,1);
+   gate.group.position.set(gate.x,gate.y,gate.z);gate.group.rotation.y=gate.heading;
+   gate.group.scale.set(spread,.28+.72*spread,1);
+   gate.group.rotation.z=.035*Math.sin(event.time*18)*(1-spread);
+   const emerge=clamp((event.time-openFor*.54)/Math.max(.2,openFor*.46),0,1);
+   event.visibleRunner=emerge>0;
+   runner.group.position.set(runner.x,runner.y,runner.z);
+   runner.group.rotation.y=Math.atan2(target.x-runner.x,target.z-runner.z);
+   runner.group.scale.setScalar(Math.max(.02,emerge));
+   if(event.time<openFor)return;
+   event.stage='run';event.time=0;
+   event.sound=gameClip('atakF',.68,()=>soundFX('wing'));
+   return;
+ }
+ if(event.stage==='run'){
+   const range=Math.hypot(target.x-runner.x,target.z-runner.z);
+   if(range<=1.06&&Math.abs(target.y-runner.y)<1.25){
+     event.stage='leave';event.time=0;
+     event.sound=gameClip('myN',.65,()=>soundFX('spell'));
+     return;
+   }
+   const moved=guideCampMember(runner,target,0,0,8.4,dt,.83);
+   event.stalled=moved?0:event.stalled+dt;
+   if(event.stalled>1.75||event.time>9){
+     // Terrain can separate the companions; reopen the gate near the waiting traveller.
+     const angle=Math.atan2(runner.x-target.x,runner.z-target.z);
+     const x=target.x+Math.sin(angle)*.86,z=target.z+Math.cos(angle)*.86;
+     const y=campStepFloor(x,z,target.y,campSize(runner));
+     Object.assign(runner,y===null?{x:target.x,y:target.y,z:target.z}:{x,y,z});
+     runner.heading=Math.atan2(target.x-runner.x,target.z-runner.z);
+     Object.assign(gate,{x:runner.x,y:runner.y,z:runner.z});gate.group.position.set(gate.x,gate.y,gate.z);
+     event.stalled=0;
+   }
+   const step=Math.sin(event.time*17)*.76;
+   runner.legs.forEach((leg,i)=>leg.rotation.x=(i?1:-1)*step);
+   runner.ears.forEach((arm,i)=>arm.rotation.x=(i?-1:1)*step*.74);
+   runner.group.position.set(runner.x,runner.y+Math.abs(step)*.10,runner.z);
+   runner.group.rotation.y=runner.heading;
+   gate.group.scale.setScalar(Math.max(.15,1-event.time*2));
+   return;
+ }
+ const fade=clamp(1-event.time/.48,0,1);
+ runner.group.scale.setScalar(fade);
+ gate.group.position.set(target.x,target.y,target.z);gate.group.scale.setScalar(Math.max(.06,fade));
+ if(event.time<.48)return;
+ state.camp.portalPending--;
+ campPortal=null;
+ riddenPlaces.delete(target.id);
+ animals=animals.filter(a=>a.id!==target.id);
+ retireResident(target);
+}
 function expandCamp(id){
   if(view!=='dialog'||dialogType!=='camp')return false;
   const gift=campGifts.find(g=>g.id===id),camp=state.camp;
@@ -7014,7 +7135,7 @@ function expandCamp(id){
     return {...pos,id:'camp:'+(lastId+i+1),...(!child&&state.creative?{freeGuard:true}:{}),...(i===0&&!state.creative?{paidGift:id}:{}),spec:child?'campChild':'campGuard',
       ...(child?{name:childNames[Math.floor(Math.random()*childNames.length)]}:{}),height:child?(40+Math.floor(Math.random()*111))/100:1.84,look:Math.floor(Math.random()*campLooks.length)};
   });
-  if(!state.creative)removeFromBag(String(id),gift.cost);camp.members.push(...newcomers);
+  if(!state.creative)removeFromBag(String(id),gift.cost);camp.members.push(...newcomers);addPortalArrivals(camp,gift.children);
   syncFauna(true);moveAnimals(0);closeSheet();if(gift.children)gameClip('spawnAF',.65,()=>soundFX('craft'));else soundFX('craft');
   notify('До загону приєдналися · діти '+gift.children+' · захисники '+gift.guards);return true;
 }
