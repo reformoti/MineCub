@@ -342,7 +342,7 @@ test('the eleven new outfits build distinct rigs without shifting the original w
         node.userData.color=color;parts.push([w,h,d,x,y,z]);return node;
       };
       mintWanderer(box,joint,group,joint(group,0,0,0),legs,[],look,0,[]);
-      return {parts,legColors:legs.map(leg=>leg.children.map(part=>part.userData.color)),wings:group.userData.mothWings?.length||0};
+      return {parts,legColors:legs.map(leg=>leg.children.map(part=>part.userData.color))};
     }
     ({outfits:walkerOutfits,build})
   `,context);
@@ -368,7 +368,8 @@ test('the eleven new outfits build distinct rigs without shifting the original w
   const additions=outfits.slice(21);
   assert.equal(additions.length,11);
   assert.deepEqual(Array.from(additions.slice(0,4),look=>look.style),['bunny','moth','swordswoman','summer']);
-  assert.equal(rigs[22].wings,2);
+  assert.equal(outfits[22].cloth,'#ad3b42');
+  assert.ok(rigs[22].legColors.every(leg=>leg[0]===outfits[22].bottom));
   assert.equal(new Set(rigs.slice(21).map(rig=>JSON.stringify(rig.parts))).size,additions.length);
   assert.match(game,/outfits\('costume'\)/);
 });

@@ -1142,7 +1142,7 @@ const walkerOutfits=[
  {name:'Спортивна білизна',style:'base',section:'base',cloth:'#425878',light:'#657f9c',bottom:'#40536f'},
  {name:'Без вбрання',style:'bare',section:'undress',cloth:'#76edbd',light:'#a5f3ce',bottom:'#8df2c8'},
  {name:'Вечірня зайка',style:'bunny',section:'costume',cloth:'#27283c',light:'#514963',bottom:'#343142'},
- {name:'Нічний метелик',style:'moth',section:'costume',cloth:'#49385e',light:'#a38ab4',bottom:'#332d4a'},
+ {name:'Нічний метелик',style:'moth',section:'costume',cloth:'#ad3b42',light:'#d96568',bottom:'#302e3c'},
  {name:'Мечниця',style:'swordswoman',section:'costume',cloth:'#385d65',light:'#a6b7bb',bottom:'#3b414d'},
  {name:'Літній бриз',style:'summer',section:'beach',cloth:'#4e9fa0',light:'#d1efe0',bottom:'#d4b981'},
  {name:'Картографка',style:'cartographer',cloth:'#4a647c',light:'#b7c7d3',bottom:'#514b5d'},
@@ -1271,9 +1271,9 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    if(surf)P(.035,.206,.112,side*.107,-.129,0,'#36b5bc','plain',leg);
    if(style==='stripes')for(const y of [-.18,-.47,-.59])P(.087,.027,.019,0,y,.094,highlight,'plain',leg);
    const arm=joint(group,side*.285,1.39,0);arms.push(arm);
-   const sleeve=work?'#e5b665':club||beach||base||summer?mint:fabric;
+   const sleeve=style==='moth'?'#2a2836':work?'#e5b665':club||beach||base||summer?mint:fabric;
    P(.17,.18,.22,0,-.065,0,sleeve,'plain',arm);
-   P(.13,.32,.15,0,-.30,0,surf||alpine||winter||['stripes','rain','pilot','fox','bunny','swordswoman'].includes(style)?sleeve:mint,'plain',arm);
+   P(.13,.32,.15,0,-.30,0,surf||alpine||winter||['stripes','rain','pilot','fox','bunny','swordswoman','moth'].includes(style)?sleeve:mint,'plain',arm);
    if(surf||alpine||winter)P(.154,.055,.17,0,-.39,0,winter?'#f4ddc6':surf?'#c7f4c7':'#565f6a','plain',arm);
    if(club)P(.147,.034,.166,0,-.40,0,'#ad8ad8','plain',arm);
    P(.143,.055,.16,0,-.46,0,bunny?'#f4edf7':club?silver:gold,'plain',arm);
@@ -1435,20 +1435,23 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    for(const y of [1.342,1.292,1.242])P(.019,.019,.017,0,y,.199,'#9890aa');
    contour(.138,.127,.116,0,.878,-.224,shirt);
  }else if(style==='moth'){
-   const wings=group.userData.mothWings=[];
+   const dark='#2a2836',metal='#a695a1',thread='#e77779';
+   contour(.248,.048,.193,0,1.462,.017,dark);
+   P(.026,.175,.017,0,1.322,.196,dark);
+   for(const y of [1.370,1.321,1.274])P(.026,.026,.013,0,y,.207,metal);
    for(const side of [-1,1]){
-     const wing=joint(group,side*.120,1.270,-.176);wings.push(wing);
-     P(.440,.250,.048,side*.207,.055,-.013,fabric,'plain',wing).rotation.z=side*.31;
-     P(.284,.164,.051,side*.284,.181,-.010,highlight,'plain',wing).rotation.z=side*.37;
-     P(.205,.170,.049,side*.325,.260,-.009,fabric,'plain',wing).rotation.z=side*.42;
-     P(.320,.207,.051,side*.150,-.103,-.023,'#775c90','plain',wing).rotation.z=-side*.32;
-     P(.127,.130,.022,side*.271,.098,-.044,'#392b53','plain',wing).rotation.z=side*.41;
-     P(.083,.079,.020,side*.270,.102,-.060,'#d5ad78','plain',wing).rotation.z=side*.41;
-     P(.032,.032,.015,side*.277,.106,-.072,'#4c3c64','plain',wing);
-     H(.029,.230,.029,side*.110,.359,.016,'#59446e').rotation.z=-side*.35;
-     H(.055,.050,.049,side*.151,.459,.015,highlight);
+     P(.057,.112,.024,side*.113,1.402,.168,dark).rotation.z=side*.31;
+     P(.112,.035,.020,side*.129,1.192,.142,highlight);
    }
-   P(.109,.095,.019,0,1.366,.207,'#d5ad78').rotation.z=Math.PI/4;
+   P(.082,.043,.021,0,.965,.173,metal);
+   P(.048,.023,.023,0,.965,.180,dark);
+   const patch=joint(arms[1],0,-.069,.113);
+   P(.116,.096,.018,0,0,0,dark,'plain',patch);
+   for(const side of [-1,1]){
+     P(.042,.026,.009,side*.027,.012,.011,thread,'plain',patch).rotation.z=side*.38;
+     P(.028,.021,.009,side*.020,-.018,.011,thread,'plain',patch).rotation.z=-side*.32;
+   }
+   P(.013,.053,.010,0,-.004,.011,metal,'plain',patch);
  }else if(style==='swordswoman'){
    for(let i=0;i<4;i++)P(.064,.112,.026,.13-i*.081,1.396-i*.093,.196-i*.013,'#83564b').rotation.z=.42;
    for(const [i,arm] of arms.entries()){
@@ -7357,10 +7360,6 @@ function poseWalkerBody(a,dt,ambient,dist){
     plait.rotation.x=.30+.10*Math.sin(a.stride-.55)*a.pace+.035*breath+(pose?.roll||0)*amount;
     plait.rotation.z=.05*Math.sin(t*2.4+1.2)+.12*Math.sin(a.stride-.65)*a.pace;
   }
-  a.group.userData?.mothWings?.forEach((wing,i)=>{
-    const spread=.19+.18*Math.sin(t*4.1)+.24*a.pace;
-    wing.rotation.y=(i?1:-1)*spread;
-  });
   a.ears.forEach((arm,i)=>{
     const lamp=arm.userData.lamp;
     const restX=lamp?-.48+.12*step:-.12-.62*a.seated+(i?-1:1)*.25*step+.018*breath;
