@@ -326,29 +326,6 @@ test('the caravan is written into the journal, the goals and the help',()=>{
   assert.match(game,/bray:\[286,120,\.34,'sawtooth'\],knock:\[118,58,\.17,'triangle'\],pinata:\[720,180,\.16,'square'\]/);
 });
 
-test('the wanderer torso tapers from the shoulders through the rib cage to the waist',()=>{
-  const {createContext,runInContext}=require('node:vm');
-  const context=createContext({});
-  runInContext(three,context);
-  const profileCode=game.slice(game.indexOf('function walkerProfileGeometry('),game.indexOf('function mintWanderer('));
-  const profiles=runInContext(profileCode+'\nwalkerProfiles',context);
-  for(const geometry of Object.values(profiles)){
-    geometry.computeBoundingBox();
-    assert.ok(geometry.attributes.position.count>32&&geometry.index.count>0);
-    assert.ok(geometry.attributes.normal.array.every(Number.isFinite),'both renderers need valid normals');
-  }
-  const {walkerRibs:ribs,walkerWaist:waist,walkerHips:hips,walkerCoralTop:coral}=profiles;
-  assert.ok(waist.boundingBox.max.x<ribs.boundingBox.max.x&&waist.boundingBox.max.x<hips.boundingBox.max.x);
-  assert.equal(waist.boundingBox.max.y,ribs.boundingBox.min.y,'the waist and ribs meet at the same ring');
-  assert.ok(hips.boundingBox.max.y>waist.boundingBox.min.y,'the waist overlaps the hips');
-  const ring=ribs.attributes.position.array.slice(0,16*3);
-  assert.ok(ring.filter((value,i)=>i%3===2&&value===ribs.attributes.position.array[2]).length===1,
-    'the profile curves away from the center of the front panel');
-  assert.ok(coral.boundingBox.max.z>ribs.boundingBox.max.z,'coral fabric fits over the front of the rib cage');
-  assert.match(game,/batchWithRoom\(p.shape\|\|p.skin\)/);
-  assert.match(game,/if\(p.shape\)this.modelPart\(/);
-});
-
 test('the eleven new outfits build distinct rigs without shifting the original wardrobe IDs',()=>{
   const {createContext,runInContext}=require('node:vm');
   const context=createContext({});
@@ -360,10 +337,9 @@ test('the eleven new outfits build distinct rigs without shifting the original w
       const joint=(parent,x,y,z)=>{
         const node=new THREE.Group();node.position.set(x,y,z);parent.add(node);return node;
       };
-      const box=(w,h,d,x,y,z,color,skin,parent=group,shape)=>{
+      const box=(w,h,d,x,y,z,color,skin,parent=group)=>{
         const node=new THREE.Object3D();node.position.set(x,y,z);node.scale.set(w,h,d);parent.add(node);
-        if(shape&&!walkerProfiles[shape])throw Error('Unknown profile: '+shape);
-        parts.push([w,h,d,x,y,z,shape]);return node;
+        parts.push([w,h,d,x,y,z]);return node;
       };
       mintWanderer(box,joint,group,joint(group,0,0,0),[],[],look,0,[]);
       return {parts,wings:group.userData.mothWings?.length||0};
@@ -371,6 +347,8 @@ test('the eleven new outfits build distinct rigs without shifting the original w
     ({outfits:walkerOutfits,build})
   `,context);
   assert.equal(outfits[20].style,'bare');
+  const body=build(0).parts;
+  assert.ok(body.some(([w,h,d,x,y,z])=>w>.44&&h>.20&&d>.30&&x===0&&y>1.2&&y<1.4&&Math.abs(z)<.05),'the torso uses a centered cuboid');
   const additions=outfits.slice(21);
   assert.equal(additions.length,11);
   assert.deepEqual(Array.from(additions.slice(0,4),look=>look.style),['bunny','moth','swordswoman','summer']);
@@ -385,7 +363,7 @@ test('she can be dressed in nothing but her own skin, and the shape holds',()=>{
     'the bare entry carries skin colours, so any leftover garment reference still renders as skin');
   assert.match(game,/const style=outfit\.style,base=style==='base',nightdress=style==='lavender',bare=style==='bare';/);
   assert.match(game,/const bareLeg=beach\|\|surf\|\|coast\|\|base\|\|nightdress\|\|bare;/,'bare look means bare legs too');
-  assert.match(game,/if\(!bare\)bevel\(\.431,\.045,\.965,/,'no belt is left riding on her hips');
+  assert.match(game,/if\(!bare\)P\(\.431,\.045,0\.344,0,\.965,/, 'no belt is left riding on her hips');
   assert.match(game,/if\(bareLeg&&!base&&!nightdress&&!bare\)P\(\.172,\.033,\.078/,'and no ankle strap');
   assert.match(game,/const shoe=bare\?light:/,'her feet stay skin, not sandals');
   assert.match(game,/<legend>Без вбрання<\/legend>'\+outfits\('undress'\)/,'the closet is where the look is offered');

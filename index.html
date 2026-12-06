@@ -1154,74 +1154,6 @@ const walkerOutfits=[
  {name:'Нічна дозорна',style:'lookout',cloth:'#495277',light:'#a6b2cb',bottom:'#30394d'}
 ];
 const walkerFlowers=[15,356,357,358];
-// Each ring defines height, width, and the back and front edges of the profile.
-function walkerProfileGeometry(rings){
- const sides=16,positions=[],indices=[];
- for(const [y,width,back,front] of rings){
-   for(let i=0;i<sides;i++){
-     const angle=2*Math.PI*i/sides;
-     positions.push(Math.sin(angle)*width/2,y,(back+front+(front-back)*Math.cos(angle))/2);
-   }
- }
- for(let ring=0;ring<rings.length-1;ring++){
-   for(let i=0;i<sides;i++){
-     const a=ring*sides+i,b=ring*sides+(i+1)%sides;
-     indices.push(a,b,b+sides,a,b+sides,a+sides);
-   }
- }
- for(const [ring,top] of [[0,false],[rings.length-1,true]]){
-   const [y,,back,front]=rings[ring],center=positions.length/3,offset=ring*sides;
-   positions.push(0,y,(back+front)/2);
-   for(let i=0;i<sides;i++){
-     const a=offset+i,b=offset+(i+1)%sides;
-     indices.push(center,top?a:b,top?b:a);
-   }
- }
- const geometry=new THREE.BufferGeometry();
- geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
- geometry.setIndex(indices);
- geometry.computeVertexNormals();
- return geometry;
-}
-const walkerRibProfile=[
- [1.143,.376,-.140,.148],[1.186,.405,-.145,.167],
- [1.243,.438,-.150,.189],[1.304,.459,-.155,.205],
- [1.361,.474,-.158,.199],[1.420,.473,-.151,.173],
- [1.463,.397,-.122,.131],[1.495,.217,-.076,.085]
-];
-function walkerTopBand(bottom,top){
- const pad=.010;
- function edge(y){
-   const i=walkerRibProfile.findIndex(ring=>ring[0]>=y);
-   const [y0,w0,b0,f0]=walkerRibProfile[i-1],[y1,w1,b1,f1]=walkerRibProfile[i];
-   const t=(y-y0)/(y1-y0);
-   return [y,w0+(w1-w0)*t,b0+(b1-b0)*t,f0+(f1-f0)*t];
- }
- const middle=walkerRibProfile.filter(([y])=>y>bottom&&y<top);
- return [edge(bottom),...middle,edge(top)].map(([y,w,b,f])=>[y,w+2*pad,b-pad,f+pad]);
-}
-const walkerProfiles={
- walkerRibs:walkerProfileGeometry(walkerRibProfile),
- walkerWaist:walkerProfileGeometry([
-   [.963,.398,-.149,.143],[1.013,.367,-.134,.133],
-   [1.058,.349,-.131,.133],[1.102,.361,-.138,.139],walkerRibProfile[0]
- ]),
- walkerHips:walkerProfileGeometry([
-   [.749,.400,-.170,.116],[.782,.451,-.211,.132],
-   [.813,.491,-.266,.154],[.847,.512,-.302,.171],
-   [.880,.502,-.279,.174],[.914,.469,-.231,.169],
-   [.947,.423,-.181,.155],[.978,.392,-.151,.142]
- ]),
- walkerCoralBelt:walkerProfileGeometry([
-   [.952,.428,-.181,.162],[.966,.423,-.175,.159],[.983,.406,-.161,.151]
- ]),
- walkerCollar:walkerProfileGeometry(walkerTopBand(1.451,1.483)),
- walkerClubTop:walkerProfileGeometry(walkerTopBand(1.191,1.401)),
- walkerClubTrim:walkerProfileGeometry(walkerTopBand(1.175,1.203)),
- walkerCoralTop:walkerProfileGeometry(walkerTopBand(1.245,1.353)),
- walkerCoralTrim:walkerProfileGeometry(walkerTopBand(1.223,1.253)),
- walkerSportTop:walkerProfileGeometry(walkerTopBand(1.217,1.374))
-};
 function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  const outfit=walkerOutfits[look]||walkerOutfits[0],club=look===1,beach=look===2,forest=look===3,star=look===4;
  const classic=look===0||forest||star,surf=look===5,coast=look===6,alpine=look===7,work=look===8,winter=look===9;
@@ -1237,29 +1169,22 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    P(w*.59,h,d,x,y,z,c,'plain',parent);
    return middle;
  };
- const profile=(name,color)=>P(1,1,1,0,0,0,color,'plain',group,name);
  const summer=style==='summer';
  const upper=club||beach||base||summer?mint:fabric;
- const torso=profile('walkerRibs',upper);
+ const torso=P(.448,.233,.335,0,1.303,.018,upper);
+ P(.466,.099,.305,0,1.423,.006,upper);
  const waist=club||beach||base?mint:classic?ink:fabric;
- profile('walkerWaist',waist);
- profile('walkerHips',bottom);
- // Rotated corner pieces give each slice a diagonal face in both renderers.
- const bevel=(width,height,y,back,front,cut,color)=>{
-   const depth=front-back,z=(front+back)/2,diagonal=cut*Math.SQRT2;
-   P(width,height,depth-2*cut,0,y,z,color);
-   P(width-2*cut,height,depth,0,y,z,color);
-   for(const side of [-1,1])for(const edge of [back+cut,front-cut]){
-     P(diagonal,height,diagonal,side*(width/2-cut),y,edge,color).rotation.y=Math.PI/4;
-   }
- };
+ P(.356,.174,.268,0,1.104,0,waist);
+ P(.401,.076,.304,0,.990,-.008,waist);
+ P(.467,.113,.347,0,.909,-.023,bottom);
+ P(.495,.139,.396,0,.813,-.046,bottom);
  if(classic){
- bevel(.42,.07,.97,-.160,.160,.046,'#875d48');
+ P(.42,.07,0.320,0,.97,0.000,'#875d48');
  P(.09,.066,.035,0,.97,.17,gold);
- bevel(.46,.21,.86,-.176,.165,.051,teal);
- bevel(.55,.20,.70,-.198,.188,.067,bottom);
- bevel(.56,.045,.615,-.203,.193,.071,gold);
- profile('walkerCollar',ink);
+ P(.46,.21,0.341,0,.86,-0.005,teal);
+ P(.55,.20,0.386,0,.70,-0.005,bottom);
+ P(.56,.045,0.396,0,.615,-0.005,gold);
+ P(.321,.045,.262,0,1.462,.010,ink);
  P(.021,.090,.014,0,1.361,.201,highlight).rotation.x=-.18;
  P(.021,.078,.014,0,1.284,.203,highlight).rotation.x=.12;
  P(.021,.083,.014,0,1.209,.177,highlight).rotation.x=.38;
@@ -1269,26 +1194,26 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
  }else if(club||beach){
 
    if(club){
-     profile('walkerClubTop',plum);profile('walkerClubTrim','#ac75bd');
-     bevel(.419,.04,.98,-.163,.162,.048,silver);
+     P(.462,.216,.369,0,1.300,.013,plum);P(.452,.031,.366,0,1.197,.014,'#ac75bd');
+     P(.419,.04,0.325,0,.98,-0.001,silver);
      for(let i=0;i<5;i++)P(.032,.036,.024,-.104+i*.052,1.365+.014*Math.abs(i-2),.210-.020*Math.abs(i-2),silver);
      P(.044,.077,.020,0,1.324,.221,'#83d6dd');
    }else{
-     profile('walkerCoralTop',coral);profile('walkerCoralTrim',cream);
+     P(.463,.111,.371,0,1.298,.019,coral);P(.455,.031,.371,0,1.238,.019,cream);
      for(const side of [-1,1]){
        const x=side*.140;
        P(.046,.132,.024,x,1.406,.132,coral).rotation.x=-.48;
        P(.046,.132,.024,x,1.406,-.110,coral).rotation.x=.33;
        P(.046,.021,.178,x,1.462,.010,coral);
      }
-     profile('walkerCoralBelt',cream);
+     P(.429,.029,.345,0,.969,-.011,cream);
    }
  }else{
    if(base){
-     profile('walkerSportTop',fabric);
+     P(.459,.166,.371,0,1.292,.019,fabric);
      for(const side of [-1,1])P(.046,.104,.027,side*.137,1.415,.125,fabric).rotation.x=-.43;
    }
-   if(!bare)bevel(.431,.045,.965,-.182,.162,.052,coast?'#85a79c':surf?'#e9df9b':'#49484b');
+   if(!bare)P(.431,.045,0.344,0,.965,-0.010,coast?'#85a79c':surf?'#e9df9b':'#49484b');
    if(coast||winter){
      P(.49,.20,.36,0,.855,0,coast?fabric:highlight);
      P(.53,.12,.38,0,.73,0,coast?bottom:fabric);
@@ -1527,7 +1452,7 @@ function mintWanderer(P,joint,group,head,legs,arms,look,flower,orbit){
    P(.052,.178,.058,0,.289,0,'#675052','plain',sheath);
    P(.068,.043,.069,0,.387,0,'#d2ac64','plain',sheath);
  }else if(summer){
-   profile('walkerSportTop',fabric);
+   P(.459,.166,.371,0,1.292,.019,fabric);
    for(const side of [-1,1]){
      P(.054,.110,.023,side*.115,1.411,.140,highlight).rotation.x=-.44;
      P(.054,.110,.023,side*.115,1.411,-.115,highlight).rotation.x=.32;
@@ -2448,8 +2373,7 @@ class CanvasWorldView{
       if(!center||center[0]<-70||center[0]>this.w+70||center[1]<-80||center[1]>this.h+80)continue;
       for(const p of a.parts){
         const col=this.palette.copy(p.color);if(state.nausea>0&&view==='game')col.offsetHSL(.28*Math.sin(state.elapsed*1.5+a.x),.24,0);if(a.glow)col.lerp(echoWhite,a.glow);if(a.flash>0)col.lerp(paleColor,.7);else if(a.chill>0)col.lerp(iceColor,.48);
-        if(p.shape)this.modelPart(p.node.matrixWorld,col.getHex(),walkerProfiles[p.shape]);
-        else this.box(p.node.matrixWorld,col.getHex(),p.skin==='plain'?null:skins[p.skin].map?.image);
+        this.box(p.node.matrixWorld,col.getHex(),p.skin==='plain'?null:skins[p.skin].map?.image);
       }
     }
     for(const a of campExtras)if(a.visible){
@@ -2488,26 +2412,6 @@ class CanvasWorldView{
       if((v[b]-v[a])*(v[c+1]-v[a+1])-(v[b+1]-v[a+1])*(v[c]-v[a])>=0)continue;
       const shade=q[4]*light;
       this.triangle(a,b,c,color,shade,skin,0);this.triangle(a,c,d,color,shade,skin,1);
-    }
-  }
-  modelPart(matrix,color,geometry){
-    const position=geometry.attributes.position.array,normals=geometry.attributes.normal.array,index=geometry.index.array;
-    if(this.vertices.length<position.length)this.vertices=new Float32Array(position.length);
-    const v=this.vertices,e=this.matrix.multiplyMatrices(this.cam.matrixWorldInverse,matrix).elements;
-    for(let i=0;i<position.length;i+=3){
-      const x=position[i],y=position[i+1],z=position[i+2],d=-(e[2]*x+e[6]*y+e[10]*z+e[14]);
-      if(d<.065)return;
-      v[i]=this.w*.5+(e[0]*x+e[4]*y+e[8]*z+e[12])*this.focal/d;
-      v[i+1]=this.h*.5-(e[1]*x+e[5]*y+e[9]*z+e[13])*this.focal/d;
-      v[i+2]=1/d;
-    }
-    for(let i=0;i<index.length;i+=3){
-      const a=index[i]*3,b=index[i+1]*3,c=index[i+2]*3;
-      if((v[b]-v[a])*(v[c+1]-v[a+1])-(v[b+1]-v[a+1])*(v[c]-v[a])>=0)continue;
-      const nx=(normals[a]+normals[b]+normals[c])/3;
-      const ny=(normals[a+1]+normals[b+1]+normals[c+1])/3;
-      const nz=(normals[a+2]+normals[b+2]+normals[c+2])/3;
-      this.triangle(a,b,c,color,(.85+.05*nx+.18*ny+.07*nz)*this.ambient,null,0);
     }
   }
   triangle(a,b,c,color,shade,skin,second){
@@ -3083,10 +2987,8 @@ function refreshSkins(){
 const skinMaterial=new THREE.MeshLambertMaterial({color:0xffffff});
 for(const k of ['giraffe','elephant','wool'])skins[k]=new THREE.MeshLambertMaterial({color:0xffffff});
 refreshSkins();
-const partGeometry={plain:unitCube,...Object.fromEntries(Object.keys(skins).map(name=>[name,unitCube])),...walkerProfiles};
-for(const [name,geometry] of Object.entries(partGeometry)){
-  const count=name==='plain'?3200:geometry===unitCube?1800:16;
-  const m=new THREE.InstancedMesh(geometry,skins[name]||skinMaterial,count);m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
+for(const [name,mat]of Object.entries({plain:skinMaterial,...skins})){
+  const m=new THREE.InstancedMesh(unitCube,mat,name==='plain'?3200:1800);m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
   skinBatches[name]=m;scene.add(m);
 }
 let animals=[],faunaCell='',faunaCheck=0;
@@ -3095,10 +2997,10 @@ function clearEcology(){if(wolf){wolf=null;drawBelt()}stopWolfHowl();closeSecret
 function modelAnimal(spec,variant=0,compact=false,flower=0,walkerGear=null){
   const group=new THREE.Group(),parts=[],legs=[],ears=[],wings=[],trunk=[],orbit=[];
   function joint(parent,x,y,z){const n=new THREE.Group();n.position.set(x,y,z);parent.add(n);return n}
-  function box(parent,size,pos,color,skin='plain',shape){
-    const n=new THREE.Object3D();n.position.set(...pos);n.scale.set(...size);parent.add(n);parts.push({node:n,skin,shape,color:new THREE.Color(color),hue:(parts.length%9)/9});return n;
+  function box(parent,size,pos,color,skin='plain'){
+    const n=new THREE.Object3D();n.position.set(...pos);n.scale.set(...size);parent.add(n);parts.push({node:n,skin,color:new THREE.Color(color),hue:(parts.length%9)/9});return n;
   }
-  const P=(sx,sy,sz,x,y,z,col,skin='plain',p=group,shape)=>box(p,[sx,sy,sz],[x,y,z],col,skin,shape);
+  const P=(sx,sy,sz,x,y,z,col,skin='plain',p=group)=>box(p,[sx,sy,sz],[x,y,z],col,skin);
   const head=joint(group,0,0,0),neck=joint(group,0,0,0),tail=joint(group,0,0,0);
   const legsFor=(w,h,l,th,color,foot,skin='plain')=>{
     for(const x of [-w,w])for(const z of [-l,l]){
@@ -3443,7 +3345,7 @@ function animalBatches(){
   for(const a of filmActors()){
     a.group.updateMatrixWorld(true);
     for(const p of a.parts){
-      const m=batchWithRoom(p.shape||p.skin),i=m.count++;batchMatrix.copy(p.node.matrixWorld);batchMatrix.elements[12]-=ox;batchMatrix.elements[14]-=oz;m.setMatrixAt(i,batchMatrix);
+      const m=batchWithRoom(p.skin),i=m.count++;batchMatrix.copy(p.node.matrixWorld);batchMatrix.elements[12]-=ox;batchMatrix.elements[14]-=oz;m.setMatrixAt(i,batchMatrix);
       mixColor.copy(p.color);if(state.nausea>0&&view==='game')mixColor.offsetHSL(.28*Math.sin(state.elapsed*1.5+a.x),.24,0);if(a.rainbow>0)mixColor.setHSL((state.elapsed*.55+p.hue)%1,.7,.6);if(a.glow)mixColor.lerp(echoWhite,a.glow);if(a.chill>0)mixColor.lerp(iceColor,.48);if(a.flash>0)mixColor.lerp(paleColor,.7);m.setColorAt(i,mixColor);
     }
   }
