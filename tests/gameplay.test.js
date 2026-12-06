@@ -349,6 +349,13 @@ test('the eleven new outfits build distinct rigs without shifting the original w
   assert.equal(outfits[20].style,'bare');
   const body=build(0).parts;
   assert.ok(body.some(([w,h,d,x,y,z])=>w>.44&&h>.20&&d>.30&&x===0&&y>1.2&&y<1.4&&Math.abs(z)<.05),'the torso uses a centered cuboid');
+  const hasFrontPanels=parts=>[-1,1].every(side=>parts.some(
+    ([w,h,d,x,y,z])=>w>.18&&w<.21&&h>.09&&h<.19&&d===.05&&side*x>.09&&y>1.25&&y<1.35&&z>.17));
+  for(const look of [0,1,2,24])assert.ok(hasFrontPanels(build(look).parts),'both front panels are present in look '+look);
+  assert.equal(hasFrontPanels(build(20).parts),false);
+  const coralShorts=build(2).parts;
+  const cornerCount=coralShorts.filter(([w,h,d,x,y])=>w===d&&h>.10&&Math.abs(x)>.12&&y>.81&&y<.89).length;
+  assert.equal(cornerCount,4,'the coral shorts have bevels around the widest band');
   const additions=outfits.slice(21);
   assert.equal(additions.length,11);
   assert.deepEqual(Array.from(additions.slice(0,4),look=>look.style),['bunny','moth','swordswoman','summer']);
