@@ -2,10 +2,9 @@
 // The original AppleIQ visuals run in their own document so MineCub can pause its renderer.
 (()=>{
   const select=s=>document.querySelector(s);
-  const room=select('#bad-room'), context=room.getContext('2d');
   const apples=select('#bad-apples'), video=select('#bad-outro'), layer=select('.bad-scene-layer');
-  const shade=select('.bad-shade'), hero=select('.bad-hero'), red=select('.bad-glitch-red'), cyan=select('.bad-glitch-cyan');
-  const iq=select('.bad-iq'), score=select('#bad-iq-value'), caption=select('.bad-caption'), menu=select('.apple-ending-menu');
+  const hero=select('.bad-hero'), red=select('.bad-glitch-red'), cyan=select('.bad-glitch-cyan');
+  const iq=select('.bad-iq'), score=select('#bad-iq-value'), menu=select('.apple-ending-menu');
   const track=new Audio('music/mp(3).mp3'), menuTrack=new Audio('../MS/AppM.mp3');
   const muted=new URLSearchParams(location.search).has('muted');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,13 +12,15 @@
   const fruit=window.AppleFruit.create(apples);
   const progress=window.AppleProgression.normalise({iq:160,qualityLevel:42,appleCount:9,directions:['clockwise','diagonal'],direction:'diagonal',potential:0,rainbow:true,cinematic:true});
   const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
-  let phase='classroom',clock=0,last=performance.now(),videoStarted=0,hasTrack=false;
+  const introEnd=3.7;
+  let phase='portrait',clock=introEnd,last=performance.now(),videoStarted=0,hasTrack=false;
+  track.currentTime=introEnd;
   track.volume=.72;track.muted=muted;
   menuTrack.volume=.72;menuTrack.loop=true;
   track.play().then(()=>{hasTrack=true},()=>{});
   function showMenu(){
     if(phase==='menu')return;
-    if(phase==='classroom')fruit.dispose();
+    if(phase==='portrait')fruit.dispose();
     phase='menu';track.pause();video.pause();video.hidden=true;layer.hidden=true;
     menu.hidden=false;menu.querySelector('[data-action="return"]').focus();
     if(!muted)menuTrack.play().catch(()=>{});
@@ -48,21 +49,18 @@
     if(now-last<1000/30-1)return;
     clock+=(now-last)/1000;last=now;
     const duration=Number.isFinite(track.duration)&&track.duration>0?track.duration:31;
-    const time=hasTrack&&track.currentTime>0?track.currentTime:clock;
+    const time=hasTrack&&track.currentTime>=introEnd?track.currentTime:clock;
     const ending=outro(time,duration);
     if(ending.showVideo||track.ended){startVideo(now);return}
     const scene=frame(clock),glitch=distortion(clock,reduced);
-    window.drawAppleClassroom(context,room,clock,scene);
-    shade.style.opacity=scene.shade;hero.style.opacity=scene.hero;apples.style.opacity=scene.apples;
+    apples.style.opacity=scene.apples;
     const pose=`translate(calc(-50% + ${glitch.x}px),${glitch.y}px) rotate(${glitch.angle}deg) scale(${glitch.scaleX},${glitch.scaleY}) skewX(${glitch.skew}deg)`;
     hero.style.transform=pose;
     red.style.transform=pose+` translateX(${6*glitch.glitch}px)`;
     cyan.style.transform=pose+` translateX(${-7*glitch.glitch}px)`;
-    red.style.opacity=scene.hero*glitch.glitch*.6;cyan.style.opacity=scene.hero*glitch.glitch*.5;
+    red.style.opacity=glitch.glitch*.6;cyan.style.opacity=glitch.glitch*.5;
     if(score.textContent!==String(scene.iq))score.textContent=scene.iq;
     iq.style.opacity=1-ease(clock-22);
-    caption.style.opacity=1-ease((clock-14)/2);
-    if(caption.textContent!==scene.reaction)caption.textContent=scene.reaction;
     layer.style.opacity=1-ending.fade;
     const trip=reduced?0:ease((clock-3)/4);
     if(trip){
